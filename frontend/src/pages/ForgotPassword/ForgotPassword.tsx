@@ -5,7 +5,7 @@ import {Mail} from "lucide-react";
 import TinLidLayout from "../../components/auth/TinLidLayout";
 import {forgotPassword} from "../../services/authService.ts";
 import {isValidEmail} from "../../utils/email";
-import {errorStatus, isServerUnreachable, serverUnreachableText} from "../../services/apiErrors";
+import {isServerUnreachable, serverUnreachableText} from "../../services/apiErrors";
 
 const ForgotPassword = () => {
     const {t} = useTranslation();
@@ -47,10 +47,7 @@ const ForgotPassword = () => {
                 else setWaitNotice(t(key));
                 return;
             }
-            // Our own texts: 429 when the same address asks again within a minute.
-            setError(t(errorStatus(error) === 429
-                ? "forgotPassword.tooManyRequests"
-                : "forgotPassword.defaultError"));
+            setError(t("forgotPassword.defaultError"));
         } finally {
             setIsLoading(false);
         }
