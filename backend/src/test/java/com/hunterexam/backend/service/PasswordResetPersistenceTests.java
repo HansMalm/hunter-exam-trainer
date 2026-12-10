@@ -33,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.when;
 
 @DataJpaTest(showSql = false)
 @Import({PasswordResetService.class, PasswordResetPersistenceTests.EncoderConfiguration.class})
@@ -43,9 +44,10 @@ class PasswordResetPersistenceTests {
     @Autowired PasswordEncoder encoder;
     @Autowired PlatformTransactionManager transactionManager;
     @MockitoBean PasswordResetEmailService emails;
-    // Rate limiting is covered by dedicated tests with a controlled clock; here the
-    // focus is transactional persistence, so the limiter must never refuse a request.
+    // The limits are covered by dedicated tests with a controlled clock; here the
+    // focus is transactional persistence, so they must never refuse a request.
     @MockitoBean PasswordResetRateLimiter rateLimiter;
+    @MockitoBean PasswordResetEmailBudget emailBudget;
     private final String token = "a".repeat(43);
     private Long userId;
 
@@ -56,6 +58,8 @@ class PasswordResetPersistenceTests {
 
     @BeforeEach
     void setUp() {
+        when(rateLimiter.tryAcquire(anyString())).thenReturn(true);
+        when(emailBudget.tryAcquire()).thenReturn(true);
         users.deleteAll();
         User user = new User();
         user.setEmail("student@example.test");
