@@ -51,7 +51,7 @@ class PasswordResetRateLimitingTests {
     @BeforeEach
     void setUp() {
         service = new PasswordResetService(users, encoder, emails,
-                new PasswordResetRateLimiter(WINDOW_SECONDS, 1000, clock));
+                new PasswordResetRateLimiter(WINDOW_SECONDS, 3, 1000, clock));
         user = new User();
         user.setEmail(EMAIL);
         user.setRole(Role.STUDENT);
