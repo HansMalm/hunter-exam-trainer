@@ -27,8 +27,8 @@ import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 /**
- * Drives the real forgot-password endpoint (controller, service, limiter, exception
- * handling) against the H2 test database.
+ * Drives the real forgot-password endpoint (controller, service, limits) against
+ * the H2 test database. A limited request must look exactly like an allowed one.
  * <p>
  * The address bookkeeping lives in a singleton limiter, so every test uses its own
  * addresses instead of relying on test order. Email delivery is mocked, so no email
@@ -38,9 +38,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class ForgotPasswordRateLimitHttpTests {
-
-    private static final String REJECTED_BODY =
-            "{\"message\":\"Too many password reset requests. Please try again later.\"}";
 
     @Autowired MockMvc mvc;
     @Autowired UserRepository users;
@@ -76,7 +73,7 @@ class ForgotPasswordRateLimitHttpTests {
     }
 
     @Test
-    void registeredAndUnregisteredAddressesGetTheSameStatusesAndBodies() throws Exception {
+    void limitedRequestsGetTheSameStatusAndBodyAsAllowedOnes() throws Exception {
         register("registered@example.test");
 
         Answer registeredFirst = forgotPassword("registered@example.test");
@@ -84,14 +81,13 @@ class ForgotPasswordRateLimitHttpTests {
         assertEquals(200, registeredFirst.status());
         assertEquals(registeredFirst.body(), unknownFirst.body());
 
+        // Inside the 60 s window: refused by the limit, but the answer is the same.
         Answer registeredSecond = forgotPassword("registered@example.test");
         Answer unknownSecond = forgotPassword("unregistered@example.test");
-        assertEquals(429, registeredSecond.status());
-        assertEquals(429, unknownSecond.status());
-        assertEquals(registeredSecond.body(), unknownSecond.body());
-        assertEquals(REJECTED_BODY, registeredSecond.body());
+        assertEquals(registeredFirst, registeredSecond);
+        assertEquals(registeredFirst, unknownSecond);
 
-        // Only the registered address produced an email; the limit did not depend on that.
+        // Only the first request for the registered address produced an email.
         ArgumentCaptor<String> recipients = ArgumentCaptor.forClass(String.class);
         verify(emails, times(1)).sendPasswordReset(recipients.capture(), anyString());
         assertEquals("registered@example.test", recipients.getValue());
