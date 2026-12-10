@@ -80,4 +80,13 @@ public class PasswordResetEmailBudget {
             return true;
         }
     }
+
+    /**
+     * Gives back the latest booked email, for an email that could not be sent.
+     */
+    public void release() {
+        synchronized (this) {
+            recentEmails.pollLast();
+        }
+    }
 }

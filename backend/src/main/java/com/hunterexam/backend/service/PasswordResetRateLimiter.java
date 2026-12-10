@@ -1,6 +1,5 @@
 package com.hunterexam.backend.service;
 
-import com.hunterexam.backend.exception.TooManyRequestsException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,10 +34,6 @@ import java.util.Map;
  */
 @Component
 public class PasswordResetRateLimiter {
-
-    /** Same text for registered and unregistered addresses, so the response never reveals account existence. */
-    private static final String REJECTED_MESSAGE =
-            "Too many password reset requests. Please try again later.";
 
     private static final Duration DAY = Duration.ofHours(24);
 
@@ -107,14 +102,22 @@ public class PasswordResetRateLimiter {
     }
 
     /**
-     * Same as {@link #tryAcquire(String)}, but throws when refused.
+     * Gives back the address's latest booked request, for a request that ended
+     * without an email being sent, so the user can try again right away.
      *
      * @param email address as submitted by the client
-     * @throws TooManyRequestsException when a rule refuses the request
      */
-    public void check(String email) {
-        if (!tryAcquire(email)) {
-            throw new TooManyRequestsException(REJECTED_MESSAGE);
+    public void release(String email) {
+        String key = normalize(email);
+        synchronized (this) {
+            Deque<Instant> requests = requestsByNormalizedEmail.get(key);
+            if (requests == null) {
+                return;
+            }
+            requests.pollLast();
+            if (requests.isEmpty()) {
+                requestsByNormalizedEmail.remove(key);
+            }
         }
     }
 
