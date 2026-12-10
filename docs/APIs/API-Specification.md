@@ -451,10 +451,10 @@ value gives `400`.
 
 **Authentication notes:**
 
-- `401 Unauthorized` — the JWT is missing, expired, or invalid. The frontend clears the token and redirects to `/login?expired=1`.
-- `401 Unauthorized` with a body — the JWT is valid, but its account has been deleted (see "Account Deletion" below). The frontend clears the token and redirects to `/login?deleted=1`.
-- `403 Forbidden` — the user is logged in but not authorized for this endpoint. The frontend does **not** log them out.
-- `401` from `/api/auth/login` means wrong credentials, not session expiry — the frontend does not redirect.
+- `401 Unauthorized` — the JWT is missing, expired, or invalid.
+- `401 Unauthorized` with a body — the JWT is valid, but its account has been deleted (see "Account Deletion" below).
+- `403 Forbidden` — the user is logged in but not authorized for this endpoint.
+- `401` from `/api/auth/login` means wrong credentials, not session expiry.
 - **Sliding session:** a JWT is valid for 14 days. Any authenticated
   response may include an `X-Refreshed-Token` header containing a fresh JWT,
   valid for 14 days from that request. It is sent when the current token is
@@ -571,6 +571,15 @@ _Used by the role section on the participant detail page (Admin → Deltagare �
 name): a confirmation dialog naming the participant; on your own page, a
 step-down dialog that asks for your password and then leaves the admin views.
 The list page re-reads roles (admins first) the next time it is opened._
+
+## Password reset request: rate limit
+
+### `POST /api/auth/forgot-password`
+At most one request per email address is accepted every 60 seconds. A further
+request inside that time gets `429` with the standard `{"message": "..."}` body,
+before any token is created or any email is sent. Registered and unregistered
+addresses get the same answers, so the endpoint never reveals whether an address
+has an account. Addresses are trimmed and lower-cased before counting.
 
 ## Password reset: invalid links
 

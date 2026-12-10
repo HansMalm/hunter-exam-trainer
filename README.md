@@ -657,28 +657,6 @@ code (e.g. `7F3A2C`), both in the message and in its own `reference` field, that
 is also written to the backend log with the full error, so a reported code can be
 looked up there. The frontend shows the code in its translated error text.
 
-### Password reset rate limit
-
-`POST /api/auth/forgot-password` accepts **at most one request per email address
-every 60 seconds** (`app.password-reset.rate-limit-window-seconds`). Further
-requests are answered with `429` and the standard `{"message": "..."}` body,
-identically for registered and unregistered addresses, and before any token is
-created or any email is sent. The endpoint never reveals whether an address
-belongs to an account. Addresses are trimmed and lower-cased before counting, so
-`Student@Example.test` and `student@example.test` share one slot.
-
-The counter is held **in memory**, so it is **per backend instance** and is
-cleared on application restart. Up to `app.password-reset.rate-limit-max-tracked-emails`
-(default 10000) addresses are remembered at a time; expired entries are dropped
-and, if the cap is reached, the oldest entry is forgotten first. If several
-instances run behind a load balancer, each counts its own requests.
-
-Remaining limitation: only per-address counting is implemented, so one client can
-still request resets for many *different* addresses. There is no per-IP limit, and
-`X-Forwarded-For` is deliberately not used to identify clients because arbitrary
-values in that header cannot be trusted.
-
-
 ## Current Features
 
 **Students**

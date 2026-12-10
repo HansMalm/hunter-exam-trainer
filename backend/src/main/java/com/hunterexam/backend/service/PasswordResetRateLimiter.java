@@ -31,6 +31,11 @@ import java.util.Map;
  * Addresses are trimmed and lower-cased before comparison, which stops casing
  * or padding variants from opening a second slot. Neither addresses nor reset
  * tokens are ever written to the log.
+ * <p>
+ * Only per-address counting is done, so one client can still request resets
+ * for many different addresses. There is no per-IP limit, and
+ * {@code X-Forwarded-For} is deliberately not used to identify clients, since
+ * a client can put any value in that header.
  */
 @Component
 public class PasswordResetRateLimiter {
