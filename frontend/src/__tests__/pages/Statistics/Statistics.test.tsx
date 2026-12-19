@@ -32,7 +32,7 @@ describe("Statistics summary", () => {
 
         render(<MemoryRouter><Statistics /></MemoryRouter>);
 
-        expect(await screen.findByText("Inga övningsresultat ännu.")).toBeInTheDocument();
+        expect(await screen.findByText("Inga svar ännu.")).toBeInTheDocument();
         expect(screen.queryByText("Starkaste ämne")).not.toBeInTheDocument();
     });
 

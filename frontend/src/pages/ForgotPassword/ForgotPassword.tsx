@@ -21,7 +21,7 @@ const ForgotPassword = () => {
         setWaitNotice("");
 
         if (!email) {
-            setError(t("forgotPassword.emptyEmailAlert"));
+            setError(t("forgotPassword.emailRequired"));
             return;
         }
         if (!isValidEmail(email)) {
