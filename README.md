@@ -312,7 +312,8 @@ Production needs an SMTP provider, authorized sender and any required domain
 verification, authentication, STARTTLS, and an HTTPS `FRONTEND_URL`. The test
 deployment setup uses Brevo: see [Password Reset Email (Brevo)](#password-reset-email-brevo). Configure
 `APP_CORS_ALLOWED_ORIGINS` and `VITE_API_BASE_URL` as usual. The frontend host must
-serve its SPA at `/reset-password`; the existing Vercel rewrite supports this.
+serve its SPA at `/reset-password` (rewrite unknown paths to `index.html`; the test
+deployment does this with `frontend/vercel.json`).
 
 Both endpoints are public and accept JSON:
 
@@ -835,7 +836,6 @@ Real emails are sent, so use an address you can read.
 
 ### Known Limitations
 
-- **Render free tier sleeps after ~15 minutes of inactivity.** The first request after sleep takes 30–60 seconds.
 - **No automatic test gate.** Whatever is merged into `main` is deployed, so run the release test on `develop` before merging it into `main`.
 - **CORS origins must match exactly** — including `https://` vs `http://` and no trailing slash.
 
@@ -858,6 +858,13 @@ The app is set up for a test period. Before real users rely on it, the owner sho
   Deltagare. Once an admin exists, the two variables have no effect, and `ADMIN_PASSWORD`
   can be removed from the host. The last admin can't step down or be demoted, so the app
   always keeps one; an admin who loses access uses "Glömt lösenord".
+- **The server-start message and time limits assume a host that sleeps.** The test
+  deployment's free backend sleeps when idle and took about 2½–3 minutes to start, so the
+  frontend waits up to 5 minutes for an answer (`REQUEST_TIMEOUT_MS` in `api/apiClient.ts`,
+  `GIVE_UP_AFTER_MS` in `components/common/ServerStatusBanner.tsx`) and the banner says
+  "Servern startar. Det kan ta upp till tre minuter…" (`serverStatus.starting` in
+  `sv.json` / `en.json`). On a host that is always on, change the text to something like
+  "Servern svarar långsamt just nu…" and lower both limits to about 30–60 seconds.
 - **Email addresses are not confirmed.** Registration accepts any well-formed address, so a
   typo or someone else's address works, and password reset then goes to that address.
 
@@ -882,7 +889,7 @@ http://localhost:5173
 ```
 
 
-The backend CORS configuration allows requests from the frontend development server and from the deployed Vercel URL (configured via `APP_CORS_ALLOWED_ORIGINS`).
+The backend CORS configuration allows requests from the frontend development server and from the deployed frontend's URL (configured via `APP_CORS_ALLOWED_ORIGINS`).
 
 ## Current Project Status
 
