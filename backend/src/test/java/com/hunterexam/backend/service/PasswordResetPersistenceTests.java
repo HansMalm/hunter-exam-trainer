@@ -73,6 +73,19 @@ class PasswordResetPersistenceTests {
     }
 
     @Test
+    void clearingATokenLeavesANewerTokenAlone() {
+        // The saved token is the user's current one; an older hash must not clear it.
+        assertEquals(0, users.clearPasswordResetToken(userId, PasswordResetService.hashToken("b".repeat(43))));
+        assertEquals(PasswordResetService.hashToken(token),
+                users.findById(userId).orElseThrow().getPasswordResetTokenHash());
+
+        assertEquals(1, users.clearPasswordResetToken(userId, PasswordResetService.hashToken(token)));
+        User saved = users.findById(userId).orElseThrow();
+        assertNull(saved.getPasswordResetTokenHash());
+        assertNull(saved.getPasswordResetExpiresAt());
+    }
+
+    @Test
     void commitsEncodedPasswordAndTokenConsumptionTogether() {
         service.resetPassword(token, "new-password");
         User saved = users.findById(userId).orElseThrow();
