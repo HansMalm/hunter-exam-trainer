@@ -131,6 +131,12 @@ Follow these steps when setting up the project on a new computer:
 **Local environment variables at a glance.** The backend reads these from its IntelliJ
 Run/Debug configuration (Spring Boot does not read `.env` files). The steps below explain each one.
 
+Without IntelliJ: in a terminal, set the variables in the same shell and start the backend
+from `backend` with `./mvnw spring-boot:run` (bash: `export DB_USERNAME=...`; PowerShell:
+`$env:DB_USERNAME="..."`). In VS Code with the Java extensions, put them in the `env` block of
+the backend's launch configuration (`.vscode/launch.json`, which git ignores, so it stays on
+your own computer).
+
 | Variable | Required? | Example | Details |
 |----------|-----------|---------|---------|
 | `DB_URL` | No, defaults to `jdbc:postgresql://localhost:5432/hunter_exam` | | [Step 3](#3-configure-database-credentials) |
@@ -238,7 +244,7 @@ JWT_SECRET=generated-value-goes-here
 In IntelliJ IDEA:
 
 1. Open Run → Edit Configurations.
-2. Select the Spring Boot backend configuration.
+2. Select the backend run configuration (Spring Boot, or Application in the free IntelliJ).
 3. Find Environment variables.
 4. Add JWT_SECRET, ADMIN_EMAIL, and ADMIN_PASSWORD.
 5. For `JWT_SECRET`, paste the value generated above. For `ADMIN_EMAIL` and
@@ -246,9 +252,11 @@ In IntelliJ IDEA:
 6. Apply the changes and restart the backend.
 
 On startup, the backend creates an admin account with `ADMIN_EMAIL` and `ADMIN_PASSWORD`
-only if the database has no admin yet. If an admin already exists, changing `ADMIN_PASSWORD`
-later does not change that admin's password. If the variables are missing, the backend still
-starts and logs a warning, but no admin is created.
+only if the database has no admin yet. If an admin already exists, changing `ADMIN_EMAIL` or
+`ADMIN_PASSWORD` later has no effect: change the password in the app (Profil, or "Glömt
+lösenord" on the login page); an existing admin's email can only be changed in the database.
+If the variables are missing, the backend still starts and logs a warning, but no admin is
+created.
 
 The JWT secret is used only by the local backend and should not be added to `application.properties` or committed to GitHub.
 
@@ -265,6 +273,11 @@ GOOGLE_CLIENT_SECRET=<client-secret-from-google-cloud-console>
 ```
 
 The client ID and secret come from registering the app in Google Cloud Console. When Google login is off, the "Continue with Google" button shows a "not configured yet" message.
+
+**Google login doesn't complete yet.** After signing in with Google, the backend redirects to
+`/oauth2/redirect?code=...`, but the frontend page reads a `token` parameter and never calls
+`POST /api/auth/oauth2/exchange`, so the user ends up back on the login page. Setting the
+variables above is not enough until the frontend exchanges the code for a token.
 
 **Do not commit the Google client secret to GitHub.**
 
@@ -764,8 +777,8 @@ Choose an EU region (e.g. Frankfurt) for the backend and database.
 | `DB_USERNAME`              | Neon username                                                                                                                               |
 | `DB_PASSWORD`              | Neon password                                                                                                                               |
 | `JWT_SECRET`               | Same Base64 secret used locally                                                                                                             |
-| `ADMIN_EMAIL`              | Admin seed email (optional for local development; app starts with a warning if missing)                                                                                                                        |
-| `ADMIN_PASSWORD`           | Admin seed password (optional for local development)                                                                                                                        |
+| `ADMIN_EMAIL`              | Email of the first admin account, created at startup only when the database has no admin yet. Needed on a new database: without it, nobody can log in as admin |
+| `ADMIN_PASSWORD`           | Password of that first admin account; change it in Profil after the first login. Has no effect once an admin exists |
 | `APP_CORS_ALLOWED_ORIGINS` | Comma-separated; must include `<frontend URL>`                                                                              |
 | `FRONTEND_URL`             | `<frontend URL>`: used in password reset links and after Google login (locally `http://localhost:5173`)                     |
 
@@ -825,6 +838,28 @@ Real emails are sent, so use an address you can read.
 - **Render free tier sleeps after ~15 minutes of inactivity.** The first request after sleep takes 30–60 seconds.
 - **No automatic test gate.** Whatever is merged into `main` is deployed, so run the release test on `develop` before merging it into `main`.
 - **CORS origins must match exactly** — including `https://` vs `http://` and no trailing slash.
+
+### Before a Real Launch
+
+The app is set up for a test period. Before real users rely on it, the owner should know:
+
+- **The legal texts are temporary.** The Terms of Use and Privacy Policy
+  (`frontend/src/i18n/locales/legal/`) are test-period texts and need replacing.
+- **There is no support address.** Users reach the people running the app only through the
+  in-app feedback button, which needs a login; there is nothing on the login or registration
+  pages. The legal texts point to that button, also for requests to see, correct or delete
+  personal data.
+- **Feedback can't be deleted or redacted.** Admins can mark an item as handled, but not
+  remove it or remove personal details written in its text.
+- **The first admin account comes from environment variables.** Before the first start on
+  an empty database, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` on the backend's host; the
+  backend creates that admin at startup. Log in with it and change the password in Profil
+  right away. Course leaders register as participants, and an admin promotes them under
+  Deltagare. Once an admin exists, the two variables have no effect, and `ADMIN_PASSWORD`
+  can be removed from the host. The last admin can't step down or be demoted, so the app
+  always keeps one; an admin who loses access uses "Glömt lösenord".
+- **Email addresses are not confirmed.** Registration accepts any well-formed address, so a
+  typo or someone else's address works, and password reset then goes to that address.
 
 ### Testing on Mobile (PWA Install)
 
