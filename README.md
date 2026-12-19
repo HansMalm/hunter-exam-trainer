@@ -15,7 +15,7 @@ The project is built as a Progressive Web App (PWA), allowing it to run on deskt
 
 ## Project Objectives
 
-The project's objectives, scope and deliverables are described in the project plan, `docs/Project/PROJECT PLAN 2.md`.
+The project's objectives, scope and deliverables are described in the project plan, `docs/Project/Project Plan.md`.
 
 ---
 

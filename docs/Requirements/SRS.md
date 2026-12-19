@@ -66,7 +66,7 @@ The project aims to develop a responsive Progressive Web Application that suppor
 The primary objectives are:
 
 - Provide an easy-to-use digital platform for preparing for the Swedish Hunter Examination.
-- Support all eleven theoretical subject areas included in the examination.
+- Support the theoretical subject areas of the examination, organised into the subjects of the course's question bank; administrators can add, edit and remove subjects.
 - Improve learning through immediate feedback and performance tracking.
 - Simulate the official examination experience.
 - Enable instructors to manage questions and monitor learner progress.
@@ -272,7 +272,7 @@ The system shall provide each user with a personal profile containing account in
 | FR-033 | The system shall display the total number of quizzes and exams completed. | Medium   |
 | FR-053 | The system shall let students choose, per result category, which of their results course leaders may see, and let them change that choice at any time. | High |
 
-Result sharing granularity (#125): two categories — **subject statistics**
+Result sharing granularity: two categories — **subject statistics**
 (the per-subject statistics count practice and mock exam answers together, so
 those cannot be separated) and **mock exam results**. The default is **private** for new and
 existing students: nothing is shared until the student opts in. Students always
