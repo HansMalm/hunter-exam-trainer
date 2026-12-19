@@ -15,9 +15,12 @@ erDiagram
         varchar full_name 
         varchar email UK 
         varchar password 
+        boolean password_login_enabled "false for Google-only accounts"
+        varchar password_reset_token_hash UK "hash of the latest reset link's token, null if none"
+        datetime password_reset_expires_at "when that reset link stops working"
         varchar role "STUDENT or ADMIN" 
-        boolean share_subject_statistics "student's sharing choice, false = hidden from course leaders (#125)"
-        boolean share_mock_exam_results "student's sharing choice, false = hidden from course leaders (#125)"
+        boolean share_subject_statistics "student's sharing choice, false = hidden from course leaders"
+        boolean share_mock_exam_results "student's sharing choice, false = hidden from course leaders"
         datetime created_at
     }
 
@@ -30,12 +33,13 @@ erDiagram
     QUESTION {
         bigint id PK 
         varchar question_text 
-        varchar option_a 
-        varchar option_b 
-        varchar option_c 
-        varchar option_d 
-        varchar correct_answer 
+        varchar optiona 
+        varchar optionb 
+        varchar optionc 
+        varchar optiond 
+        varchar correct_answer "A, B, C or D"
         varchar explanation 
+        varchar image_url "optional, max 1000 characters"
         bigint subject_id FK
     }
 
