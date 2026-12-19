@@ -96,7 +96,7 @@ to an image hosted elsewhere (at most 1000 characters), or `null`. `PUT` replace
 every field, so an omitted `imageUrl` becomes `null`. `subjectId` must be positive
 and refer to an existing subject.
 `correctAnswer` must be a single letter `A`-`D` matching the correct option's
-position (see the question note below). Invalid input returns 400; a missing
+position. Invalid input returns 400; a missing
 question or subject returns 404. PUT replaces all editable fields, including
 clearing the explanation or image URL when omitted. Students receive
 `403 Forbidden` on these admin routes, and requests without a token
@@ -201,18 +201,18 @@ the menu or the browser's back button.
   ended"), `403` if it belongs to another user, `404` if it doesn't exist —
   a practice round's id also gives `404`.
 
-**MockExams notes:**
+## Admin learners: request and response
 
 - `GET /api/admin/learners` returns one entry per user with `userId`, `fullName`
   and `role` (`ADMIN` or `STUDENT`): admins first, then students, each group
   sorted by name.
 - `GET /api/admin/learners/{userId}` returns one user's progress (student or
   admin) with `userId`, `fullName`, `email`, `createdAt` and:
-- `subjectPerformances` — performance per subject, weakest first (same numbers as `/api/statistics/subjects`); `null` when the student has not shared this category
-- `mockExams` — mock exam summary (count, latest/best score, latest pass/fail), scored mock exams only; `null` when the student has not shared this category
-- `lastActivityAt` — the latest counted answer (practice or mock exam) or mock exam submit **among the shared categories**; `null` if there is none (including when nothing is shared)
+  - `subjectPerformances` — performance per subject, weakest first (same numbers as `/api/statistics/subjects`); `null` when the student has not shared this category
+  - `mockExams` — mock exam summary (count, latest/best score, latest pass/fail), scored mock exams only; `null` when the student has not shared this category
+  - `lastActivityAt` — the latest counted answer (practice or mock exam) or mock exam submit **among the shared categories**; `null` if there is none (including when nothing is shared)
 
-**Question note:** `correctAnswer` in `POST/PUT /api/admin/questions` must be a single letter A–D, matching the correct option's position.
+Which categories a student shares is described in the next section.
 
 ## Result sharing: what course leaders see
 
