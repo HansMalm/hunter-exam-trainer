@@ -59,9 +59,13 @@ class PasswordResetRateLimitingTests {
     }
 
     private PasswordResetService serviceWithEmailBudget(int maxEmailsPerHour) {
-        return new PasswordResetService(users, encoder, emails,
-                new PasswordResetRateLimiter(WINDOW_SECONDS, 3, 1000, clock),
-                new PasswordResetEmailBudget(maxEmailsPerHour, clock));
+        PasswordResetRateLimiter limiter = new PasswordResetRateLimiter(WINDOW_SECONDS, 3, 1000, clock);
+        PasswordResetEmailBudget budget = new PasswordResetEmailBudget(maxEmailsPerHour, clock);
+        // The real sender, called right away instead of in the background, so the
+        // tests can check the email at once.
+        PasswordResetEmailSender sender = new PasswordResetEmailSender(emails, users, limiter, budget);
+        return new PasswordResetService(users, encoder, emails, limiter, budget,
+                event -> sender.onEmailRequested((PasswordResetEmailRequested) event));
     }
 
     private String registeredAndRequestedToken() {
