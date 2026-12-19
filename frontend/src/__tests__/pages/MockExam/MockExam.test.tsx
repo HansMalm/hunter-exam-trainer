@@ -1,6 +1,6 @@
 // Tests for the mock exam instructions (components/mockexam/ExamInstructions,
 // rendered by the MockExam page): all rules are translated, and the page states
-// that unanswered questions count as incorrect (#186).
+// that unanswered questions count as incorrect.
 
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";

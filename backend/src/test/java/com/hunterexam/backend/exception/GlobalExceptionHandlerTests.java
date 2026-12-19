@@ -80,7 +80,7 @@ class GlobalExceptionHandlerTests {
 
     @Test
     void aMessageContainingPasswordNoLongerBecomes401() {
-        // Before #98 the handler searched the text for "password" and answered 401.
+        // The handler must not guess from the message text (e.g. "password") and answer 401.
         ResponseEntity<Map<String, String>> response =
                 handler.handleUnexpected(new RuntimeException("Cannot invoke getPassword() because user is null"));
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
@@ -95,6 +95,10 @@ class GlobalExceptionHandlerTests {
         // e.g. "An unexpected error occurred and has been logged as code 7F3A2C. Please try again. ..."
         assertTrue(message.matches("An unexpected error occurred and has been logged as code [0-9A-F]{6}\\. .*"));
         assertFalse(message.contains("fk_question_subject"));
+        // The same code on its own, for the frontend's translated text.
+        String reference = response.getBody().get("reference");
+        assertTrue(reference.matches("[0-9A-F]{6}"));
+        assertTrue(message.contains(reference));
     }
 
     @Test

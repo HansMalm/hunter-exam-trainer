@@ -11,6 +11,7 @@ import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import PracticeQuestions from "../../../pages/Practice/PracticeQuestions";
 import apiClient from "../../../api/apiClient";
+import { setServerStatus } from "../../../api/serverStatus";
 
 vi.mock("../../../api/apiClient", () => ({ default: vi.fn() }));
 const apiClientMock = vi.mocked(apiClient);
@@ -89,6 +90,7 @@ function failOnce(endpoint: string, status: number) {
 const calledEndpoints = () => apiClientMock.mock.calls.map(([endpoint]) => endpoint);
 
 beforeEach(() => {
+    setServerStatus("ok"); // the server status is shared by the whole app
     apiClientMock.mockReset();
     mockBackend();
 });
@@ -195,7 +197,7 @@ describe("PracticeQuestions", () => {
     });
 
     it("starts only one round under StrictMode, which runs effects twice", async () => {
-        // Two starts would each close the other's round on the server (#170).
+        // Two starts would each close the other's round on the server.
         render(<StrictMode><RouterProvider router={createRouter()} /></StrictMode>);
 
         expect(await screen.findByText("First question?")).toBeInTheDocument();
@@ -268,6 +270,25 @@ describe("PracticeQuestions", () => {
             .filter(([endpoint]) => endpoint.endsWith("/answers"))
             .map(([, options]) => JSON.parse(options!.body as string).chosenOption);
         expect(sentBodies).toEqual(["B", "B"]);
+    });
+
+    it("asks to wait, not an error, when the server can't be reached while it may still be starting", async () => {
+        const normal = apiClientMock.getMockImplementation()!;
+        apiClientMock.mockImplementation(async (url: string, options?: RequestInit) => {
+            if (url.endsWith("/answers")) {
+                // What apiClient throws when the host gives no usable answer.
+                throw Object.assign(new Error("unreachable"), { name: "ServerUnreachableError" });
+            }
+            return normal(url, options);
+        });
+        setServerStatus("starting");
+        renderPage();
+
+        await answer("B1");
+
+        expect(await screen.findByRole("status")).toHaveTextContent("Servern startar fortfarande.");
+        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Försök igen" })).toBeInTheDocument();
     });
 
     it("shows a message when finishing fails, and Försök igen finishes", async () => {

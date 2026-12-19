@@ -12,6 +12,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import javax.crypto.SecretKey;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
@@ -45,15 +46,15 @@ class JwtServiceTests {
     }
 
     @Test
-    void tokenContainsEmailRoleAndExpiresAfter14Days() {
+    void tokenContainsOnlyTheEmailAndExpiresAfter14Days() {
         // Act
-        String token = jwtService.generateToken("student@example.test", "STUDENT");
+        String token = jwtService.generateToken("student@example.test");
 
         // Assert: read the token back with the same secret and look inside
         Claims claims = readToken(token, SECRET);
 
         assertEquals("student@example.test", claims.getSubject());
-        assertEquals("STUDENT", claims.get("role", String.class));
+        assertNull(claims.get("role"), "access comes from the database, not from the token");
 
         long lifetimeMillis = claims.getExpiration().getTime() - claims.getIssuedAt().getTime();
         assertEquals(14L * 24 * 60 * 60 * 1000, lifetimeMillis, 1000, "token should live for 14 days");
@@ -62,13 +63,13 @@ class JwtServiceTests {
     @Test
     void tokenCannotBeVerifiedWithAnotherSecret() {
         // Arrange: a real token, and a secret that is NOT the server's
-        String token = jwtService.generateToken("student@example.test", "STUDENT");
+        String token = jwtService.generateToken("student@example.test");
         String otherSecret =
                 "9876543210987654321098765432109876543210987654321098765432109876";
 
         // Act + Assert: the signature doesn't match, so the token is refused.
         // This is what stops someone from making their own token, or editing
-        // "role": "STUDENT" into "ADMIN", without knowing the secret.
+        // the email to log in as someone else, without knowing the secret.
         assertThrows(SignatureException.class, () -> readToken(token, otherSecret));
     }
 }

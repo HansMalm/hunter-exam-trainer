@@ -36,7 +36,7 @@ describe("DangerZone", () => {
         expect(screen.getByLabelText("profile.currentPasswordLabel")).toBeInTheDocument();
     });
 
-    it("wrong password shows the server message and does not log out", async () => {
+    it("an error without a code shows the general text, not the server message", async () => {
         vi.mocked(userApi.deleteMyAccount).mockRejectedValueOnce(
             new ApiError(JSON.stringify({ message: "Wrong password" }), 400),
         );
@@ -49,8 +49,9 @@ describe("DangerZone", () => {
         fireEvent.click(screen.getByText("profile.deleteAccountConfirm"));
 
         await waitFor(() =>
-            expect(screen.getByText("Wrong password")).toBeInTheDocument(),
+            expect(screen.getByText("profile.deleteAccountFailed")).toBeInTheDocument(),
         );
+        expect(screen.queryByText("Wrong password")).not.toBeInTheDocument();
         expect(navigate).not.toHaveBeenCalled();
     });
 

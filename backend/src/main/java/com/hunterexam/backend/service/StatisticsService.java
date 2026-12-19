@@ -41,7 +41,7 @@ import java.util.stream.Collectors;
  * place by {@code AttemptQuestionRepository.findCountedAnswers}: every practice
  * answer, plus a mock exam's answers when the exam was scored, or when it
  * ended without a result and the answer was given inside the exam's answer
- * window (start + 60 minutes + 2 minutes grace, #187). Answers of exams still
+ * window (start + 60 minutes + 2 minutes grace). Answers of exams still
  * open and answers given after that window never count.
  *
  * <h2>Denominators</h2>
@@ -157,7 +157,7 @@ public class StatisticsService {
 
     /**
      * Above this many weeks the chart gets one point per week instead of one
-     * per day, so a long range stays readable (#193).
+     * per day, so a long range stays readable.
      */
     static final int MAX_WEEKS_WITH_DAILY_POINTS = 4;
 

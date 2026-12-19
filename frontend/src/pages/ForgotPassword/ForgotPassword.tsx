@@ -5,6 +5,7 @@ import {Mail} from "lucide-react";
 import TinLidLayout from "../../components/auth/TinLidLayout";
 import {forgotPassword} from "../../services/authService.ts";
 import {isValidEmail} from "../../utils/email";
+import {isServerUnreachable, serverUnreachableText} from "../../services/apiErrors";
 
 const ForgotPassword = () => {
     const {t} = useTranslation();
@@ -12,10 +13,12 @@ const ForgotPassword = () => {
     const [email, setEmail] = useState("");
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
+    const [waitNotice, setWaitNotice] = useState("");
     const [isLoading, setIsLoading] = useState(false);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setWaitNotice("");
 
         if (!email) {
             setError(t("forgotPassword.emptyEmailAlert"));
@@ -33,10 +36,18 @@ const ForgotPassword = () => {
 
             await forgotPassword(email);
 
-            setMessage(t("forgotPassword.sent"));  // Swedish text from sv.json, not the backend's English message (#209)
+            setMessage(t("forgotPassword.sent"));  // Swedish text from sv.json, not the backend's English message
 
         } catch (error) {
-            setError(error instanceof Error ? error.message : t("forgotPassword.defaultError"));
+            // No answer from the server: while it may still be starting, a calm
+            // "press again" notice instead of an error, as on the login page.
+            if (isServerUnreachable(error)) {
+                const {key, isError} = serverUnreachableText();
+                if (isError) setError(t(key));
+                else setWaitNotice(t(key));
+                return;
+            }
+            setError(t("forgotPassword.defaultError"));
         } finally {
             setIsLoading(false);
         }
@@ -73,8 +84,9 @@ const ForgotPassword = () => {
                         </div>
                     </div>
 
-                    {/* Short error after pressing the button: light red text above it (#259 pattern) */}
+                    {/* Short error after pressing the button: light red text above it */}
                     {error && <p role="alert" className="auth-message auth-message-error">{error}</p>}
+                    {waitNotice && <p role="status" className="auth-message auth-message-wait">{waitNotice}</p>}
 
                     <button
                         type="submit"

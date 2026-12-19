@@ -153,8 +153,7 @@ class AccountDeletionServiceTest {
     }
 
     /**
-     * Sub-issue H of #243: the original #194 test only checked that attempts
-     * and stats were gone. This proves the attempt_questions rows are gone
+     * Proves the attempt_questions rows are gone
      * too — they are the actual answers, not just the empty attempt headers.
      */
     @Test
@@ -220,7 +219,7 @@ class AccountDeletionServiceTest {
         assertThat(userRepository.countByRole(Role.ADMIN)).isEqualTo(1L);
     }
 
-    // Sub-issue D of #243: the "last admin" race is prevented by locking
+    // The "last admin" race is prevented by locking
     // every admin row (findByRoleForUpdate) before counting. We don't test
     // the race with threads here: a reliable threaded test needs a real DB,
     // timing/latch coordination, and can flake on slow CI runners. The lock

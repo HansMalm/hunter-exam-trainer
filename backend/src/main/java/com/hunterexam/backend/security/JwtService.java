@@ -4,6 +4,7 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -16,8 +17,8 @@ import java.util.Optional;
 @Service
 public class JwtService {
 
-    /** How long a token is valid: 14 days. */
-    public static final long TOKEN_LIFETIME_MILLIS = 1000L * 60 * 60 * 24 * 14;
+    /** How long a token is valid: 14 days. Package-private so the tests in this package can use it. */
+    static final long TOKEN_LIFETIME_MILLIS = 1000L * 60 * 60 * 24 * 14;
 
     /**
      * How old a token must be before a request triggers a refresh:
@@ -43,7 +44,13 @@ public class JwtService {
         this.clock = clock;
     }
 
-    public String generateToken(String email, String role) {
+    /**
+     * Issues a token that only identifies the user (email as subject). It holds
+     * no role: access is read from the database on every request (see
+     * {@code UserExistsJwtAuthenticationConverter}), so a role change applies
+     * immediately and a token can't carry an out-of-date role.
+     */
+    public String generateToken(String email) {
 
         SecretKey key = Keys.hmacShaKeyFor(
             Decoders.BASE64.decode(secret)
@@ -52,7 +59,6 @@ public class JwtService {
 
         return Jwts.builder()
             .subject(email)
-            .claim("role", role)
             .issuedAt(Date.from(now))
             .expiration(Date.from(now.plusMillis(TOKEN_LIFETIME_MILLIS)))
             .signWith(key, Jwts.SIG.HS256)
@@ -62,14 +68,9 @@ public class JwtService {
     /**
      * Returns a freshly issued token when the given token is older than
      * {@link #REFRESH_AFTER_MILLIS}, or empty when the token is still fresh
-     * enough that a refresh would only add churn (#210).
-     * <p>
-     * The role claim is copied over unchanged from the old token. Note that
-     * access is always checked against the database on every request (see
-     * {@code UserExistsJwtAuthenticationConverter}), so this claim is just
-     * informational; a role change applies immediately, not "on the next refresh".
+     * enough that a refresh would only add churn.
      */
-    public Optional<String> refreshIfStale(org.springframework.security.oauth2.jwt.Jwt token) {
+    public Optional<String> refreshIfStale(Jwt token) {
         Instant issuedAt = token.getIssuedAt();
         if (issuedAt == null) {
             return Optional.empty();
@@ -79,10 +80,9 @@ public class JwtService {
             return Optional.empty();
         }
         String email = token.getSubject();
-        String role = token.getClaimAsString("role");
-        if (email == null || role == null) {
+        if (email == null) {
             return Optional.empty();
         }
-        return Optional.of(generateToken(email, role));
+        return Optional.of(generateToken(email));
     }
 }

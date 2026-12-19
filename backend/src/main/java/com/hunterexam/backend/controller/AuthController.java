@@ -7,6 +7,7 @@ import com.hunterexam.backend.dto.LoginResponse;
 import com.hunterexam.backend.dto.RegisterRequest;
 import com.hunterexam.backend.dto.RegisterResponse;
 import com.hunterexam.backend.dto.ResetPasswordRequest;
+import com.hunterexam.backend.dto.ResetTokenRequest;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.service.AuthService;
 import com.hunterexam.backend.service.PasswordResetService;
@@ -98,6 +99,17 @@ public class AuthController {
             @Valid @RequestBody ResetPasswordRequest request) {
         passwordResetService.resetPassword(request.getToken(), request.getNewPassword());
         return ResponseEntity.ok(Map.of("message", "Password reset successfully. You can now log in."));
+    }
+
+    /**
+     * Checks a reset link before the user types a new password. 204 if the token
+     * works; 400 with {@code code: "INVALID_RESET_TOKEN"} if it is unknown,
+     * expired or already used. The token is not used up.
+     */
+    @PostMapping("/reset-password/check")
+    public ResponseEntity<Void> checkResetToken(@Valid @RequestBody ResetTokenRequest request) {
+        passwordResetService.checkToken(request.token());
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/oauth2/exchange")

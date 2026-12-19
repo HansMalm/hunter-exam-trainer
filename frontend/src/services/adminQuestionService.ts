@@ -1,5 +1,5 @@
 import apiClient from "../api/apiClient";
-import {backendMessage, errorStatus} from "./apiErrors";
+import {backendReference, errorStatus} from "./apiErrors";
 import i18n from "../i18n/config";
 import type {Question} from "../types/question";
 
@@ -37,8 +37,6 @@ export function questionMutationError(error: unknown): string {
     const fallback = i18n.t("questionBank.errors.requestFailed");
     const status = errorStatus(error);
     if (status === undefined) return fallback; // no response, e.g. the network is down
-    const message = backendMessage(error);
-
     switch (status) {
         case 401:
         case 403:
@@ -47,10 +45,10 @@ export function questionMutationError(error: unknown): string {
             // Either the question or its subject was deleted by someone else.
             return i18n.t("questionBank.errors.notFound");
         case 400:
-            // Our own validation texts, e.g. "Correct answer must match one of the option texts".
-            return message ?? fallback;
+            // The form checks the fields first, so this is rare: a general text, not the backend's.
+            return i18n.t("questionBank.errors.invalidInput");
     }
-    // 500 messages are safe too and contain the reference code from the server log.
-    if (status >= 500 && message) return message;
+    const reference = backendReference(error);
+    if (status >= 500 && reference) return i18n.t("errors.UNEXPECTED_WITH_REFERENCE", {reference});
     return fallback;
 }

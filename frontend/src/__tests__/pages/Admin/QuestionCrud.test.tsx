@@ -228,8 +228,8 @@ describe("Admin question CRUD", () => {
     it.each([
         ["404", 404, '{"message":"Question not found"}', "Frågan eller dess ämne finns inte längre."],
         ["403", 403, "API request failed: 403", "Du har inte behörighet att hantera frågor."],
-        ["400", 400, '{"message":"Correct answer must match one of the option texts"}', "Correct answer must match one of the option texts"],
-        ["500 with code", 500, '{"message":"An unexpected error occurred and has been logged as code 7F3A2C. Please try again."}', "code 7F3A2C"],
+        ["400", 400, '{"message":"Correct answer must match one of the option texts"}', "Servern godkände inte uppgifterna. Kontrollera fälten och försök igen."],
+        ["500 with reference", 500, '{"message":"An unexpected error occurred and has been logged as code 7F3A2C. Please try again.","reference":"7F3A2C"}', "Ett oväntat fel uppstod (felkod 7F3A2C)."],
     ])("handles backend error %s", async (_label, status, body, message) => {
         await open("edit");
         // What apiClient throws for an HTTP error: the response body as message, plus the status.

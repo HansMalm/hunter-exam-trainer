@@ -9,6 +9,7 @@ endpoints are added to this table, not duplicated elsewhere.
 | POST   | /api/auth/login               | Authenticate user and return JWT                | Public           |
 | POST   | /api/auth/forgot-password     | Request a password reset email                  | Public           |
 | POST   | /api/auth/reset-password      | Set a new password using a reset token          | Public           |
+| POST   | /api/auth/reset-password/check | Check a reset token without using it           | Public           |
 | POST   | /api/auth/oauth2/exchange     | Exchange a one-time OAuth2 code for an app JWT  | Public           |
 | GET    | /api/auth/google/status       | Whether Google login is enabled                 | Public           |
 | GET    | /api/users/me                 | Get logged-in user's profile                    | Required         |
@@ -22,6 +23,7 @@ endpoints are added to this table, not duplicated elsewhere.
 | DELETE | /api/admin/subjects/{id}      | Delete a subject                                | Required (ADMIN) |
 | POST   | /api/practice/attempts        | Start a practice round for a subject            | Required         |
 | POST   | /api/practice/attempts/random | Start a random practice round (questions from all subjects) | Required |
+| POST   | /api/practice/attempts/weak | Start a round with the student's weak questions (last answered wrong) | Required |
 | POST   | /api/practice/attempts/{id}/answers | Answer one question in a practice round (checked by the server) | Required |
 | POST   | /api/practice/attempts/{id}/finish | Finish a practice round and get its totals | Required         |
 | POST   | /api/exam/start               | Start a mock exam and receive 70 questions      | Required         |
@@ -46,9 +48,10 @@ endpoints are added to this table, not duplicated elsewhere.
 | DELETE | /api/users/me                 | Delete own account and all personal data        | Required         |
 | DELETE | /api/admin/users/{id}         | Delete a student account                        | Required (ADMIN) |
 | PUT    | /api/admin/users/{id}/role    | Promote a participant to ADMIN or demote an ADMIN to STUDENT | Required (ADMIN) |
+| POST   | /api/admin/users/{id}/password-reset-link | Create a one-time password reset link to pass on to the user | Required (ADMIN) |
 
-Subject writes were moved from `/api/subjects` to `/api/admin/subjects`. The old
-paths have no write handlers anymore: an ADMIN call to them answers
+Subject writes are under `/api/admin/subjects`. `/api/subjects` has no write
+handlers: an ADMIN write call to it answers
 `405 Method Not Allowed`, and STUDENT or anonymous calls are rejected with
 `403`/`401` by the security rules before dispatch. Reads stay on
 `GET /api/subjects` and `GET /api/subjects/{id}` for any authenticated user.
@@ -88,8 +91,10 @@ JSON body:
 ```
 
 All fields except `explanation` and `imageUrl` are required. Text fields have a
-maximum length of 255 characters. `imageUrl` is optional and supports an image
-illustration URL. `subjectId` must be positive and refer to an existing subject.
+maximum length of 255 characters. `imageUrl` is optional: a complete HTTP(S) URL
+to an image hosted elsewhere (at most 1000 characters), or `null`. `PUT` replaces
+every field, so an omitted `imageUrl` becomes `null`. `subjectId` must be positive
+and refer to an existing subject.
 `correctAnswer` must be a single letter `A`-`D` matching the correct option's
 position (see the question note below). Invalid input returns 400; a missing
 question or subject returns 404. PUT replaces all editable fields, including
@@ -128,8 +133,8 @@ in statistics as usual (see "Counted answers" below). Practice rounds are never
 touched by this.
 
 Questions from the "Introduktion" subject are excluded: they introduce the
-course and are not part of the real theory exam (#221). Practice rounds 
-(subject and random) are unchanged and still offer "Introduktion" questions.
+course and are not part of the real theory exam. Practice rounds
+(subject and random) offer "Introduktion" questions.
 
 ```json
 {
@@ -207,9 +212,9 @@ the menu or the browser's back button.
 - `mockExams` — mock exam summary (count, latest/best score, latest pass/fail), scored mock exams only; `null` when the student has not shared this category
 - `lastActivityAt` — the latest counted answer (practice or mock exam) or mock exam submit **among the shared categories**; `null` if there is none (including when nothing is shared)
 
-**Question note:** `correctAnswer` in `POST/PUT /api/admin/questions` must be a single letter A–D, matching the correct option's position. (Previously it was the option's text; see #155.)
+**Question note:** `correctAnswer` in `POST/PUT /api/admin/questions` must be a single letter A–D, matching the correct option's position.
 
-## Result sharing: what course leaders see (#125)
+## Result sharing: what course leaders see
 
 Students choose per result category whether course leaders (admins) may see
 their results. **Default: private** — both flags are `false` for new students
@@ -271,7 +276,7 @@ The statistics are calculated from the stored answers (`attempts`,
 - **Counted answers:** every answered practice question, and every answer a
   student gave **within a mock exam's time limit** (start + 60 minutes +
   2 minutes grace) — no matter whether the exam ends as a scored result
-  (submitted in time) or without one (abandon #186, late submit `400`,
+  (submitted in time) or without one (abandon, late submit `400`,
   closed by starting the next exam, or ended by the backend after its
   deadline). Such an answer counts exactly once, no matter how often or
   through which path the exam is ended afterwards; answers given after the
@@ -324,7 +329,8 @@ the client never gets the correct answers in advance and never sends its own sco
 { "subjectId": 2 }
 ```
 
-Starts a round with all questions of the subject. Response (no `correctAnswer` or `explanation`):
+Starts a round with all questions of the subject, in random order. The order is
+shuffled once at start and stays the same for the whole round. Response (no `correctAnswer` or `explanation`):
 
 ```json
 {
@@ -345,7 +351,8 @@ No request body. Starts a random practice round: the server picks up to
 **20 questions** at random from the whole question bank, across all subjects.
 The questions are spread over as many subjects as the round size allows (a
 subject with many questions can't fill the round alone), each question appears
-at most once, and the order is random. A smaller bank gives a shorter round.
+at most once, and the order is random. When the round has room for a second
+question from some subjects, which subjects get it varies from round to round. A smaller bank gives a shorter round.
 
 Response has the same shape as `/api/practice/attempts`, but `subjectName` is
 `null`, because a random round mixes subjects:
@@ -364,6 +371,22 @@ Response has the same shape as `/api/practice/attempts`, but `subjectName` is
 - The round is answered and finished exactly like a subject round: `/answers`
   saves and checks each answer (attributed to that question's subject in the
   statistics), `/finish` returns the totals.
+
+### `POST /api/practice/attempts/weak`
+
+No request body. Starts a round with the student's **weak questions**: the
+questions whose latest counted answer is wrong (the opposite of mastered on
+the Statistics page, with the same rule for which answers count). Questions
+the student has never answered are not weak. The server picks up to **20**
+of them at random, from all subjects, so a subject with many weak questions
+gets more of the round.
+
+Response has the same shape as `/api/practice/attempts/random`
+(`subjectName` is `null`).
+
+- `409 Conflict` if the student has no weak questions (no results yet, or
+  every answered question mastered).
+- The round is answered and finished exactly like a subject round.
 
 ### `POST /api/practice/attempts/{id}/answers`
 
@@ -428,9 +451,10 @@ value gives `400`.
 
 **Authentication notes:**
 
-- `401 Unauthorized` — the JWT is missing, expired, or invalid. The frontend clears the token and redirects to `/login?expired=1`.
-- `403 Forbidden` — the user is logged in but not authorized for this endpoint. The frontend does **not** log them out.
-- `401` from `/api/auth/login` means wrong credentials, not session expiry — the frontend does not redirect.
+- `401 Unauthorized` — the JWT is missing, expired, or invalid.
+- `401 Unauthorized` with a body — the JWT is valid, but its account has been deleted (see "Account Deletion" below).
+- `403 Forbidden` — the user is logged in but not authorized for this endpoint.
+- `401` from `/api/auth/login` means wrong credentials, not session expiry.
 - **Sliding session:** a JWT is valid for 14 days. Any authenticated
   response may include an `X-Refreshed-Token` header containing a fresh JWT,
   valid for 14 days from that request. It is sent when the current token is
@@ -443,24 +467,59 @@ value gives `400`.
 
 ## Account Deletion (GDPR): request and response
 
-### `DELETE /api/users/me`
-Deletes the logged-in user's account and all personal data (attempts, answers, subject stats). Feedback is kept but de-linked from the user. The token is invalidated immediately.
+Both endpoints take the password of the logged-in user as re-authentication:
 
-Request body:
 ```json
 { "password": "current_password_here" }
 ```
-### `DELETE /api/admin/users/{id}`
-Admin-only endpoint to delete a student account. Admin accounts cannot be deleted via this endpoint.
+
+Error bodies have the shape `{ "code": "...", "message": "..." }`. `code` is
+there only for the cases listed below; clients should check `code`, not
+`message`. Other errors have only `message`.
+
+| `code`           | Status | Meaning |
+|------------------|--------|---------|
+| `WRONG_PASSWORD` | 400    | The password is wrong, or the account has no password login (e.g. Google login only), so it can't be confirmed. |
+| `LAST_ADMIN`     | 409    | The caller is the only administrator and can't delete their own account. |
+| `ACCOUNT_DELETED`| 401    | The token is valid, but its account has been deleted. |
+
+### `DELETE /api/users/me`
+Deletes the logged-in user's account and all personal data (attempts and
+answers). Feedback is kept but de-linked from the user.
 
 - **204 No Content**: Success.
-- **403 Forbidden**: The target is an admin.
+- **400 Bad Request**: `code: "WRONG_PASSWORD"`; or, without `code`, the body
+  is missing, not valid JSON, or `password` is blank.
+- **401 Unauthorized**: No (valid) token, or `code: "ACCOUNT_DELETED"`.
+- **409 Conflict**: `code: "LAST_ADMIN"`. Checked under a lock, so two
+  administrators deleting their accounts at the same time cannot leave the
+  system without an administrator.
+
+### `DELETE /api/admin/users/{id}`
+Admin-only endpoint to delete a student account. The password is the acting
+administrator's own. Admin accounts cannot be deleted via this endpoint.
+
+- **204 No Content**: Success.
+- **400 Bad Request**: `code: "WRONG_PASSWORD"`; or, without `code`, the body
+  is missing, not valid JSON, or `password` is blank.
+- **401 Unauthorized**: No (valid) token, or `code: "ACCOUNT_DELETED"`.
+- **403 Forbidden**: The caller is not an administrator, or the target is an admin.
 - **404 Not Found**: The user doesn't exist.
+
+### Requests after deletion
+The token of a deleted account stops working on the next request. Every
+authenticated endpoint then answers `401` with:
+
+```json
+{ "code": "ACCOUNT_DELETED", "message": "This account has been deleted." }
+```
+
+An ordinary `401` (token missing, expired or invalid) has no body.
 
 _Used by the participant detail page (Admin → Deltagare → name). The confirmation naming
 the participant and the danger-zone styling are frontend-only._
 
-## Role changes (promote / demote): request and response
+## Role changes (promote / demote / step down): request and response
 
 ### `PUT /api/admin/users/{id}/role`
 Admin-only endpoint that changes a user's role.
@@ -472,23 +531,35 @@ Request body:
 `role` must be `"ADMIN"` or `"STUDENT"`; anything else (including a missing
 body field) is `400 Bad Request`.
 
+**Stepping down:** an administrator can make themselves a participant, as long
+as another administrator remains. Because they lose admin access right away,
+they confirm with their own password:
+```json
+{ "role": "STUDENT", "password": "current_password_here" }
+```
+`password` is only checked when the target is the caller; other changes don't
+need it.
+
 - **200 OK**: Success, returns the updated summary.
   ```json
   { "userId": 7, "fullName": "Anna Andersson", "role": "ADMIN" }
   ```
-- **400 Bad Request**: The body is missing or the role is not `ADMIN`/`STUDENT`.
+- **400 Bad Request**: The body is missing or the role is not `ADMIN`/`STUDENT`;
+  or, when stepping down, `code: "WRONG_PASSWORD"` (the password is wrong or
+  missing, or the account has no password login).
 - **401 Unauthorized**: No (valid) token.
 - **403 Forbidden**: The caller is not an administrator.
 - **404 Not Found**: The id doesn't exist.
 - **409 Conflict**: The change is refused by a business rule —
-  - the caller tries to change their **own** role,
-  - the **last administrator** would be demoted (checked under a lock, so
-    concurrent demotions cannot leave the system without an admin),
+  - the **last administrator** would be demoted, also by stepping down
+    (checked under a lock, so concurrent demotions cannot leave the system
+    without an admin); this answer has `code: "LAST_ADMIN"`,
   - the user already has the requested role.
 
 The acting administrator is taken from the token, never from the request body.
 
-**Immediate effect:** JWTs only carry identity claims, so the authority on every
+**Immediate effect:** a JWT only identifies the user (the email as subject, plus
+issue and expiry times) and holds no role, so the authority on every
 request is read from the database (`UserExistsJwtAuthenticationConverter`). A
 demoted administrator loses `/api/admin/**` access with their very next request
 — no re-login or token expiry needed — while the same token keeps working for
@@ -497,9 +568,73 @@ still answers `200`). Promotions work the same way in reverse with a fresh
 request.
 
 _Used by the role section on the participant detail page (Admin → Deltagare →
-name): a confirmation dialog naming the participant, and a disabled button with
-an explanation for demoting yourself. The list page re-reads roles (admins
-first) the next time it is opened._
+name): a confirmation dialog naming the participant; on your own page, a
+step-down dialog that asks for your password and then leaves the admin views.
+The list page re-reads roles (admins first) the next time it is opened._
+
+## Password reset request: rate limit
+
+### `POST /api/auth/forgot-password`
+Always answers `200` with the same message, whether or not the address has an
+account and whether or not a limit was hit. A reset email is only sent within
+these limits: per address at least 60 seconds between requests and at most 3
+requests in 24 hours (addresses trimmed and lower-cased), and at most 10 reset
+emails per hour for the whole app. A limited request creates no token and sends
+no email; an email that fails to send doesn't count, so the user can retry at once.
+The email is sent in the background after the answer, so the answer takes about the
+same time whether or not an email goes out.
+
+## Password reset: invalid links
+
+### `POST /api/auth/reset-password/check`
+Checks a reset token before the user types a new password. The token is not
+used up. It goes in the body, not the URL, so it stays out of access logs.
+
+Request body:
+```json
+{ "token": "the 43-character token from the link" }
+```
+
+- **204 No Content**: The token works.
+- **400 Bad Request**: `code: "INVALID_RESET_TOKEN"` when the token is unknown,
+  expired or already used; without a code when the body or token is missing.
+
+`POST /api/auth/reset-password` answers an unknown, expired or used token the
+same way (400 with `code: "INVALID_RESET_TOKEN"`), so the reset page can tell it
+apart from other 400s such as a too short password.
+
+_Used by the reset password page: it checks the link when the page opens and
+shows the "invalid link" message at once instead of the form._
+
+## Password reset link from an administrator: request and response
+
+### `POST /api/admin/users/{id}/password-reset-link`
+Admin-only endpoint for when the password reset email does not reach the user.
+It creates the same kind of one-time reset link as "Glömt lösenord?", but
+returns it to the administrator instead of emailing it. No request body.
+
+- **200 OK**: Success, returns the link and when it expires.
+  ```json
+  {
+    "link": "https://example.com/reset-password#token=...",
+    "expiresAt": "2026-12-08T13:00:00Z"
+  }
+  ```
+- **400 Bad Request**: The account has no password login.
+- **401 Unauthorized**: No (valid) token.
+- **403 Forbidden**: The caller is not an administrator.
+- **404 Not Found**: The id doesn't exist.
+
+The link works for 30 minutes and only once, and it replaces any earlier reset
+link the user has (also an emailed one). The user opens it and chooses their
+own new password on the normal reset page (`POST /api/auth/reset-password`),
+so the administrator never sets or sees the password. Only a hash of the
+token is stored.
+
+_Used by the "Hjälp att logga in" section on the participant detail page
+(Admin → Deltagare → name): a confirmation dialog, then the link with its
+expiry time, a copy button and a button that opens the administrator's own
+mail program with the link filled in._
 
 ## Roles
 

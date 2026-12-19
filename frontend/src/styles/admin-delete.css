@@ -1,0 +1,71 @@
+/* The section box */
+.admin-delete-zone {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    border: 1px solid var(--color-danger);
+    border-radius: 8px;
+    background: var(--color-danger-bg);
+}
+
+.admin-delete-zone h2 {
+    color: var(--color-danger);
+    margin-top: 0;
+}
+
+/* The modal backdrop */
+.admin-delete-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+
+/* The modal dialog */
+.admin-delete-dialog {
+    background: var(--color-surface);
+    padding: 2rem;
+    border-radius: 12px;
+    max-width: 500px;
+    width: 90%;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.admin-delete-dialog h2 {
+    margin-top: 0;
+    color: var(--color-danger);
+}
+
+.admin-delete-dialog label {
+    display: block;
+    margin-top: 1rem;
+    font-weight: 500;
+}
+
+/* The short help text under the password label */
+.admin-delete-help {
+    font-size: 0.9em;
+    margin: 0.25rem 0;
+}
+
+.admin-delete-dialog input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    margin-top: 0.5rem;
+}
+
+.admin-delete-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.admin-delete-error {
+    color: var(--color-danger);
+    margin-top: 0.5rem;
+}

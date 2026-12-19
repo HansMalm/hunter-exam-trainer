@@ -10,12 +10,14 @@ flowchart TD
     B --> C[Quiz: choose mode]
 
     C --> D[Practice by Subject]
-    C --> E[Mock Exam]
     C --> F[Random Practice]
+    C --> W[Weak Questions]
+    B --> E[Mock Exam]
 
     D --> G[Question Screen]
     E --> G
     F --> G
+    W --> G
 
     G --> H[Results]
 
@@ -23,6 +25,7 @@ flowchart TD
 
     D --> P[Feedback Form]
     F --> P
+    W --> P
     H --> P
     B --> P
 

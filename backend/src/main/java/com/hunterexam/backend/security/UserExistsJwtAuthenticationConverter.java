@@ -8,6 +8,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.OAuth2ErrorCodes;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
@@ -30,8 +31,6 @@ import java.util.Optional;
 @Component
 public class UserExistsJwtAuthenticationConverter implements Converter<Jwt, JwtAuthenticationToken> {
 
-    private static final String INVALID_TOKEN = "invalid_token";
-
     private final UserRepository userRepository;
 
     public UserExistsJwtAuthenticationConverter(UserRepository userRepository) {
@@ -48,7 +47,7 @@ public class UserExistsJwtAuthenticationConverter implements Converter<Jwt, JwtA
 
         if (user.isEmpty()) {
             throw new OAuth2AuthenticationException(
-                new OAuth2Error("invalid_token", "User no longer exists", null),
+                new OAuth2Error(OAuth2ErrorCodes.INVALID_TOKEN, "User no longer exists", null),
                 new AccountDeletedException());
         }
 

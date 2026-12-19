@@ -225,9 +225,8 @@ const Exam = () => {
             }
             catch (err: unknown) {
                 console.error("Failed to load exam questions.", err);
-                const errorObj = err as { status?: number; message?: string };
-                if (errorObj.status === 409 || (errorObj?.message && errorObj.message.includes("Not enough questions"))) {
-                    setError(errorObj.message || t("exam.startNotEnough"));
+                if (err instanceof ApiError && err.status === 409) {
+                    setError(err.message || t("exam.startNotEnough"));
                 } else {
                     setError(t("exam.startError"));
                 }
@@ -375,17 +374,14 @@ const Exam = () => {
     const unansweredCount = totalQuestions - answeredCount;
 
     return (
-        <div className="exam">
-            <div className="exam-progress-bar text-center my-2">
-                {t("exam.answeredProgress", { answered: answeredCount, total: totalQuestions })}
-            </div>
-
+        <div className="exam exam-running">
             <ExamHeader
                 currentQuestion={currentQuestionIndex + 1}
                 totalQuestions={questions.length}
+                answeredCount={answeredCount}
                 timeLeft={timeLeft}
-                onToggleOverview={() => setOverviewOpen((open) => !open)}
-                overviewOpen={overviewOpen}
+                isBookmarked={isBookmarked(currentQuestion.id)}
+                onToggleBookmark={handleToggleBookmark}
             />
 
             <div className="exam-with-overview">
@@ -396,8 +392,6 @@ const Exam = () => {
                         onAnswerChange={handleAnswerChange}
                         disabled={isSubmitting}
                         answerStatus={statuses[String(currentQuestion.id)]}
-                        isBookmarked={isBookmarked(currentQuestion.id)}
-                        onToggleBookmark={handleToggleBookmark}
                         answersRef={answersRef}
                     />
 
@@ -412,7 +406,7 @@ const Exam = () => {
                     )}
 
                     {/* Pinned to the bottom of the screen. */}
-                    <div className="exam-bottom-bar" ref={bottomBarRef}>
+                    <div className="question-bottom-bar" ref={bottomBarRef}>
                         {timeLeft === 0 && isSubmitting && pendingCount > 0 && (
                             <p role="status" className="exam-unsaved-status">{t("exam.timeUpSaving")}</p>
                         )}
@@ -434,6 +428,8 @@ const Exam = () => {
                             isFirstQuestion={currentQuestionIndex === 0}
                             isLastQuestion={currentQuestionIndex === questions.length - 1}
                             isSubmitting={isSubmitting}
+                            onToggleOverview={() => setOverviewOpen((open) => !open)}
+                            overviewOpen={overviewOpen}
                         />
                     </div>
                 </div>

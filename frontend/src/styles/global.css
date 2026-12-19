@@ -1,6 +1,7 @@
 @import "./variables.css";
 @import "./buttons.css";
 @import "./dialog.css";
+@import "./bottom-bar.css";
 
 body {
     margin: 0;

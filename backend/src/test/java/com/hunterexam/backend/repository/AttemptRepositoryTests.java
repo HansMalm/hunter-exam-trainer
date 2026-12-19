@@ -20,11 +20,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
- * Tests the queries that close exams left running (#186): only the given
+ * Tests the queries that close exams left running: only the given
  * user's open attempts of the given types come back, so starting a new exam
  * can never touch a scored exam, a finished exam, a practice round, or
  * another student's attempts — and {@code finishIfOpen}, the atomic close
- * an exam-ending must win to count its answers (#187), closes an exam
+ * an exam-ending must win to count its answers, closes an exam
  * exactly once.
  */
 @DataJpaTest(showSql = false)
@@ -114,7 +114,7 @@ class AttemptRepositoryTests {
 
         // ...while every later close of the same exam finds it finished and
         // changes nothing — the latch that keeps answers from being counted
-        // twice (#187).
+        // twice.
         assertEquals(0, attempts.finishIfOpen(open.getId(), closedAt.plusMinutes(1)));
         entityManager.flush();
         entityManager.clear();

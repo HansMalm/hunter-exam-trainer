@@ -61,8 +61,8 @@ const PracticeQuestionCard = ({
         <section className="practice-question">
 
             <div className="practice-question-card" ref={cardRef}>
-                <h2>{question.question}</h2>
                 <QuestionImage imageUrl={question.imageUrl} questionText={question.question} />
+                <h2>{question.question}</h2>
 
                 <div className="practice-answer-options" ref={answersRef}>
                     {question.options.map((option) => (

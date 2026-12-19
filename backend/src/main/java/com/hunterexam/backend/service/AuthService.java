@@ -99,10 +99,7 @@ public class AuthService {
         }
 
         // Generate a JWT that the frontend uses for authenticated requests.
-        return jwtService.generateToken(
-                user.getEmail(),
-                user.getRole().name()
-        );
+        return jwtService.generateToken(user.getEmail());
     }
 
     /**
@@ -131,10 +128,7 @@ public class AuthService {
                     return userRepository.save(oauthUser);
                 });
 
-        return jwtService.generateToken(
-                user.getEmail(),
-                user.getRole().name()
-        );
+        return jwtService.generateToken(user.getEmail());
     }
 
     /**

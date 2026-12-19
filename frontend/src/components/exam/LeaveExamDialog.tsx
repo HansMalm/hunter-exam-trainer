@@ -7,13 +7,13 @@ interface LeaveExamDialogProps {
     isLeaving?: boolean;
     // Set when ending the exam failed; shown so the student can retry or stay.
     error?: string | null;
-    // After a failed try: the confirm button becomes "Leave anyway" (#188).
+    // After a failed try: the confirm button becomes "Leave anyway".
     leaveAnyway?: boolean;
     hasUnsaved?: boolean;
 }
 
 // Asks before leaving a running mock exam through the menu or the back
-// button (#186). Confirming ends the exam on the server without scoring it.
+// button. Confirming ends the exam on the server without scoring it.
 const LeaveExamDialog = ({ onConfirm, onCancel, isLeaving = false, error, leaveAnyway = false, hasUnsaved = false }: LeaveExamDialogProps) => {
     const { t } = useTranslation();
 
@@ -28,7 +28,7 @@ const LeaveExamDialog = ({ onConfirm, onCancel, isLeaving = false, error, leaveA
                 <div className="confirm-actions">
                     <button
                         type="button"
-                        className="btn btn-primary"
+                        className="btn btn-secondary"
                         onClick={onConfirm}
                         disabled={isLeaving}
                     >
@@ -36,7 +36,7 @@ const LeaveExamDialog = ({ onConfirm, onCancel, isLeaving = false, error, leaveA
                     </button>
                     <button
                         type="button"
-                        className="btn btn-secondary"
+                        className="btn btn-primary"
                         onClick={onCancel}
                         disabled={isLeaving}
                     >

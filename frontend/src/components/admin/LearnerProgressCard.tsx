@@ -4,7 +4,7 @@ import "../../styles/statistics.css";
 
 // One user's progress: last activity, mock exam summary and results per subject.
 // Shown on the admin's detail page for a user.
-// Sharing (#125): a null category means the student has not shared it, so it is
+// Sharing: a null category means the student has not shared it, so it is
 // labelled as such instead of being shown as "no results".
 const LearnerProgressCard = ({ learner }: { learner: LearnerProgress }) => {
     const { t } = useTranslation();

@@ -1,4 +1,4 @@
-// Tests for src/components/legal/LegalLinks.tsx (#212), used on the Profile page
+// Tests for src/components/legal/LegalLinks.tsx, used on the Profile page
 
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";

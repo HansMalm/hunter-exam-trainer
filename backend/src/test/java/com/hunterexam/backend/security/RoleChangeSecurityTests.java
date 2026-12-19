@@ -15,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -24,7 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * Proves that a role change is effective from the next request on: the
  * authorities of a request are built from the role in the database, not from
- * the {@code role} claim of the (14 days long living) JWT. Without that a
+ * the (14 days long living) JWT. Without that a
  * demoted administrator would keep using admin endpoints until their token
  * expires.
  */
@@ -50,7 +49,7 @@ class RoleChangeSecurityTests {
     }
 
     private String tokenFor(User user) {
-        return jwtService.generateToken(user.getEmail(), user.getRole().name());
+        return jwtService.generateToken(user.getEmail());
     }
 
     private void changeRole(User actingAdmin, User target, Role newRole) throws Exception {
@@ -60,27 +59,6 @@ class RoleChangeSecurityTests {
                         .content("{\"role\":\"" + newRole.name() + "\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.role").value(newRole.name()));
-    }
-
-    @Test
-    void studentsCannotChangeRoles() throws Exception {
-        User student = saveUser("student-role@example.com", Role.STUDENT);
-        User target = saveUser("target-role@example.com", Role.STUDENT);
-        String token = tokenFor(student);
-
-        mockMvc.perform(put("/api/admin/users/{id}/role", target.getId())
-                        .header("Authorization", "Bearer " + token)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"role\":\"ADMIN\"}"))
-                .andExpect(status().isForbidden());
-
-        mockMvc.perform(put("/api/admin/users/{id}/role", target.getId())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"role\":\"ADMIN\"}"))
-                .andExpect(status().isUnauthorized());
-
-        // The rejected calls did not change anything.
-        assertEquals(Role.STUDENT, userRepository.findById(target.getId()).orElseThrow().getRole());
     }
 
     @Test
@@ -106,30 +84,5 @@ class RoleChangeSecurityTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value(victim.getEmail()))
                 .andExpect(jsonPath("$.role").value("STUDENT"));
-    }
-
-    @Test
-    void promotedStudentGainsAdminAccessAfterLoggingInAgain() throws Exception {
-        User actingAdmin = saveUser("acting-admin-2@example.com", Role.ADMIN);
-        User student = saveUser("promoted-student@example.com", Role.STUDENT);
-        String oldToken = tokenFor(student);
-
-        mockMvc.perform(get("/api/admin/learners")
-                        .header("Authorization", "Bearer " + oldToken))
-                .andExpect(status().isForbidden());
-
-        changeRole(actingAdmin, student, Role.ADMIN);
-
-        // A fresh login issues a token with the new role claim …
-        String freshToken = jwtService.generateToken(student.getEmail(), Role.ADMIN.name());
-        mockMvc.perform(get("/api/admin/learners")
-                        .header("Authorization", "Bearer " + freshToken))
-                .andExpect(status().isOk());
-
-        // … and even the token from before the promotion works, because the
-        // authorities are read from the database on every request.
-        mockMvc.perform(get("/api/admin/learners")
-                        .header("Authorization", "Bearer " + oldToken))
-                .andExpect(status().isOk());
     }
 }

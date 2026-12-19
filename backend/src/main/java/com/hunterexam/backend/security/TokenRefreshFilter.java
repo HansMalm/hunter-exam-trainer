@@ -15,7 +15,7 @@ import java.io.IOException;
 
 /**
  * Adds {@value #REFRESH_HEADER} to the response when the request's JWT
- * was old enough that a refresh is due (#210).
+ * was old enough that a refresh is due.
  * <p>
  * Runs after the bearer-token filter, so it only sees authenticated requests
  * with a valid JWT. Never changes the status code: the current request

@@ -11,7 +11,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Shared setup for the {@code @WebMvcTest} controller tests (#216).
+ * Shared setup for the {@code @WebMvcTest} controller tests.
  *
  * <p>The tests load our real {@link SecurityConfig}, so they check the real
  * access rules (e.g. a student gets 403 on admin endpoints). A {@code @WebMvcTest}
@@ -33,7 +33,7 @@ abstract class ControllerTestBase {
     protected OAuth2LoginSuccessHandler loginHandler;
 
     /**
-     * Needed by {@code UserExistsJwtAuthenticationConverter} (#215), which
+     * Needed by {@code UserExistsJwtAuthenticationConverter}, which
      * {@code SecurityConfig} uses to reject tokens of deleted users. The tests
      * log in with {@code jwt()} from spring-security-test, which puts the user
      * straight into the security context without that converter, so this mock

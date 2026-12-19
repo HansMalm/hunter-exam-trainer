@@ -12,7 +12,7 @@ vi.mock("../../../api/apiClient", () => ({default: vi.fn()}));
 
 const subjects = [{id: 1, name: "Safety", description: "Safety", questionCount: 0},
     {id: 3, name: "Wildlife", description: "Wildlife", questionCount: 25}];
-// 25 questions in subject 3, so the linked one (#40, the 21st) is on page 2.
+// 25 questions in subject 3, so the linked one (question 40, the 21st) is on page 2.
 const questions: Question[] = Array.from({length: 25}, (_, i) => ({
     id: 20 + i, questionText: `Fråga nummer ${20 + i}?`, optionA: "Älg", optionB: "Rådjur",
     optionC: "Räv", optionD: "Björn", correctAnswer: "B", explanation: "", subject: subjects[1]}));

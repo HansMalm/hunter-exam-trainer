@@ -40,6 +40,7 @@
     font-weight: 600;
 }
 
+.feedback-dialog input,
 .feedback-dialog select,
 .feedback-dialog textarea {
     font: inherit;

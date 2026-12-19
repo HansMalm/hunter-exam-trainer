@@ -10,6 +10,17 @@
     margin-top: 2rem;
 }
 
+/* Section headings as on Hem (dashboard.css), set here too: this page
+   doesn't load dashboard.css, so without it the size depended on whether Hem
+   had been opened first. No top margin: the section's margin above
+   separates it, the heading's default one would double it. */
+.statistics .dashboard-section h2 {
+    margin-top: 0;
+    margin-bottom: 16px;
+    font-size: 20px;
+    font-weight: 600;
+}
+
 .subject-performance-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);

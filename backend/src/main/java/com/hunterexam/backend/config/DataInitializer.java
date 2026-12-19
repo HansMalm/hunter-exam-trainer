@@ -132,27 +132,18 @@ public class DataInitializer implements CommandLineRunner {
         }
 
         // Seed a single admin user on first startup.
-        if (adminEmail == null || adminEmail.isBlank() || adminPassword.isBlank()) {
+        if (adminEmail.isBlank() || adminPassword.isBlank()) {
             log.warn("Admin environment variables (app.admin.email / app.admin.password) are missing. Skipping admin user creation.");
-        } else {
-            List<User> admins = userRepository.findAll().stream()
-                    .filter(u -> u.getRole() == Role.ADMIN)
-                    .toList();
+        } else if (userRepository.countByRole(Role.ADMIN) == 0) {
+            User admin = new User();
+            admin.setFullName("Admin");
+            admin.setEmail(adminEmail);
+            admin.setPassword(passwordEncoder.encode(adminPassword));
+            admin.setRole(Role.ADMIN);
+            admin.setCreatedAt(LocalDateTime.now());
 
-            if (admins.isEmpty()) {
-                User admin = new User();
-                admin.setFullName("Admin");
-                admin.setEmail(adminEmail);
-                admin.setPassword(passwordEncoder.encode(adminPassword));
-                admin.setRole(Role.ADMIN);
-                admin.setCreatedAt(LocalDateTime.now());
-
-                userRepository.save(admin);
-                log.info("Admin user created: {}", adminEmail);
-                }
-            }
-
+            userRepository.save(admin);
+            log.info("Admin user created: {}", adminEmail);
         }
-
-
     }
+}

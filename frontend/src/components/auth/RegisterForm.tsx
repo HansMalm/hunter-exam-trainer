@@ -7,7 +7,7 @@ import { Eye, EyeOff } from "lucide-react";
 import LegalDialog from "../legal/LegalDialog";
 import TermsContent from "../legal/TermsContent";
 import PrivacyContent from "../legal/PrivacyContent";
-import { errorStatus, isServerUnreachable } from "../../services/apiErrors";
+import { errorStatus, isServerUnreachable, serverUnreachableText } from "../../services/apiErrors";
 import { isValidEmail } from "../../utils/email";
 import { PASSWORD_ERROR_KEYS, passwordProblem } from "../../utils/password";
 
@@ -25,15 +25,18 @@ const RegisterForm = () => {
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [acceptedTerms, setAcceptedTerms] = useState(false);
-    // Which legal text is open in a pop-up, if any (#212).
+    // Which legal text is open in a pop-up, if any.
     const [openLegal, setOpenLegal] = useState<"terms" | "privacy" | null>(null);
 
     const [error, setError] = useState("");
+    // A calm notice instead of an error while the server is still starting.
+    const [waitNotice, setWaitNotice] = useState("");
     const [isLoading, setIsLoading] = useState(false);
 
     // Handles form submission for new user registration
     const handleRegister = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        setWaitNotice("");
     // Validates that all form fields are populated
         if (!fullName || !email || !password || !confirmPassword) {
             setError(t("errors.MISSING_FIELDS"));
@@ -62,6 +65,8 @@ const RegisterForm = () => {
         }
     // Sets loading state to true during API request
         setIsLoading(true);
+        setError("");
+        setWaitNotice("");
 
         try {
             await apiClient("/api/auth/register", {
@@ -76,7 +81,9 @@ const RegisterForm = () => {
             navigate("/login", { state: { accountCreated: true } });
         } catch (err: unknown) {
             if (isServerUnreachable(err)) {
-                setError(t("serverStatus.error"));
+                const {key, isError} = serverUnreachableText();
+                if (isError) setError(t(key));
+                else setWaitNotice(t(key));
             } else if (errorStatus(err) === 409) {
                 setError(t("errors.EMAIL_TAKEN"));
             } else {
@@ -213,6 +220,12 @@ const RegisterForm = () => {
                 {error && (
                     <p role="alert" className="auth-message auth-message-error">
                         {error}
+                    </p>
+                )}
+
+                {waitNotice && (
+                    <p role="status" className="auth-message auth-message-wait">
+                        {waitNotice}
                     </p>
                 )}
 

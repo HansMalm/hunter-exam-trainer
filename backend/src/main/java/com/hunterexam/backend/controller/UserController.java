@@ -82,7 +82,7 @@ public class UserController {
 
     /**
      * Returns which of the authenticated user's results are shared with course
-     * leaders (#125). The owner comes from the JWT, so a student can only ever
+     * leaders. The owner comes from the JWT, so a student can only ever
      * read their own choices.
      *
      * @param authentication authentication information from Spring Security

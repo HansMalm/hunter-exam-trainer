@@ -18,13 +18,13 @@ describe("useQuestionScroll", () => {
         window.scrollBy = vi.fn() as typeof window.scrollBy;
     });
 
-    it("scrolls the first question's answers just above the bar", () => {
-        // Answers end at 900, the bar starts at 780: 120 px hidden, plus the 8 px gap.
+    it("scrolls a question's answers just above the bar", () => {
+        // Answers end at 900, the bar starts at 780: 120 px hidden, plus the 16 px gap.
         const refs = [{ current: elementAt(400, 1000) }, { current: elementAt(500, 900) }, { current: elementAt(780, 840) }] as const;
 
         renderHook(() => useQuestionScroll(1, ...refs));
 
-        expect(window.scrollBy).toHaveBeenCalledWith({ top: 128 });
+        expect(window.scrollBy).toHaveBeenCalledWith({ top: 136 });
     });
 
     it("scrolls a later question back into view when its start is above the screen", () => {
@@ -35,6 +35,26 @@ describe("useQuestionScroll", () => {
         rerender({ id: 2 });
 
         expect(questionTop.scrollIntoView).toHaveBeenCalledWith({ block: "start" });
+    });
+
+    it("also scrolls a later question's answers just above the bar", () => {
+        const answers = { current: elementAt(500, 900) };
+        const refs = [{ current: elementAt(400, 1000) }, answers, { current: elementAt(780, 840) }] as const;
+
+        const { rerender } = renderHook(({ id }) => useQuestionScroll(id, ...refs), { initialProps: { id: 1 } });
+        vi.mocked(window.scrollBy).mockClear();
+        rerender({ id: 2 });
+
+        expect(window.scrollBy).toHaveBeenCalledWith({ top: 136 });
+    });
+
+    it("never scrolls past the question's top, so the image stays in view", () => {
+        // A long question: answers end far below the bar, but the top is only 150 px down.
+        const refs = [{ current: elementAt(150, 1600) }, { current: elementAt(500, 1500) }, { current: elementAt(780, 840) }] as const;
+
+        renderHook(() => useQuestionScroll(1, ...refs));
+
+        expect(window.scrollBy).toHaveBeenCalledWith({ top: 150 });
     });
 });
 
@@ -54,10 +74,10 @@ describe("useFeedbackScroll", () => {
     };
 
     it("scrolls the feedback above the bar when it would end under it", () => {
-        // The card ends at 850: 70 px under the bar, plus the 8 px gap.
+        // The card ends at 850: 70 px under the bar, plus the 16 px gap.
         renderChecked(850);
 
-        expect(window.scrollBy).toHaveBeenCalledWith({ top: 78 });
+        expect(window.scrollBy).toHaveBeenCalledWith({ top: 86 });
     });
 
     it("doesn't scroll when the feedback already fits", () => {
@@ -66,10 +86,11 @@ describe("useFeedbackScroll", () => {
         expect(window.scrollBy).not.toHaveBeenCalled();
     });
 
-    it("never scrolls the question's top out of view", () => {
-        // 400 px hidden, but the question starts only 300 px down: it stops there.
-        renderChecked(1172);
+    it("scrolls past the question's top when the feedback needs it", () => {
+        // The card ends at 1164: 384 px under the bar, plus the 16 px gap,
+        // although the question starts only 300 px down.
+        renderChecked(1164);
 
-        expect(window.scrollBy).toHaveBeenCalledWith({ top: 300 });
+        expect(window.scrollBy).toHaveBeenCalledWith({ top: 400 });
     });
 });

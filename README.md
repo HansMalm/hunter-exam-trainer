@@ -7,16 +7,7 @@ A Progressive Web App (PWA) for practicing the Swedish Hunter Exam theory test (
 
 JägarQuizzen is a web and mobile-friendly application designed to help users prepare for the Swedish Hunter Theory Examination (Jägarexamen).
 
-The application provides:
-
-- Practice questions by subject
-- Mock exam simulation
-- Progress and performance statistics
-- Recent exam results
-- User registration and login
-- Password management
-- Responsive design for desktop, tablet, and mobile devices
-- PWA support
+See [Current Features](#current-features) for what the app can do.
 
 The project is built as a Progressive Web App (PWA), allowing it to run on desktop, tablet, and mobile devices.
 
@@ -24,14 +15,7 @@ The project is built as a Progressive Web App (PWA), allowing it to run on deskt
 
 ## Project Objectives
 
-- Build a responsive Progressive Web App
-- Provide practice questions for all 15 subjects
-- Allow users to practice questions by subject
-- Provide a 70-question mock exam simulation
-- Track practice and mock exam results
-- Display user statistics and progress
-- Provide user authentication and authorization
-- Prepare the application for future admin functionality
+The project's objectives, scope and deliverables are described in the project plan, `docs/Project/PROJECT PLAN 2.md`.
 
 ---
 
@@ -44,8 +28,10 @@ The project is built as a Progressive Web App (PWA), allowing it to run on deskt
 - Vite
 - React Router
 - CSS
-- Lucide React
-- Progressive Web App (PWA)
+- Lucide React (icons)
+- i18next / react-i18next (all texts in translation files)
+- Progressive Web App (PWA) with vite-plugin-pwa
+- Vitest and React Testing Library (tests)
 
 ### Backend
 
@@ -57,6 +43,8 @@ The project is built as a Progressive Web App (PWA), allowing it to run on deskt
 - JWT Authentication
 - Bean Validation
 - Maven
+- JUnit (tests)
+- Docker (backend image for deployment)
 
 ### Database
 
@@ -76,10 +64,12 @@ The project is built as a Progressive Web App (PWA), allowing it to run on deskt
 Before running the project, make sure the following are installed:
 
 - JDK 25 (required for the backend)
-- Maven
-- Node.js
-- npm
-- PostgreSQL (locally installed or via Docker)
+- Maven: no install needed, the repo includes the Maven wrapper (`backend/mvnw`),
+  which downloads the right Maven version itself
+- Node.js 22.12 or newer (the current LTS is recommended); the frontend's tools
+  (Vite, Vitest, ESLint) do not run on older versions
+- npm (comes with Node.js)
+- Docker (recommended, to run PostgreSQL), or a locally installed PostgreSQL
 - Git
 - IntelliJ IDEA (recommended)
 - Postman (optional, for API testing)
@@ -88,17 +78,31 @@ You can verify the installations using:
 
 ```bash
 java -version
-mvn -version
+cd backend && ./mvnw -version && cd ..
 node -v
 npm -v
-psql --version
+docker --version     # with the Docker option
+psql --version       # only with a locally installed PostgreSQL
 git --version
 ```
 
-Both `java -version` and `mvn -version` must report Java 25. Set `JAVA_HOME`
+Both `java -version` and `./mvnw -version` must report Java 25 (on Windows
+PowerShell/cmd, use `mvnw.cmd -version`). Set `JAVA_HOME`
 to your JDK 25 installation and put its `bin` directory on `PATH`, then reopen
 your terminal. The Maven build requires JDK 25 or newer, and the Spring Boot parent derives
 the compiler release from `java.version` in `backend/pom.xml`.
+
+**On Linux** (tested on Linux Mint 22.3 / Ubuntu 24.04):
+
+- **JDK 25:** install with [SDKMAN](https://sdkman.io/)
+  (`sdk install java 25.x.x-tem`, Temurin). SDKMAN also sets `JAVA_HOME` and
+  `PATH`; open a new terminal afterwards.
+- **Node.js:** install with [nvm](https://github.com/nvm-sh/nvm)
+  (`nvm install --lts`), which also installs npm.
+- **Docker:** install Docker Engine from Docker's own apt repository (see
+  Docker's "Install Docker Engine on Ubuntu" guide; on Linux Mint the Ubuntu
+  packages work). Then run `sudo usermod -aG docker $USER` and restart the
+  computer, so `docker` works without `sudo`.
 
 In IntelliJ, import `backend/pom.xml` as a Maven project and set:
 
@@ -106,8 +110,14 @@ In IntelliJ, import `backend/pom.xml` as a Maven project and set:
 - Maven importer JDK and Maven runner JRE: JDK 25 (or Project SDK).
 - Spring Boot and test run configurations: JDK 25 (or Project SDK).
 
+The **Spring Boot** run configuration type is only in IntelliJ's paid
+subscription. In the free IntelliJ (2025.3 and later), create an
+**Application** run configuration instead: module `backend`, main class
+`com.hunterexam.backend.BackendApplication`. It has the same
+**Environment variables** field.
+
 Reload the Maven project after changing these settings. When switching JDKs,
-run `mvn clean test` from `backend` to remove stale compiled classes. If IntelliJ
+run `./mvnw clean test` from `backend` to remove stale compiled classes. If IntelliJ
 has built classes into its own output directory, use **Build → Rebuild Project**
 as well. The Docker build and runtime also use Java 25. Personal IDE settings
 should not be committed.
@@ -145,8 +155,15 @@ cd hunter-exam-trainer
 **Option A: Docker (recommended).** This starts PostgreSQL in a container and creates the `hunter_exam` database automatically:
 
 ```bash
-docker run -d --name hunter-exam-postgres -e POSTGRES_USER=<user> -e POSTGRES_PASSWORD=<password> -e POSTGRES_DB=hunter_exam -p 5432:5432 postgres:16
+docker run -d --name hunter-exam-postgres --restart unless-stopped -e POSTGRES_USER=<user> -e POSTGRES_PASSWORD=<password> -e POSTGRES_DB=hunter_exam -p 5432:5432 postgres:16
 ```
+
+Replace `<user>` and `<password>` including the `< >` (in bash, `<` means
+"read from a file", so the command fails if they are left in). Put the
+password in single quotes if it contains special characters, e.g.
+`POSTGRES_PASSWORD='my$ecret'`. `--restart unless-stopped` starts the
+container again after a reboot; without it, run `docker start hunter-exam-postgres`
+after each restart.
 
 If port 5432 is already in use on your computer, map another host port (e.g. `-p 5433:5432`) and set `DB_URL=jdbc:postgresql://localhost:5433/hunter_exam` (see Environment Variables below).
 
@@ -247,7 +264,7 @@ GOOGLE_CLIENT_ID=<client-id-from-google-cloud-console>
 GOOGLE_CLIENT_SECRET=<client-secret-from-google-cloud-console>
 ```
 
-The client ID and secret come from registering the app in Google Cloud Console (#61). When Google login is off, the "Continue with Google" button shows a "not configured yet" message.
+The client ID and secret come from registering the app in Google Cloud Console. When Google login is off, the "Continue with Google" button shows a "not configured yet" message.
 
 **Do not commit the Google client secret to GitHub.**
 
@@ -267,6 +284,7 @@ variables or committed files.
 | `MAIL_SMTP_AUTH` | Enable SMTP authentication | `false` / `true` |
 | `MAIL_STARTTLS_ENABLED` | Enable and require STARTTLS | `false` / `true` |
 | `FRONTEND_URL` | Trusted frontend base URL for reset links | `http://localhost:5173` / `https://app.example.com` |
+| `PASSWORD_RESET_MAX_EMAILS_PER_HOUR` | App-wide cap on reset emails per hour; keep it below the mail plan's quota | `10` / `10` (Brevo free plan: 300 per day) |
 
 For local development, run Mailpit to capture email without external delivery:
 
@@ -278,8 +296,8 @@ Start the backend with the local defaults, request a link using Forgot Password,
 and open the email at `http://localhost:8025`. Follow the link, enter and confirm
 a new password, then log in. Restart the backend after changing its environment.
 Production needs an SMTP provider, authorized sender and any required domain
-verification, authentication, STARTTLS, and an HTTPS `FRONTEND_URL`. The temporary
-deployment uses Brevo: see [Password Reset Email (Brevo)](#password-reset-email-brevo). Configure
+verification, authentication, STARTTLS, and an HTTPS `FRONTEND_URL`. The test
+deployment setup uses Brevo: see [Password Reset Email (Brevo)](#password-reset-email-brevo). Configure
 `APP_CORS_ALLOWED_ORIGINS` and `VITE_API_BASE_URL` as usual. The frontend host must
 serve its SPA at `/reset-password`; the existing Vercel rewrite supports this.
 
@@ -302,8 +320,10 @@ SHA-256 hashes. A new request replaces the previous link. Password update and
 token consumption share a locked database transaction. Links use a URL fragment
 to keep tokens out of HTTP access logs and referrers; the reset page removes the
 fragment from the address bar. Do not enable SMTP message debugging or Hibernate
-bind-parameter logging in production. Delivery failures log only a generic warning;
-use SMTP provider monitoring to investigate delivery issues.
+bind-parameter logging in production. The email is sent in the background after
+the request has been answered, so a delivery failure never reaches the client: it
+logs only a generic warning, and the unsent link is cancelled. Use SMTP provider
+monitoring to investigate delivery issues.
 
 The existing Hibernate `ddl-auto=update` adds three columns to `users`:
 `password_login_enabled` (default true), `password_reset_token_hash` (nullable,
@@ -444,6 +464,82 @@ Tests live in `frontend/src/__tests__/`, mirroring the folders under `src/`, and
 are named `*.test.tsx`. See `docs/Testing/00-Test-Plan.md` for how testing is
 organised.
 
+## Troubleshooting
+
+### Quick checks
+
+- Make sure the backend starts successfully.
+- Make sure the frontend starts successfully.
+- Verify that PostgreSQL is running.
+- Check that the required environment variables are configured.
+- Test login before testing protected functionality.
+- If using a new database, allow `DataInitializer` to load the initial subjects and questions.
+- Keep the JSON question data and subject names consistent.
+
+### Backend does not start
+
+Check:
+
+- Java version
+- `./mvnw -version` reports Java 25
+- PostgreSQL is running (`docker ps` shows the container as `Up`)
+- PostgreSQL database `hunter_exam` exists
+- `DB_USERNAME` is configured
+- `DB_PASSWORD` is configured
+- `JWT_SECRET` is configured
+
+**`Illegal base64 character: '\'`** (bean `jwtSecretKey` in `SecurityConfig`):
+the `JWT_SECRET` value contains a backslash. This can happen when environment
+variables are copied from one IntelliJ run configuration to another (IntelliJ
+may add `\` before `=`). Remove the backslash, or generate a new secret with
+`openssl rand -base64 32`.
+
+**Normal startup messages:** `No JTA platform available` is an INFO message
+from Hibernate, not an error. Look for `Started BackendApplication` near the
+end of the log; if it is missing, the real cause is in the last `Caused by:`
+line.
+
+### Database connection error
+
+Check the configuration:
+
+```
+spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/hunter_exam}
+spring.datasource.username=${DB_USERNAME}
+spring.datasource.password=${DB_PASSWORD}
+```
+
+Make sure the PostgreSQL server is running, the port matches (`DB_URL` if not 5432) and the credentials are correct.
+
+**`Connection to localhost:<port> refused`:** often a `DB_URL` copied from
+another computer that used a different port. If your container uses the
+README's `-p 5432:5432`, remove `DB_URL` from the run configuration; the
+default already points to port 5432.
+
+### Questions or subjects are not loaded
+
+Check that these files exist:
+
+```
+backend/src/main/resources/data/subjects.json
+backend/src/main/resources/data/questions.json
+```
+
+Remember that `DataInitializer` only loads data when the corresponding table is empty.
+
+Also make sure that every subject referenced by `questions.json` exists in `subjects.json`.
+
+### Frontend cannot connect to backend
+
+Make sure both applications are running:
+
+```
+Frontend: http://localhost:5173
+Backend:  http://localhost:8080
+```
+
+Also check the browser console and backend logs for errors.
+
 ## Project Structure
 
 The project is divided into frontend and backend modules.
@@ -474,11 +570,15 @@ hunter-exam-trainer/
 │   └── src/
 │       ├── api/
 │       ├── components/
+│       ├── hooks/
+│       ├── i18n/
 │       ├── pages/
+│       ├── routes/
+│       ├── services/
 │       ├── styles/
-│       └── types/
+│       ├── types/
+│       └── utils/
 │
-├── assets/
 ├── docs/
 ├── question-bank/
 ├── README.md
@@ -521,15 +621,15 @@ Logging out removes the JWT token from local storage and redirects the user to t
 
 ### Session expiry
 
-JWTs expire after 1 hour (see `JwtService.generateToken`). When a token expires:
+A login token is valid for 14 days (see `JwtService`). While the student is active, the backend sends a new token in the `X-Refreshed-Token` response header once the current one is a few hours old, and the frontend stores it. A student is therefore logged out only after about 14 days without using the app.
+
+When a token has expired:
 
 - The next authenticated API call returns `401`
 - The frontend clears the token from `localStorage`
-- The user is redirected to `/login?expired=1` and shown "Your session has expired. Please log in again."
+- The user is redirected to `/login?expired=1` and shown a message that the session has expired (or to `/login?deleted=1` if the account has been deleted)
 
-There are no refresh tokens: users must log in again after expiry.
-
-**Note:** a `401` from `/api/auth/login` is **not** treated as session expiry it just means wrong credentials. A `403` (forbidden) also does not log the user out.
+**Note:** a `401` from `/api/auth/login` is **not** treated as session expiry; it just means wrong credentials. A `403` (forbidden) also does not log the user out.
 
 ## Main API Endpoints
 
@@ -540,7 +640,10 @@ endpoints there instead of duplicating endpoint tables in this README.
 ### Error responses
 
 Errors return a JSON body `{"message": "..."}`. The status code depends on the
-kind of error, never on the message text (`GlobalExceptionHandler`):
+kind of error, never on the message text (`GlobalExceptionHandler`). Some errors
+also carry a `code` (e.g. `WRONG_PASSWORD`, `LAST_ADMIN`) for cases that share a
+status. The message is English and meant for developers and logs: the frontend
+shows its own translated texts, chosen by status and `code`.
 
 | Status | When | Thrown as |
 |--------|------|-----------|
@@ -549,83 +652,42 @@ kind of error, never on the message text (`GlobalExceptionHandler`):
 | 403 | Logged in but not allowed (e.g. a student calling an admin endpoint) | `AccessDeniedException` |
 | 404 | The user, subject, question or mock exam does not exist | `NotFoundException` |
 | 409 | Clashes with existing data (e.g. email already registered, too few questions for a mock exam), or the database refused the change (e.g. duplicate subject name, deleting a subject in use) | `ConflictException`, `DataIntegrityViolationException` |
-| 429 | Too many requests in a short time (e.g. repeating a password reset request for one email address) | `TooManyRequestsException` |
+| 429 | Too many requests in a short time (e.g. more than 20 feedback items in 24 hours) | `TooManyRequestsException` |
 | 500 | Unexpected error | anything else |
 
-A 500 response never contains internal details. Its message includes a short generated
-code (e.g. `7F3A2C`) that is also written to the backend log with the full error,
-so a reported code can be looked up there.
-
-### Password reset rate limit
-
-`POST /api/auth/forgot-password` accepts **at most one request per email address
-every 60 seconds** (`app.password-reset.rate-limit-window-seconds`). Further
-requests are answered with `429` and the standard `{"message": "..."}` body,
-identically for registered and unregistered addresses, and before any token is
-created or any email is sent. The endpoint never reveals whether an address
-belongs to an account. Addresses are trimmed and lower-cased before counting, so
-`Student@Example.test` and `student@example.test` share one slot.
-
-The counter is held **in memory**, so it is **per backend instance** and is
-cleared on application restart. Up to `app.password-reset.rate-limit-max-tracked-emails`
-(default 10000) addresses are remembered at a time; expired entries are dropped
-and, if the cap is reached, the oldest entry is forgotten first. If several
-instances run behind a load balancer, each counts its own requests.
-
-Remaining limitation: only per-address counting is implemented, so one client can
-still request resets for many *different* addresses. There is no per-IP limit, and
-`X-Forwarded-For` is deliberately not used to identify clients because arbitrary
-values in that header cannot be trusted.
-
+A 500 response never contains internal details. It carries a short generated
+code (e.g. `7F3A2C`), both in the message and in its own `reference` field, that
+is also written to the backend log with the full error, so a reported code can be
+looked up there. The frontend shows the code in its translated error text.
 
 ## Current Features
 
-The current application supports:
+**Students**
 
-- User registration
-- User login
-- JWT authentication
-- Protected routes
-- Logout
-- User profile information
-- Change password
-- 15 hunter-exam subjects
-- Subject question counts
-- Practice questions by subject
-- Immediate answer feedback
-- Practice result storage
-- 70-question mock exam
-- 60-minute exam timer
-- Automatic exam submission when the timer expires
-- Mock exam result calculation
-- Mock exam result storage
-- Dashboard statistics
-- Recent activity
-- Practice performance by subject
-- Performance summary
-- Responsive desktop and mobile layouts
-- PWA support
+- Registration, login (stays valid for 14 days after the last visit), logout, password change and password reset by email
+- Staying logged in while active; clear notice when the session has expired or the server cannot be reached
+- Profile with account deletion
+- Home page with recommendations on what to practise next
+- Practice by subject or mixed practice, with the answer checked as soon as an option is picked
+- Bookmarking questions and reporting a problem with a question
+- 70-question mock exam with a 60-minute timer, overview of all questions, automatic submission when time runs out, and pass/fail result
+- Mock exam answers kept safe if the connection drops
+- Statistics per subject, progress over time and mastery of each question
+- Choosing whether to share results with course leaders
+- Question images
+- Swedish texts throughout, terms of use and privacy policy
 
-## Hunter Exam Subjects
+**Course leaders and admins**
 
-The application currently contains 15 subjects:
+- Admin area with tabs for students, feedback (students' reports about questions), questions (with images) and subjects
+- Adding, editing and categorising questions and subjects
+- Following students who share their results, including mock exams
+- Managing admin roles and deleting student accounts (with password confirmation)
 
-1. Introduktion
-2. Jaktetik
-3. Ekologi
-4. Klövvilt
-5. Övriga däggdjur
-6. Fåglar: gäss & änder
-7. Fåglar: övriga
-8. Vapen: hagel
-9. Vapen: kula
-10. Träffområden
-11. Jakthundar
-12. Eftersök
-13. Viltet efter skottet
-14. Lagen
-15. Repetition
+**General**
 
+- Responsive layout for computer and phone, installable as a PWA with an install hint and update handling
+- The app's own design ("tin box" theme) and its own error messages
 
 ## Test Data
 
@@ -659,7 +721,7 @@ This allows the Hibernate/JPA to update the database schema based on the entity 
 
 This configuration is intended for the current development setup and should be reviewed before production deployment.
 
-Results are stored per answer: each practice round or mock exam is a row in `attempts`, with one row per question in `attempt_questions` (the chosen answer and whether it was correct). Running totals per student and subject are kept in `subject_stats`; see the [ER diagram](docs/Database/ER-Diagram.md).
+Results are stored per answer: each practice round or mock exam is a row in `attempts`, with one row per question in `attempt_questions` (the chosen answer and whether it was correct). See the [ER diagram](docs/Database/ER-Diagram.md).
 
 SQL logging is currently enabled:
 
@@ -669,25 +731,28 @@ spring.jpa.show-sql=true
 
 This is useful during development and debugging.
 
-## Temporary Deployment (PWA Testing)
+## Deploying a Test Version
 
-The app is temporarily deployed to free hosting so the PWA can be installed on real phones (mobile browsers require HTTPS, which `localhost` cannot provide) and so Allez's students can use it in the user test (from 2026-11-09).
+During development the app was tested live on free hosting, which also makes it possible to install the PWA on real phones (mobile browsers require HTTPS, which `localhost` cannot provide). This section describes that setup so a test version can be deployed again.
 
-This is **not the real deployment.** Allez decides later where and how the app is hosted (see Q-013 in `docs/ProjectManagement/Clarifications.md`). Real students use it, so treat its data with care.
+This is **not the real deployment.** The project owner decides where and how the app is hosted. Moving to other hosting changes only settings, not the code.
 
-### URLs
+### Services Used
 
-| Service | URL | Platform |
-|---|---|---|
-| Backend | https://hunter-exam-trainer-bak.onrender.com | Render (Docker) |
-| Frontend | https://hunter-exam.vercel.app | Vercel (Vite) |
-| Database | Neon (PostgreSQL), used only by the deployment | — |
+| Part | Service |
+|---|---|
+| Backend | Render (Docker, root directory `backend`, free plan) |
+| Frontend | Vercel (Vite, free plan) |
+| Database | Neon (PostgreSQL, free plan), used only by the deployment |
+| Email | Brevo (SMTP relay, free plan) |
+
+Choose an EU region (e.g. Frankfurt) for the backend and database.
 
 ### How It Works
 
-- Both services deploy from `main`. `develop` is merged into `main` only after a release test (see `docs/Testing/`, e.g. `2026-11-08-release-test.md`), so only tested versions reach the students.
+- **Release routine:** both services deploy from `main`. After a release test on `develop` (see `docs/Testing/`), merge `develop` into `main` through a release PR; the services then deploy by themselves.
 - Configuration is via environment variables on each platform. No secrets are committed to the repo.
-- The deployed database holds real students' data. Local development uses its own database (Docker, see [First-Time Setup](#first-time-setup)); never point a local backend at the deployed database.
+- Local development uses its own database (Docker, see [First-Time Setup](#first-time-setup)); never point a local backend at the deployed database.
 
 ### Environment Variables
 
@@ -701,14 +766,14 @@ This is **not the real deployment.** Allez decides later where and how the app i
 | `JWT_SECRET`               | Same Base64 secret used locally                                                                                                             |
 | `ADMIN_EMAIL`              | Admin seed email (optional for local development; app starts with a warning if missing)                                                                                                                        |
 | `ADMIN_PASSWORD`           | Admin seed password (optional for local development)                                                                                                                        |
-| `APP_CORS_ALLOWED_ORIGINS` | Comma-separated; must include `https://hunter-exam.vercel.app`                                                                              |
-| `FRONTEND_URL`             | `https://hunter-exam.vercel.app`: used in password reset links and after Google login (locally `http://localhost:5173`)                     |
+| `APP_CORS_ALLOWED_ORIGINS` | Comma-separated; must include `<frontend URL>`                                                                              |
+| `FRONTEND_URL`             | `<frontend URL>`: used in password reset links and after Google login (locally `http://localhost:5173`)                     |
 
 **On Vercel (frontend):**
 
 | Variable | Value |
 |---|---|
-| `VITE_API_BASE_URL` | `https://hunter-exam-trainer-bak.onrender.com` |
+| `VITE_API_BASE_URL` | `<backend URL>` |
 
 ⚠️ **Vite env vars are baked in at build time.** Changing `VITE_API_BASE_URL` on Vercel has no effect until the frontend is redeployed with the cache disabled.
 
@@ -716,10 +781,9 @@ This is **not the real deployment.** Allez decides later where and how the app i
 
 ### Password Reset Email (Brevo)
 
-The deployed backend sends password reset emails through [Brevo](https://www.brevo.com)'s
-SMTP relay (free plan: 300 emails per day; EU-based company). The Brevo account
-is owned by the development team for the temporary deployment; ask Hans for
-access. Allez can take it over, or use their own provider, for the real
+The deployed backend can send password reset emails through [Brevo](https://www.brevo.com)'s
+SMTP relay (free plan: 300 emails per day; EU-based company). The development team
+has a Brevo account for testing. The project owner can take it over, or use their own provider, for the real
 deployment: only the settings below change, not the code.
 
 Add these on Render (backend), next to the variables above. The SMTP key is a
@@ -769,19 +833,12 @@ Real emails are sent, so use an address you can read.
 
 Once installed, the app launches full-screen and behaves like a native app.
 
-### Current Deployment Setup Is Temporary
-
-The hosting accounts (Render, Vercel, Neon, and Brevo for email) are on free
-plans and owned by the development team for the internship. When Allez decides
-on the real deployment, they take over or replace them; settings change, the
-code doesn't.
-
 ### Frontend API Configuration
 
 The frontend reads the API base URL from `VITE_API_BASE_URL`:
 
 - **Local dev:** defaults to `http://localhost:8080` when the env var is not set.
-- **Deployed:** set on Vercel to the temporary deployment backend URL (see "Temporary Deployment (PWA Testing)").
+- **Deployed:** set on Vercel to the test deployment backend URL (see "Deploying a Test Version").
 
 The frontend development server runs on:
 
@@ -794,112 +851,12 @@ The backend CORS configuration allows requests from the frontend development ser
 
 ## Current Project Status
 
-The main student-facing functionality has been implemented, including authentication, practice questions, mock exams, result storage, dashboard statistics, and subject performance statistics.
-
-The application is currently suitable for further development and testing.
+The project's status and plan per week are kept in `docs/ProjectManagement/Timeline.md`. What the app can do is listed under [Current Features](#current-features).
 
 ## Future Work
 
-Possible future improvements include:
-
-- Admin authentication/authorization
-- Admin interface for question management
-- More detailed statistics
-- Question review/history
-- Improved exam result history
-- Offline support for exam content (currently only the app shell is cached for install/fast load, not questions or results)
-- Production deployment
-- Automated backend and frontend tests
-- Improved exceptional/error handling
-- Production database configuration
-
+Planned and possible work is tracked as GitHub issues in this repository.
 
 ## Git Workflow
 
-Before starting work:
-
-```
-git pull
-```
-
-Create or switch to your development branch before making changes.
-
-After completing a task:
-
-```
-git status
-git add .
-git commit -m "describe your change"
-git push
-```
-
-Keep commits focused on a specific change where possible.
-
-When working with other team members, pull the latest changes before starting new work to reduce merge conflicts.
-
-## Troubleshooting
-
-### Backend does not start
-
-Check:
-
-- Java version
-- Maven installation
-- PostgreSQL is running
-- PostgreSQL database `hunter_exam` exists
-- `DB_USERNAME` is configured
-- `DB_PASSWORD` is configured
-- `JWT_SECRET` is configured
-
-### Database connection error
-
-Check the configuration:
-
-```
-spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/hunter_exam}
-spring.datasource.username=${DB_USERNAME}
-spring.datasource.password=${DB_PASSWORD}
-```
-
-Make sure the PostgreSQL server is running, the port matches (`DB_URL` if not 5432) and the credentials are correct.
-
-### Questions or subjects are not loaded
-
-Check that these files exist:
-
-```
-backend/src/main/resources/data/subjects.json
-backend/src/main/resources/data/questions.json
-```
-
-Remember that `DataInitializer` only loads data when the corresponding table is empty.
-
-Also make sure that every subject referenced by `questions.json` exists in `subjects.json`.
-
-### Frontend cannot connect to backend
-
-Make sure both applications are running:
-
-```
-Frontend: http://localhost:5173
-Backend:  http://localhost:8080
-```
-
-Also check the browser console and backend logs for errors.
-
-## Handover Notes
-
-Before making changes to the project:
-
-1. Pull the latest changes from GitHub.
-2. Make sure the backend starts successfully.
-3. Make sure the frontend starts successfully.
-4. Verify that PostgreSQL is running.
-5. Check that the required environment variables are configured.
-6. Test login before testing protected functionality.
-7. If using a new database, allow `DataInitializer` to load the initial subjects and questions.
-8. Keep the JSON question data and subject names consistent.
-9. Test the affected feature before committing changes.
-10. Commit and push changes to your development branch.
-
-For questions or changes to the database structure, review the entity, repository, service, controller, and DTO classes together because changes in one layer may require corresponding changes in the other layers.
+The workflow (branches and pull requests), code style, Definition of Done and where things are documented are described in [CONTRIBUTING.md](CONTRIBUTING.md). Read it before starting work.

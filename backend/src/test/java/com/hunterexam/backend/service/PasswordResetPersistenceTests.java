@@ -33,9 +33,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.when;
 
 @DataJpaTest(showSql = false)
-@Import({PasswordResetService.class, PasswordResetPersistenceTests.EncoderConfiguration.class})
+// The sender is included so a request really sends its email after the commit (without
+// @EnableAsync in this slice, it runs on the test thread).
+@Import({PasswordResetService.class, PasswordResetEmailSender.class,
+        PasswordResetPersistenceTests.EncoderConfiguration.class})
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class PasswordResetPersistenceTests {
     @Autowired UserRepository users;
@@ -43,9 +47,10 @@ class PasswordResetPersistenceTests {
     @Autowired PasswordEncoder encoder;
     @Autowired PlatformTransactionManager transactionManager;
     @MockitoBean PasswordResetEmailService emails;
-    // Rate limiting is covered by dedicated tests with a controlled clock; here the
-    // focus is transactional persistence, so the limiter must never refuse a request.
+    // The limits are covered by dedicated tests with a controlled clock; here the
+    // focus is transactional persistence, so they must never refuse a request.
     @MockitoBean PasswordResetRateLimiter rateLimiter;
+    @MockitoBean PasswordResetEmailBudget emailBudget;
     private final String token = "a".repeat(43);
     private Long userId;
 
@@ -56,6 +61,8 @@ class PasswordResetPersistenceTests {
 
     @BeforeEach
     void setUp() {
+        when(rateLimiter.tryAcquire(anyString())).thenReturn(true);
+        when(emailBudget.tryAcquire()).thenReturn(true);
         users.deleteAll();
         User user = new User();
         user.setEmail("student@example.test");
@@ -66,6 +73,19 @@ class PasswordResetPersistenceTests {
         user.setPasswordResetTokenHash(PasswordResetService.hashToken(token));
         user.setPasswordResetExpiresAt(Instant.now().plusSeconds(1800));
         userId = users.saveAndFlush(user).getId();
+    }
+
+    @Test
+    void clearingATokenLeavesANewerTokenAlone() {
+        // The saved token is the user's current one; an older hash must not clear it.
+        assertEquals(0, users.clearPasswordResetToken(userId, PasswordResetService.hashToken("b".repeat(43))));
+        assertEquals(PasswordResetService.hashToken(token),
+                users.findById(userId).orElseThrow().getPasswordResetTokenHash());
+
+        assertEquals(1, users.clearPasswordResetToken(userId, PasswordResetService.hashToken(token)));
+        User saved = users.findById(userId).orElseThrow();
+        assertNull(saved.getPasswordResetTokenHash());
+        assertNull(saved.getPasswordResetExpiresAt());
     }
 
     @Test

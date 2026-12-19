@@ -48,6 +48,7 @@ class AttemptType {
     <<enumeration>>
     SUBJECT_PRACTICE
     RANDOM_PRACTICE
+    WEAK_PRACTICE
     MOCK_EXAM
 }
 

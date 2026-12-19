@@ -44,8 +44,8 @@ const ReportedQuestion = ({ questionId }: { questionId: number }) => {
                     {status === "failed" && <p role="alert">{t("feedback.admin.questionLoadFailed")}</p>}
                     {question && (
                         <>
-                            <h3>#{question.id}: {question.questionText}</h3>
                             <QuestionImage imageUrl={question.imageUrl} questionText={question.questionText} />
+                            <h3>#{question.id}: {question.questionText}</h3>
                             <ol type="A">
                                 {[question.optionA, question.optionB, question.optionC, question.optionD]
                                     .map((option, index) => <li key={index}>{option}</li>)}

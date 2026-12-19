@@ -7,7 +7,7 @@ import { getResultSharing, updateResultSharing } from "../../services/resultShar
 import type { ResultSharingPreferences } from "../../types/resultSharing";
 
 /**
- * The student's sharing choices (#125): which of their own results course
+ * The student's sharing choices: which of their own results course
  * leaders may see. The stored preferences are loaded on mount and replaced on
  * save, so what is shown after a refresh is what the server has stored.
  * The admin side is filtered on the server; this section only controls it.

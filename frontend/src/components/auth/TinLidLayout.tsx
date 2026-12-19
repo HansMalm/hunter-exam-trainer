@@ -14,7 +14,7 @@ interface TinLidLayoutProps {
 }
 
 /*
- * Shared frame for the login, registration and password pages (#263):
+ * Shared frame for the login, registration and password pages:
  * the tin lid with brass corners, the app name, the stag emblem and the
  * slogan. Each page puts its own form and links inside as children.
  * The images are decoration only (alt=""), so the page reads the same

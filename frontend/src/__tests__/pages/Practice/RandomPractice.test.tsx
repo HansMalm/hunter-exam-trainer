@@ -1,4 +1,4 @@
-// Tests for src/pages/Practice/RandomPractice.tsx (random practice, #151)
+// Tests for src/pages/Practice/RandomPractice.tsx (random practice)
 //
 // Integration-style: the real page with its real child components
 // (PracticeQuestionCard, PracticeNavigation, PracticeRoundResult). Only the
@@ -199,7 +199,7 @@ describe("RandomPractice", () => {
     });
 
     it("starts only one round under StrictMode, which runs effects twice", async () => {
-        // Two starts would each close the other's round on the server (#170).
+        // Two starts would each close the other's round on the server.
         render(<StrictMode><RouterProvider router={createRouter()} /></StrictMode>);
 
         expect(await screen.findByText("Wildlife question?")).toBeInTheDocument();

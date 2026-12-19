@@ -7,6 +7,7 @@ import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
@@ -22,6 +23,7 @@ import org.springframework.security.oauth2.client.registration.InMemoryClientReg
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -125,8 +127,7 @@ public class SecurityConfig {
                 .authenticationEntryPoint(apiErrorAuthenticationEntryPoint())
                 .jwt(jwt -> jwt.jwtAuthenticationConverter(userExistsJwtAuthenticationConverter))
             )
-            .addFilterAfter(tokenRefreshFilter,
-                org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter.class);
+            .addFilterAfter(tokenRefreshFilter, BearerTokenAuthenticationFilter.class);
 
         // Google OAuth2 login is optional; it is only activated when the
         // corresponding environment variables are configured.
@@ -250,7 +251,7 @@ public class SecurityConfig {
                 List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
         );
         configuration.setAllowedHeaders(List.of("*"));
-        configuration.setExposedHeaders(List.of(com.hunterexam.backend.security.TokenRefreshFilter.REFRESH_HEADER));
+        configuration.setExposedHeaders(List.of(TokenRefreshFilter.REFRESH_HEADER));
         configuration.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
@@ -259,12 +260,12 @@ public class SecurityConfig {
 
     /**
      * Prevents Spring Boot from registering TokenRefreshFilter globally as a
-     * servlet filter (#268). We only want it to run inside the SecurityFilterChain.
+     * servlet filter. We only want it to run inside the SecurityFilterChain.
      */
     @Bean
-    public org.springframework.boot.web.servlet.FilterRegistrationBean<TokenRefreshFilter> tokenRefreshFilterRegistration(
+    public FilterRegistrationBean<TokenRefreshFilter> tokenRefreshFilterRegistration(
         TokenRefreshFilter filter) {
-        var registration = new org.springframework.boot.web.servlet.FilterRegistrationBean<>(filter);
+        var registration = new FilterRegistrationBean<>(filter);
         registration.setEnabled(false);
         return registration;
     }

@@ -70,19 +70,20 @@ public class ExamService {
      * seconds late (slow connection, timer edge case) is still accepted.
      * It also bounds the answer window: only answers given at most
      * {@code limit + grace} minutes after the exam's start ever count
-     * (#187), and the progress chart applies the same bound.
+     *, and the progress chart applies the same bound.
      */
     private static final long SUBMIT_GRACE_MINUTES = MockExamTiming.GRACE_MINUTES;
     /**
      * "Introduktion" questions are not part of the real theory exam (they
      * introduce the course, and one has a joke option), so they are left
-     * out of the mock exam (#221). Practice rounds keep them, unchanged.
+     * out of the mock exam. Practice rounds keep them, unchanged.
      * <p>
      * Matched by name, case-insensitively — an admin renaming the subject
      * would currently break this; the follow-up is an "includedInMockExam"
      * flag on {@link Subject}. Until then, keep the name stable.
      */
     private static final String EXCLUDED_FROM_MOCK_EXAM = "Introduktion";
+
     private final QuestionRepository questionRepository;
     private final UserRepository userRepository;
     private final AttemptRepository attemptRepository;
@@ -108,8 +109,8 @@ public class ExamService {
      * given. Returns them without the correct answers.
      * <p>
      * Any mock exam the student left running is closed first, without
-     * scoring it (#186), so there is never more than one open exam. Its
-     * answers given within the time limit still count (#187).
+     * scoring it, so there is never more than one open exam. Its
+     * answers given within the time limit still count.
      *
      * @param email email of the logged-in user
      * @return the attempt id and the 70 questions
@@ -134,7 +135,7 @@ public class ExamService {
         // One open mock exam per student: an earlier exam left running (tab
         // closed, abandoned through the menu, ...) is closed without scoring
         // it — its in-window answers are counted once, through the same
-        // ending as abandonment (#187) — so at most one exam can be running.
+        // ending as abandonment — so at most one exam can be running.
         // Same idea as practice start; only mock exams are closed, never
         // practice rounds.
         for (Attempt leftExam : attemptRepository.findByUserAndFinishedAtIsNullAndTypeIn(
@@ -230,7 +231,7 @@ public class ExamService {
     }
 
     /**
-     * True for subjects whose questions never appear in a mock exam (#221).
+     * True for subjects whose questions never appear in a mock exam.
      * Matches case-insensitively so "INTRODUKTION" and "introduktion" are
      * still excluded. Null-safe (a question with no subject is kept).
      */

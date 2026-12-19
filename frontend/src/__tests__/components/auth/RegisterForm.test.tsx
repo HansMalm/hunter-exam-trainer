@@ -6,7 +6,8 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import RegisterForm from "../../../components/auth/RegisterForm";
 import apiClient from "../../../api/apiClient";
-import { ApiError } from "../../../api/apiClient";
+import { ApiError, ServerUnreachableError } from "../../../api/apiClient";
+import { setServerStatus } from "../../../api/serverStatus";
 
 vi.mock("../../../api/apiClient", async (importOriginal) => ({
     ...(await importOriginal<typeof import("../../../api/apiClient")>()),
@@ -54,6 +55,7 @@ describe("RegisterForm", () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
+        setServerStatus("ok");
     });
 
     it("shows an error when fields are empty", async () => {
@@ -163,5 +165,19 @@ describe("RegisterForm", () => {
 
         expect(await screen.findByText("Registreringen misslyckades. Försök igen.")).toBeInTheDocument();
         expect(screen.queryByText("Login page")).not.toBeInTheDocument();
+    });
+
+    it("asks to wait, not an error, while the server is still starting, and keeps what was typed", async () => {
+        vi.mocked(apiClient).mockRejectedValue(new ServerUnreachableError());
+        setServerStatus("starting");
+        renderRegisterForm();
+
+        await fillForm();
+        await clickCreateAccount();
+
+        expect(await screen.findByRole("status")).toHaveTextContent("Servern startar fortfarande.");
+        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+        expect(screen.getByLabelText("E-postadress")).toHaveValue("anna@example.com");
+        expect(apiClient).toHaveBeenCalledTimes(1); // not sent again by itself
     });
 });

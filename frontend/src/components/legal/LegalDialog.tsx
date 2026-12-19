@@ -8,7 +8,7 @@ interface LegalDialogProps {
     children: React.ReactNode;
 }
 
-// A pop-up (modal) for the Terms of Use and Privacy Policy (#212), so students
+// A pop-up (modal) for the Terms of Use and Privacy Policy, so students
 // read them without leaving the registration form or the installed app.
 // Closes with the close button, the Escape key, or a click outside the card.
 const LegalDialog = ({ title, onClose, children }: LegalDialogProps) => {

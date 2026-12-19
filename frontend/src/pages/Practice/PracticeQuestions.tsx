@@ -5,7 +5,7 @@ import PracticeNavigation from "../../components/practice/PracticeNavigation";
 import QuitRoundDialog from "../../components/practice/QuitRoundDialog";
 import PracticeRoundResult from "../../components/practice/PracticeRoundResult";
 import PracticeErrorMessage from "../../components/practice/PracticeErrorMessage";
-import { errorStatus } from "../../services/apiErrors";
+import { errorStatus, isServerUnreachable, serverUnreachableText } from "../../services/apiErrors";
 import type { PracticeQuestion } from "../../types/practiceQuestions";
 import {useEffect, useRef, useState} from "react";
 import { useFeedbackScroll, useQuestionScroll } from "../../hooks/useQuestionScroll";
@@ -20,14 +20,23 @@ import {
     answerPracticeQuestion,
     finishPracticeRound,
     startPracticeRound,
-    startRandomPracticeRound
+    startRandomPracticeRound,
+    startWeakPracticeRound
 } from "../../services/practiceAttemptService";
 
 interface PracticeQuestionsProps {
     // Which round to start: "subject" (default) takes the subject from the URL,
-    // "random" asks the server for questions from all subjects (#151).
-    mode?: "subject" | "random";
+    // "random" asks the server for questions from all subjects, and "weak" for
+    // the questions the student last answered wrong.
+    mode?: "subject" | "random" | "weak";
 }
+
+// The texts of the rounds that mix subjects: the page title, and the message
+// when the server has no questions for the round.
+const mixedRoundTexts = {
+    random: { title: "practice.randomTitle", noQuestions: "practice.randomNoQuestions" },
+    weak: { title: "practice.weakTitle", noQuestions: "practice.weakNoQuestions" },
+};
 
 const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
 
@@ -35,10 +44,13 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
     const { t } = useTranslation();
     const { subject } = useParams();
 
-    const isRandom = mode === "random";
+    // Random and weak rounds mix subjects: no subject in the URL, no subject name.
+    const mixedTexts = mode === "subject" ? null : mixedRoundTexts[mode];
+    const isMixed = mixedTexts !== null;
+    const noQuestionsKey = mixedTexts?.noQuestions ?? "practice.noQuestionsYet";
     // Where "back" goes after a round: the subject list, or the mode cards.
-    const backPath = isRandom ? "/practice" : "/practice/subjects";
-    const backLabelKey = isRandom ? "practice.backToModes" : "practice.backToSubjects";
+    const backPath = isMixed ? "/practice" : "/practice/subjects";
+    const backLabelKey = isMixed ? "practice.backToModes" : "practice.backToSubjects";
 
     const [attemptId, setAttemptId] = useState<number | null>(null);
     const [subjectName, setSubjectName] = useState("");
@@ -63,7 +75,26 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
     const [isQuitting, setIsQuitting] = useState(false);
     // What failed last (saving an answer, finishing, quitting), and whether the
     // server said the round is already closed (409); null when nothing failed.
-    const [actionError, setActionError] = useState<{ action: "answer" | "finish" | "quit"; roundClosed: boolean } | null>(null);
+    // messageKey / isNotice: set when the server didn't answer (see actionErrorFor).
+    const [actionError, setActionError] = useState<{
+        action: "answer" | "finish" | "quit";
+        roundClosed: boolean;
+        messageKey?: string;
+        isNotice?: boolean;
+    } | null>(null);
+
+    // What to show after a failed action. No answer from the server: while it
+    // may still be starting, a calm "press again" notice, as on the login page.
+    const actionErrorFor = (action: "answer" | "finish" | "quit", error: unknown) => {
+        if (isServerUnreachable(error)) {
+            const {key, isError} = serverUnreachableText();
+            // The wait notice in the page's own words ("svar"; the shared text says "uppgifter")
+            return isError
+                ? { action, roundClosed: false, messageKey: key }
+                : { action, roundClosed: false, messageKey: "practice.stillStarting", isNotice: true };
+        }
+        return { action, roundClosed: errorStatus(error) === 409 };
+    };
 
     // The start request for this page visit. Starting a round changes data on the
     // server (it closes the student's other open round), so it must be sent only
@@ -90,8 +121,8 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
 
         const startRound = async () => {
 
-            // One start per page visit: "random", or the subject in the URL.
-            const startKey = isRandom ? "random" : subject;
+            // One start per page visit: the mixed round's mode, or the subject in the URL.
+            const startKey = isMixed ? mode : subject;
             if (!startKey) {
                 setError("practice.subjectNotFound");
                 setIsLoading(false);
@@ -106,8 +137,8 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
                 if (startRequest.current?.key !== startKey) {
                     startRequest.current = {
                         key: startKey,
-                        promise: isRandom
-                            ? startRandomPracticeRound()
+                        promise: mode === "random" ? startRandomPracticeRound()
+                            : mode === "weak" ? startWeakPracticeRound()
                             : startPracticeRound(Number(startKey))
                     };
                 }
@@ -119,7 +150,7 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
                 // Option ids are the letters A-D, the same letters the server checks.
                 const mappedQuestions: PracticeQuestion[] = round.questions.map((question) => ({
                     id: question.id.toString(),
-                    // A random round mixes subjects, so there is no one subject name.
+                    // A mixed round has no one subject name.
                     subjectArea: round.subjectName ?? "",
                     question: question.questionText,
                     imageUrl: question.imageUrl,
@@ -150,8 +181,8 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
                 console.error("Failed to start practice round: ", error);
                 const errorObj = error as { status?: number; message?: string };
                 if (errorObj?.status === 409) {
-                    // 409 means the bank has no questions for this round.
-                    setError(isRandom ? "practice.randomNoQuestions" : "practice.noQuestionsYet");
+                    // 409 means the server has no questions for this round.
+                    setError(noQuestionsKey);
                 } else {
                     setError("practice.loadFailed");
                 }
@@ -168,7 +199,7 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
             active = false;
         };
 
-    }, [isRandom, subject]);
+    }, [isMixed, mode, noQuestionsKey, subject]);
 
     const currentQuestion = questions[currentQuestionIndex];
     const currentAnswer = answers[currentQuestionIndex];
@@ -220,7 +251,7 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
             console.error("Failed to save answer:", error);
             // 409: the round was closed meanwhile (e.g. a new round in another tab).
             markRoundClosedIfConflict(error);
-            setActionError({ action: "answer", roundClosed: errorStatus(error) === 409 });
+            setActionError(actionErrorFor("answer", error));
         } finally {
             setIsChecking(false);
         }
@@ -243,9 +274,9 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
         }
     };
 
-    const errorMessageKey = actionError?.roundClosed
+    const errorMessageKey = actionError?.messageKey ?? (actionError?.roundClosed
         ? "practice.roundClosed"
-        : actionError?.action === "answer" ? "practice.answerFailed" : "practice.finishFailed";
+        : actionError?.action === "answer" ? "practice.answerFailed" : "practice.finishFailed");
 
     // Finishes the round on the server and shows its result. Returns the totals,
     // or null if it failed.
@@ -262,7 +293,7 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
         } catch (error) {
             console.error("Failed to finish practice round:", error);
             markRoundClosedIfConflict(error);
-            setActionError({ action, roundClosed: errorStatus(error) === 409 });
+            setActionError(actionErrorFor(action, error));
             return null;
         }
     };
@@ -270,8 +301,8 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
     // Where "back" leads after the round: the subject list, or the mode cards.
     const goBack = () => navigate(backPath);
 
-    // The page heading: the round's subject, or the fixed title of a random round.
-    const pageTitle = isRandom ? t("practice.randomTitle") : (subjectName || t("practice.title"));
+    // The page heading: the round's subject, or the fixed title of a mixed round.
+    const pageTitle = mixedTexts ? t(mixedTexts.title) : (subjectName || t("practice.title"));
 
     const handleNext = async () => {
 
@@ -328,13 +359,17 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
         );
     }
 
-    if (error) {
+    // No round to show (an error, or no questions): the message, and a way back.
+    if (error || (!currentQuestion && !result)) {
         return (
             <div>
                 <PageTitle
                     title={pageTitle}
-                    subtitle={t(error)}
+                    subtitle={t(error || noQuestionsKey)}
                 />
+                <button className="btn btn-primary" onClick={goBack}>
+                    {t(backLabelKey)}
+                </button>
             </div>
         );
     }
@@ -348,16 +383,6 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
         );
     }
 
-    if (!currentQuestion) {
-        return (
-            <div>
-                <PageTitle
-                    title={pageTitle}
-                    subtitle={t(isRandom ? "practice.randomNoQuestions" : "practice.noQuestionsYet")}
-                />
-            </div>
-        );
-    }
 
     return (
         <div className="practice-questions practice-questions--with-bar">
@@ -402,13 +427,15 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
                 />
             </div>
 
-            <div className="practice-bottom-bar" ref={bottomBarRef}>
+            <div className="question-bottom-bar practice-bottom-bar" ref={bottomBarRef}>
                 {actionError && (
                     <PracticeErrorMessage
                         message={t(errorMessageKey)}
+                        // Trying again can't help once the round is closed.
                         onRetry={actionError.roundClosed ? undefined : retryFailedAction}
                         onBack={actionError.roundClosed ? goBack : undefined}
                         backLabelKey={backLabelKey}
+                        isNotice={actionError.isNotice}
                     />
                 )}
 

@@ -5,7 +5,7 @@ How we work in this repository. Short on purpose: if something here is unclear o
 ## Workflow
 
 1. Pick an issue from the Project board, or create one for code work.
-2. Create a branch off `develop`, named after the type and issue, for example `feature/38-frontend-tests`, `fix/49-exam-contract` or `docs/documentation-update`.
+2. Pull the latest `develop` and create a branch off it, named after the type and issue, for example `feature/38-frontend-tests`, `fix/49-exam-contract` or `docs/documentation-update`.
 3. Commit on your own branch as often as you like.
 4. Open a pull request into `develop`. The PR template shows the Definition of Done checklist.
 5. Merge when the checklist is done. Self-merging is allowed: you may merge your own PR yourself, so a review by a teammate is optional. Asking someone to review is still welcome, especially for bigger or risky changes.
@@ -16,6 +16,7 @@ How we work in this repository. Short on purpose: if something here is unclear o
 - **Formatting:** Code formatting is standardized via the root `.editorconfig` file. If you are using VS Code, make sure to install the [EditorConfig extension](https://marketplace.visualstudio.com/items?itemName=EditorConfig.EditorConfig).
 - **Styling:** Frontend styling uses plain CSS files located in `src/styles/`. Tailwind CSS is not installed or supported.
 - **Buttons:** Use the shared button classes from `src/styles/buttons.css`: `btn` plus `btn-primary` (main action), `btn-secondary` (other options, "Avbryt") or `btn-danger` (destructive actions), e.g. `<button className="btn btn-primary">`. Don't add colours, padding or hover rules for buttons in page CSS; a page class may only add layout (width, margins).
+- **Backend layers:** when changing the database structure or an API, review the entity, repository, service, controller and DTO classes together; a change in one layer often needs matching changes in the others.
 
 ## Shared branches only change through PRs
 

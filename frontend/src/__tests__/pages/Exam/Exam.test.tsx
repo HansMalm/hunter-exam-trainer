@@ -9,7 +9,7 @@ import { render, screen, act, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import Exam from "../../../pages/Exam/Exam";
-import apiClient from "../../../api/apiClient.ts";
+import apiClient, { ApiError } from "../../../api/apiClient.ts";
 import type { ExamQuestion } from "../../../types/examQuestion.ts";
 
 vi.mock("../../../api/apiClient.ts", () => ({
@@ -109,7 +109,7 @@ describe("Exam page", () => {
     });
 
     it("starts only one exam under StrictMode, which runs effects twice", async () => {
-        // Two starts would both try to create the same totals rows on the server (#174).
+        // Two starts would both try to create the same totals rows on the server.
         mockBackend();
         render(
             <StrictMode>
@@ -185,7 +185,7 @@ describe("Exam page", () => {
     });
 
     it("shows a failed submit on the page, not in an alert, and can retry", async () => {
-        // #188: was a browser alert(), gone once closed.
+        // The error stays on the page (an alert would be gone once closed).
         mockBackend();
         failOnce("/api/exam/submit", 500);
         const alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
@@ -491,10 +491,9 @@ describe("Exam page", () => {
     });
 
     it("shows a clear message when there are too few questions (409 conflict)", async () => {
-        vi.mocked(apiClient).mockRejectedValue({
-            status: 409,
-            message: "Det finns inte tillräckligt många frågor för att starta provet."
-        });
+        vi.mocked(apiClient).mockRejectedValue(
+            new ApiError("Det finns inte tillräckligt många frågor för att starta provet.", 409)
+        );
         renderExam();
 
         expect(await screen.findByText("Det finns inte tillräckligt många frågor för att starta provet.")).toBeInTheDocument();
@@ -533,7 +532,7 @@ describe("Exam page", () => {
         await userEvent.click(nextButton);    // → Q2
         expect(screen.getByText("Second question?")).toBeInTheDocument();
         // Last question: Submit takes Next's place, and there is only one
-        // Submit button (the one below the question is hidden) (#188).
+        // Submit button (the one below the question is hidden).
         expect(screen.queryByRole("button", { name: "Nästa" })).not.toBeInTheDocument();
         expect(screen.getAllByRole("button", { name: "Lämna in provet" })).toHaveLength(1);
     });
@@ -553,7 +552,7 @@ describe("Exam page", () => {
         await userEvent.click(screen.getByRole("button", { name: "Gå tillbaka" }));
     });
 
-    // Leaving a running exam: menu links, browser Back, tab close (#186).
+    // Leaving a running exam: menu links, browser Back, tab close.
 
     it("asks before leaving through the menu, and keeps answers and the timer on cancel", async () => {
         vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -623,7 +622,7 @@ describe("Exam page", () => {
         expect(router.state.location.pathname).toBe("/exam");
         expect(screen.getByText("First question?")).toBeInTheDocument();
 
-        // "End anyway" tries the server once more; it succeeds now (#188).
+        // "End anyway" tries the server once more; it succeeds now.
         await userEvent.click(screen.getByRole("button", { name: "Avsluta ändå" }));
 
         expect(await screen.findByText("Statistics page")).toBeInTheDocument();

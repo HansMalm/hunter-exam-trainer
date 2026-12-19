@@ -68,13 +68,13 @@ class AdminQuestionControllerTests extends ControllerTestBase {
     void adminGetsQuestionsWithCorrectAnswer() throws Exception {
         Question question = new Question();
         question.setId(7L);
-        question.setCorrectAnswer("One");
+        question.setCorrectAnswer("A");
         when(service.findBySubjectId(1L)).thenReturn(java.util.List.of(question));
         mvc.perform(get("/api/admin/questions?subjectId=1")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(7))
-                .andExpect(jsonPath("$[0].correctAnswer").value("One"));
+                .andExpect(jsonPath("$[0].correctAnswer").value("A"));
     }
 
     @Test

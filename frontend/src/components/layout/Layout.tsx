@@ -6,7 +6,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import apiClient from "../../api/apiClient";
-import type { CurrentUserState, User } from "../../types/user";
+import type { CurrentUserContext, CurrentUserState, User } from "../../types/user";
 
 const Layout = () => {
     const { t } = useTranslation();
@@ -15,6 +15,11 @@ const Layout = () => {
     });
 
     const location = useLocation();
+
+    const outletContext: CurrentUserContext = {
+        ...currentUser,
+        setUser: (user) => setCurrentUser({ user, isLoading: false, error: "" }),
+    };
 
     // The page the mobile nav was opened on, or null when it is closed. The
     // nav is open only while that page is shown, so changing page closes it.
@@ -58,7 +63,7 @@ const Layout = () => {
                 )}
 
                 <main className="main-content" data-section={sectionForPath(location.pathname)}>
-                    <Outlet context={currentUser} />
+                    <Outlet context={outletContext} />
                 </main>
             </div>
         </div>

@@ -171,8 +171,8 @@ const SubjectQuestions = ({subjectId, subjects, onCountChange, onBusyChange, onS
             {filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE).map(question => (
                 <article key={question.id} id={`question-${question.id}`} tabIndex={-1}
                     className={`card${question.id === linkedId ? " question-bank-linked" : ""}`}>
-                    <h2 className="card-title">#{question.id}: {question.questionText}</h2>
                     <QuestionImage imageUrl={question.imageUrl} questionText={question.questionText} />
+                    <h2 className="card-title">#{question.id}: {question.questionText}</h2>
                     <ol type="A">
                         {[question.optionA, question.optionB, question.optionC, question.optionD].map((option, index) => (
                             <li key={index}>{option}</li>

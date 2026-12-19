@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { getServerStatus, setServerStatus, subscribeServerStatus } from "../../api/serverStatus";
-import { API_BASE_URL } from "../../api/apiClient";
+import { API_BASE_URL, SERVER_UNAVAILABLE_STATUSES } from "../../api/apiClient";
 import "../../styles/server-status.css";
 
 // How often the banner checks in the background, and how long "starting"
-// may last before it turns red (about as long as Render takes to wake).
+// may last before it turns red. Render has been measured to take about
+// 2½–3 minutes to wake; 5 minutes leaves room for a slow start.
 const CHECK_INTERVAL_MS = 3_000;
-const GIVE_UP_AFTER_MS = 90_000;
+const GIVE_UP_AFTER_MS = 300_000;
 
 // One shared message for the whole app when the backend is slow to answer
 // or can't be reached. The pages keep their own "Loading…" and
@@ -38,7 +39,7 @@ const ServerStatusBanner = () => {
             try {
                 const response = await fetch(API_BASE_URL, { cache: "no-store" });
                 // 502/503/504 is the host's error page, not our backend.
-                if (!cancelled && ![502, 503, 504].includes(response.status)) {
+                if (!cancelled && !SERVER_UNAVAILABLE_STATUSES.includes(response.status)) {
                     setServerStatus("ok");
                 }
             } catch {
@@ -62,15 +63,15 @@ const ServerStatusBanner = () => {
         };
     }, [status]);
 
-    // "Try again" first checks that the backend answers, then reloads (#188).
+    // "Try again" first checks that the backend answers, then reloads.
     // Same rule as the background check: the request must succeed and the
-    // status must not be 502/503/504 (the host's error page, #254).
+    // status must not be 502/503/504 (the host's error page).
     const handleTryAgain = async () => {
         setIsChecking(true);
         setStillDown(false);
         try {
             const response = await fetch(API_BASE_URL, { cache: "no-store" });
-            if ([502, 503, 504].includes(response.status)) {
+            if (SERVER_UNAVAILABLE_STATUSES.includes(response.status)) {
                 throw new Error("Host error page");
             }
         } catch {

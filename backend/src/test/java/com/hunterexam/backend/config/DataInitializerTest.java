@@ -6,13 +6,16 @@ import com.hunterexam.backend.repository.QuestionRepository;
 import com.hunterexam.backend.repository.SubjectRepository;
 import com.hunterexam.backend.repository.UserRepository;
 import tools.jackson.databind.ObjectMapper;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.util.ReflectionTestUtils;
 
-import java.util.List;
-
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  * Unit test class for verifying the behaviour of DataInitializer regarding admin management.
@@ -45,27 +48,12 @@ public class DataInitializerTest {
 
     @Test
     void testDoesNotModifyExistingAdminsWhenMultipleAdminsExist() throws Exception {
-        User admin1 = new User();
-        admin1.setId(1L);
-        admin1.setEmail("admin1@example.com");
-        admin1.setRole(Role.ADMIN);
-
-        User admin2 = new User();
-        admin2.setId(2L);
-        admin2.setEmail("admin2@example.com");
-        admin2.setRole(Role.ADMIN);
-
         when(subjectRepository.count()).thenReturn(1L);
         when(questionRepository.count()).thenReturn(1L);
-        when(userRepository.findAll()).thenReturn(List.of(admin1, admin2));
+        when(userRepository.countByRole(Role.ADMIN)).thenReturn(2L);
 
-        java.lang.reflect.Field emailField = DataInitializer.class.getDeclaredField("adminEmail");
-        emailField.setAccessible(true);
-        emailField.set(dataInitializer, "newadmin@example.com");
-
-        java.lang.reflect.Field passwordField = DataInitializer.class.getDeclaredField("adminPassword");
-        passwordField.setAccessible(true);
-        passwordField.set(dataInitializer, "securepassword");
+        ReflectionTestUtils.setField(dataInitializer, "adminEmail", "newadmin@example.com");
+        ReflectionTestUtils.setField(dataInitializer, "adminPassword", "securepassword");
 
         dataInitializer.run();
 

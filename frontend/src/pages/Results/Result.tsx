@@ -11,6 +11,7 @@ const Result = () => {
     const { t } = useTranslation();
     const location = useLocation();
     const navigate = useNavigate();
+    // True while the feedback dialog is open
     const [isGivingFeedback, setIsGivingFeedback] = useState(false);
     const [reportedQuestionId, setReportedQuestionId] = useState<number | null>(null);
 
@@ -46,6 +47,7 @@ const Result = () => {
                 passed={result.passed}
             />
 
+            {/* Only after the exam, never during it; no specific question is attached. */}
             <div className="result-feedback">
                 <p>{t("feedback.afterExamText")}</p>
                 <button type="button" className="btn btn-secondary"

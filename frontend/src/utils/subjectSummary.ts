@@ -12,7 +12,7 @@ export interface SubjectSummary {
  *
  * Only subjects that have questions and that the student has started count:
  * an empty subject has nothing to master, and an unstarted one says nothing
- * about the student yet (#193). Ties keep the first subject (the bank's order).
+ * about the student yet. Ties keep the first subject (the bank's order).
  *
  * @returns null when no subject is started, so the page can say "no results yet"
  */

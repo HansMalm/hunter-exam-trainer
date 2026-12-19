@@ -8,10 +8,12 @@ import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.crypto.SecretKey;
 import java.time.LocalDateTime;
@@ -23,12 +25,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @SpringBootTest
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
+@Transactional
 class ActiveSessionRefreshIntegrationTest {
 
     @Autowired MockMvc mockMvc;
     @Autowired UserRepository userRepository;
 
-    @org.springframework.beans.factory.annotation.Value("${jwt.secret}")
+    @Value("${jwt.secret}")
     String jwtSecret;
 
     @Test
@@ -49,7 +52,6 @@ class ActiveSessionRefreshIntegrationTest {
         SecretKey key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtSecret));
         String staleToken = Jwts.builder()
             .subject(user.getEmail())
-            .claim("role", "STUDENT")
             .issuedAt(new Date(now - JwtService.TOKEN_LIFETIME_MILLIS + fourMinutes))
             .expiration(new Date(now + fourMinutes))
             .signWith(key, Jwts.SIG.HS256)

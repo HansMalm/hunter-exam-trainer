@@ -4,6 +4,8 @@ import {createMemoryRouter, RouterProvider} from "react-router-dom";
 import QuestionImage from "../../components/common/QuestionImage";
 import QuestionPanel from "../../components/exam/QuestionPanel";
 import PracticeQuestions from "../../pages/Practice/PracticeQuestions";
+import QuestionBank from "../../pages/Admin/QuestionBank";
+import QuestionForm from "../../pages/Admin/QuestionForm";
 import apiClient from "../../api/apiClient";
 import type {Question} from "../../types/question";
 import imageStyles from "../../styles/question-image.css?inline";
@@ -27,9 +29,8 @@ describe("Question images", () => {
             <QuestionImage imageUrl={question.imageUrl} questionText={question.questionText} /></>);
         const image = screen.getByRole("img", {name: "Bild för fråga: Which animal?"});
         expect(image).toHaveClass("question-image");
-        expect(getComputedStyle(image).maxWidth).toBe("100%");
-        expect(getComputedStyle(image).height).toBe("auto");
-        expect(getComputedStyle(image).objectFit).toBe("contain");
+        expect(image.parentElement).toHaveClass("question-image-frame");
+        expect(image).not.toHaveAttribute("style");
         fireEvent.error(image);
         expect(screen.queryByRole("img")).not.toBeInTheDocument();
         expect(screen.getByRole("status")).toHaveTextContent("Frågebilden är inte tillgänglig.");
@@ -44,8 +45,6 @@ describe("Question images", () => {
                 question={question}
                 selectedAnswer={undefined}
                 onAnswerChange={onAnswerChange}
-                isBookmarked={false}
-                onToggleBookmark={() => {}}
             />
         );
         expect(screen.getByRole("img")).toHaveAttribute("src", question.imageUrl);
@@ -69,4 +68,51 @@ describe("Question images", () => {
         } else expect(screen.queryByRole("img")).not.toBeInTheDocument();
         expect(screen.getByRole("button", {name: "Fox"})).toBeInTheDocument();
     });
+
+
+    it("shows the image above the question text on the practice page", async () => {
+        const {id, questionText, optionA, optionB, optionC, optionD, imageUrl} = question;
+        vi.mocked(apiClient).mockResolvedValueOnce({attemptId: 10, subjectName: "Wildlife",
+            questions: [{id, questionText, optionA, optionB, optionC, optionD, imageUrl}]});
+        render(<RouterProvider router={createMemoryRouter(
+            [{path: "/practice/:subject", element: <PracticeQuestions />}], {initialEntries: ["/practice/1"]})} />);
+        const heading = await screen.findByRole("heading", {name: question.questionText});
+        const image = screen.getByRole("img");
+        expect(image.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+
+    it("shows the image above the question text in the mock exam", () => {
+        render(
+            <QuestionPanel
+                question={question}
+                selectedAnswer={undefined}
+                onAnswerChange={() => {}}
+            />
+        );
+        const image = screen.getByRole("img");
+        const heading = screen.getByRole("heading", {name: question.questionText});
+        expect(image.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+
+    it("shows the image above the question heading in the admin question bank", async () => {
+        vi.mocked(apiClient)
+            .mockResolvedValueOnce([{id: 1, name: "Wildlife", description: "", questionCount: 1}])
+            .mockResolvedValueOnce([question]);
+        render(<RouterProvider router={createMemoryRouter(
+            [{path: "/admin/questions", element: <QuestionBank />}], {initialEntries: ["/admin/questions"]})} />);
+        const heading = await screen.findByRole("heading", {name: /Which animal\?/});
+        const image = screen.getByRole("img");
+        expect(image.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+
+    it("shows the preview in the shared frame in the admin form", () => {
+        render(<QuestionForm question={question} subjectId={1}
+            subjects={[{id: 1, name: "Wildlife", description: "", questionCount: 1}]}
+            onSaved={() => {}} onCancel={() => {}} />);
+        expect(screen.getByRole("img").parentElement).toHaveClass("question-image-frame");
+    });
+
 });

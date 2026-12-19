@@ -45,22 +45,21 @@ public class GlobalExceptionHandler {
     }
 
 
-    // 400: the password typed in the delete-account form was wrong (#243)
+    // 400: the password typed in the delete-account form was wrong
     @ExceptionHandler(WrongPasswordException.class)
     public ResponseEntity<Map<String, String>> handleWrongPassword(WrongPasswordException ex) {
         return errorWithCode(HttpStatus.BAD_REQUEST, WrongPasswordException.CODE, ex.getMessage());
     }
 
-    // 409: the caller is the last remaining admin (#243)
+    // 409: the caller is the last remaining admin
+    @ExceptionHandler(InvalidResetTokenException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidResetToken(InvalidResetTokenException ex) {
+        return errorWithCode(HttpStatus.BAD_REQUEST, InvalidResetTokenException.CODE, ex.getMessage());
+    }
+
     @ExceptionHandler(LastAdminException.class)
     public ResponseEntity<Map<String, String>> handleLastAdmin(LastAdminException ex) {
         return errorWithCode(HttpStatus.CONFLICT, LastAdminException.CODE, ex.getMessage());
-    }
-
-    // 401: a valid token refers to a user whose account was deleted (#243)
-    @ExceptionHandler(AccountDeletedException.class)
-    public ResponseEntity<Map<String, String>> handleAccountDeleted(AccountDeletedException ex) {
-        return errorWithCode(HttpStatus.UNAUTHORIZED, AccountDeletedException.CODE, ex.getMessage());
     }
 
     // 400: invalid input, e.g. "Correct answer must match one of the option texts"
@@ -108,7 +107,7 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.CONFLICT, "This change conflicts with existing data");
     }
 
-    // 429: too many requests in a short time, e.g. repeated password reset emails
+    // 429: too many requests in a short time, e.g. too much feedback in one day
     // for one address. The message is fixed by the caller and never contains the
     // requested address, so it is safe to return as-is.
     @ExceptionHandler(TooManyRequestsException.class)
@@ -132,9 +131,12 @@ public class GlobalExceptionHandler {
         // The short code is in both, so a reported code can be found in the log.
         String code = UUID.randomUUID().toString().substring(0, 6).toUpperCase();
         log.error("Unexpected error, code {}", code, ex);
-        return error(HttpStatus.INTERNAL_SERVER_ERROR,
-                "An unexpected error occurred and has been logged as code " + code
-                        + ". Please try again. If it keeps happening, contact your course leader.");
+        // The code also goes in its own "reference" field, so the frontend can show it
+        // in a translated text without reading it out of the English message.
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+                "message", "An unexpected error occurred and has been logged as code " + code
+                        + ". Please try again. If it keeps happening, contact your course leader.",
+                "reference", code));
     }
 
     // Builds the {"message": "..."} body that every handler returns.
@@ -143,7 +145,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(status).body(Map.of("message", safeMessage));
     }
 
-    // For the #243 delete-account errors: body carries a code the frontend
+    // For the delete-account errors: body carries a code the frontend
     // can map to a translated message. Only these three cases use it for
     // now; every other handler keeps the "message only" shape so nothing
     // else in the app changes behaviour.

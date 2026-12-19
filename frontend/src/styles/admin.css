@@ -206,15 +206,25 @@
     background: var(--color-surface);
 }
 
+/* Password field in the step-down dialog: label above a full-width field */
+.role-change-password {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+/* The created reset link: label above a full-width read-only field */
+.reset-link-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
 .role-change h2 {
     margin-top: 0;
     font-size: 1.1rem;
-}
-
-.role-change-note {
-    margin: 0.5rem 0 0;
-    color: var(--color-text-muted);
-    font-size: 0.9rem;
 }
 
 /* Confirmation after a role change or account deletion */

@@ -12,8 +12,9 @@ export class ApiError extends Error {
 }
 
 // How long to wait for an answer before giving up. A sleeping backend on
-// Render can take about a minute to wake up.
-export const REQUEST_TIMEOUT_MS = 90_000;
+// Render has been measured to take about 2½–3 minutes to wake up; 5 minutes
+// leaves room for a slow start.
+export const REQUEST_TIMEOUT_MS = 300_000;
 
 // How long a request may wait before we tell the user the server is starting.
 export const STARTING_MESSAGE_AFTER_MS = 5_000;
@@ -34,7 +35,7 @@ export class ServerUnreachableError extends Error {
 }
 
 // Answers from the host (e.g. Render) when the backend itself is down or restarting.
-const SERVER_UNAVAILABLE_STATUSES = [502, 503, 504];
+export const SERVER_UNAVAILABLE_STATUSES = [502, 503, 504];
 
 // Login, register, password reset etc. These work without a login, so they get
 // no token (an old token makes the backend answer 401 even here), and a 401
@@ -97,7 +98,7 @@ const apiClient = async <T = unknown>(
     setServerStatus("ok");
 
     if (response.status === 401 && !isAuthEndpoint(endpoint)) {
-        // Try to read the body to distinguish "account deleted" (#243) from
+        // Try to read the body to distinguish "account deleted" from
         // a plain session timeout. The backend sends {"code": "..."} only
         // for the delete case; everything else gets the normal redirect.
         const bodyText = await response.text();
@@ -115,7 +116,7 @@ const apiClient = async <T = unknown>(
         }
         throw new ApiError(bodyText || "Unauthorized", 401);
     }
-    // #210: the backend may return a refreshed JWT when the current one is
+    // The backend may return a refreshed JWT when the current one is
     // getting old. Store it so the next request uses it. Optional chaining
     // because a mock or a misbehaving proxy may not have a headers object.
     const refreshedToken = response.headers?.get?.("X-Refreshed-Token");

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Tests for src/components/profile/ResultSharingSettings.tsx (#125)
+// Tests for src/components/profile/ResultSharingSettings.tsx
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";

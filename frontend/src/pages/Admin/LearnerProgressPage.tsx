@@ -15,7 +15,7 @@ const LearnerProgressPage = () => {
     const [loadFailed, setLoadFailed] = useState(false);
 
     // Name of the student we just deleted, passed via navigate(..., { state })
-    // from DangerZone. Read once on mount; the state is cleared right after
+    // from DeleteStudentSection. Read once on mount; the state is cleared right after
     // so a refresh doesn't re-show the banner.
     const [deletedName] = useState<string | null>(
         (location.state as { deleted?: string } | null)?.deleted ?? null

@@ -1,0 +1,14 @@
+/* The bar with the buttons under a question (mock exam and practice).
+   A card of its own, in the page's card colour, pinned to the bottom of
+   the screen. It covers question text scrolling under the buttons. */
+.question-bottom-bar {
+    position: sticky;
+    bottom: 0.5rem;   /* a small gap below the card */
+    margin-top: auto;
+    z-index: 10;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    box-shadow: var(--shadow-card);
+    padding: 0.75rem 1rem;
+}

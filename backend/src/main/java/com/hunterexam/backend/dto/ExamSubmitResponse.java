@@ -5,7 +5,7 @@ import lombok.Getter;
 /**
  * Response returned after a successful mock exam submission.
  * <p>
- * {@code passed} comes from the server's scoring rule (#205) so the frontend
+ * {@code passed} comes from the server's scoring rule so the frontend
  * doesn't have to know the pass mark; the pass/fail text on the result page
  * is driven by this flag alone.
  */

@@ -40,7 +40,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Student-controlled result sharing (#125) against the real endpoints and the
+ * Student-controlled result sharing against the real endpoints and the
  * H2 test database: the preferences endpoints only ever touch the account the
  * token belongs to, and the admin's learner endpoint must not contain a result
  * the student has not shared — not as a value, not as a total, not as a

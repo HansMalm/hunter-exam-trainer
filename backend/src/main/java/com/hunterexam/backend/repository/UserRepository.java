@@ -5,8 +5,10 @@ import com.hunterexam.backend.entity.User;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -24,6 +26,18 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from User u where u.passwordResetTokenHash = :hash")
     Optional<User> findByPasswordResetTokenHash(@Param("hash") String hash);
+
+    /**
+     * Clears the user's reset token, but only if it is still the given one, so a
+     * newer token from a later request is never cleared by mistake.
+     *
+     * @return 1 if the token was cleared, 0 if the user has another token or none
+     */
+    @Transactional
+    @Modifying
+    @Query("update User u set u.passwordResetTokenHash = null, u.passwordResetExpiresAt = null "
+            + "where u.id = :id and u.passwordResetTokenHash = :hash")
+    int clearPasswordResetToken(@Param("id") Long id, @Param("hash") String hash);
 
     /** Counts every user with the role, regardless of login flags such as passwordLoginEnabled. */
     long countByRole(Role role);

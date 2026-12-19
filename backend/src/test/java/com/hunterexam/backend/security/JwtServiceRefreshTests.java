@@ -54,7 +54,6 @@ class JwtServiceRefreshTests {
         return Jwt.withTokenValue("dummy")
             .header("alg", "HS256")
             .subject("student@example.test")
-            .claim("role", "STUDENT")
             .issuedAt(iat)
             .expiresAt(iat.plusMillis(JwtService.TOKEN_LIFETIME_MILLIS))
             .build();
@@ -71,7 +70,7 @@ class JwtServiceRefreshTests {
             .getPayload();
     }
 
-    /** The refreshed token must start a new full lifetime from this request, for the same user and role. */
+    /** The refreshed token must start a new full lifetime from this request, for the same user. */
     private void assertValidForAnotherLifetimeFromNow(Optional<String> refreshed) {
         assertThat(refreshed).isPresent();
         Claims claims = readToken(refreshed.get());
@@ -79,7 +78,6 @@ class JwtServiceRefreshTests {
         assertThat(claims.getExpiration().toInstant())
             .isEqualTo(NOW.plusMillis(JwtService.TOKEN_LIFETIME_MILLIS));
         assertThat(claims.getSubject()).isEqualTo("student@example.test");
-        assertThat(claims.get("role", String.class)).isEqualTo("STUDENT");
     }
 
     @Test
@@ -108,7 +106,6 @@ class JwtServiceRefreshTests {
         Jwt noIat = Jwt.withTokenValue("dummy")
             .header("alg", "HS256")
             .subject("student@example.test")
-            .claim("role", "STUDENT")
             .build();
         assertThat(jwtService.refreshIfStale(noIat)).isEmpty();
     }

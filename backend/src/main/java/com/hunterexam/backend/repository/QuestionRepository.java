@@ -14,7 +14,7 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
 
     /**
      * Every question with its subject loaded in the same query, for random
-     * practice (#151), which groups the whole bank by subject. Without the
+     * practice, which groups the whole bank by subject. Without the
      * {@code JOIN FETCH} each question would load its subject separately.
      */
     @Query("SELECT q FROM Question q JOIN FETCH q.subject")

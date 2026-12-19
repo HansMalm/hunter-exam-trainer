@@ -1,5 +1,5 @@
 import apiClient from "../api/apiClient";
-import {backendMessage, errorStatus} from "./apiErrors";
+import {backendMessage, errorStatus, backendReference} from "./apiErrors";
 import i18n from "../i18n/config";
 import type {Subject} from "../types/subject";
 
@@ -41,11 +41,11 @@ export function subjectError(error: unknown, operation: "load" | "save" | "delet
         case 400:
             if (message === "Name is required") return i18n.t("subjects.editor.errors.missingName");
             if (message === "Description is required") return i18n.t("subjects.editor.errors.missingDescription");
-            // Other 400 messages are our own validation texts, safe to show.
-            return message ?? fallback;
+            // The form checks the fields first, so other 400s are rare: a general text.
+            return i18n.t("subjects.errors.invalidInput");
     }
-    // 500 messages are safe too and contain the reference code from the server log.
-    if (status >= 500 && message) return message;
+    const reference = backendReference(error);
+    if (status >= 500 && reference) return i18n.t("errors.UNEXPECTED_WITH_REFERENCE", {reference});
     return operation === "load" ? i18n.t("subjects.errors.loadFailed") : fallback;
 }
 

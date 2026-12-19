@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The pass mark for the mock exam (#205). Both the result page and the
+ * The pass mark for the mock exam. Both the result page and the
  * admin's "Godkänd" / "Ej godkänd" read from {@link ExamScoring}, so this
  * is the one place the rule is verified.
  */

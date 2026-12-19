@@ -100,7 +100,10 @@
     margin-top: 32px;
 }
 
+/* The section's own top margin separates it; the heading's default top
+   margin would double it. */
 .dashboard-section h2 {
+    margin-top: 0;
     margin-bottom: 16px;
     font-size: 20px;
     font-weight: 600;

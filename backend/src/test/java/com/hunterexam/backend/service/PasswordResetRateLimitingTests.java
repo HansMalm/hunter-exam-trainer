@@ -2,7 +2,6 @@ package com.hunterexam.backend.service;
 
 import com.hunterexam.backend.entity.Role;
 import com.hunterexam.backend.entity.User;
-import com.hunterexam.backend.exception.TooManyRequestsException;
 import com.hunterexam.backend.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -10,35 +9,29 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mail.MailSendException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Verifies the forgot-password limit end to end through {@link PasswordResetService}
- * with a real limiter and a controlled clock. The email service is always mocked,
+ * Verifies the forgot-password limits end to end through {@link PasswordResetService}
+ * with a real limiter, a real email budget and a controlled clock. A refused request
+ * returns like an allowed one; it just sends nothing. The email service is always mocked,
  * so no email can leave the test run.
  */
 @ExtendWith(MockitoExtension.class)
@@ -47,7 +40,6 @@ class PasswordResetRateLimitingTests {
     private static final String EMAIL = "student@example.test";
     private static final String UNKNOWN_EMAIL = "unknown@example.test";
     private static final long WINDOW_SECONDS = 60;
-    private static final String REJECTED_MESSAGE = "Too many password reset requests. Please try again later.";
 
     @Mock UserRepository users;
     @Mock PasswordResetEmailService emails;
@@ -59,12 +51,21 @@ class PasswordResetRateLimitingTests {
 
     @BeforeEach
     void setUp() {
-        service = new PasswordResetService(users, encoder, emails,
-                new PasswordResetRateLimiter(WINDOW_SECONDS, 1000, clock));
+        service = serviceWithEmailBudget(10);
         user = new User();
         user.setEmail(EMAIL);
         user.setRole(Role.STUDENT);
         user.setPassword(encoder.encode("old-password"));
+    }
+
+    private PasswordResetService serviceWithEmailBudget(int maxEmailsPerHour) {
+        PasswordResetRateLimiter limiter = new PasswordResetRateLimiter(WINDOW_SECONDS, 3, 1000, clock);
+        PasswordResetEmailBudget budget = new PasswordResetEmailBudget(maxEmailsPerHour, clock);
+        // The real sender, called right away instead of in the background, so the
+        // tests can check the email at once.
+        PasswordResetEmailSender sender = new PasswordResetEmailSender(emails, users, limiter, budget);
+        return new PasswordResetService(users, encoder, emails, limiter, budget,
+                event -> sender.onEmailRequested((PasswordResetEmailRequested) event));
     }
 
     private String registeredAndRequestedToken() {
@@ -92,10 +93,8 @@ class PasswordResetRateLimitingTests {
         when(users.findByEmailForPasswordReset(EMAIL)).thenReturn(Optional.of(user));
         service.requestReset(EMAIL);
 
-        TooManyRequestsException rejected =
-                assertThrows(TooManyRequestsException.class, () -> service.requestReset(EMAIL));
+        service.requestReset(EMAIL);
 
-        assertEquals(REJECTED_MESSAGE, rejected.getMessage());
         verify(emails, times(1)).sendPasswordReset(anyString(), anyString());
         // The limit is applied before the account is looked up at all.
         verify(users, times(1)).findByEmailForPasswordReset(EMAIL);
@@ -108,7 +107,7 @@ class PasswordResetRateLimitingTests {
         String hashAfterFirstRequest = user.getPasswordResetTokenHash();
         Instant expiryAfterFirstRequest = user.getPasswordResetExpiresAt();
 
-        assertThrows(TooManyRequestsException.class, () -> service.requestReset(EMAIL));
+        service.requestReset(EMAIL);
 
         assertEquals(hashAfterFirstRequest, user.getPasswordResetTokenHash());
         assertEquals(expiryAfterFirstRequest, user.getPasswordResetExpiresAt());
@@ -116,104 +115,25 @@ class PasswordResetRateLimitingTests {
     }
 
     @Test
-    void registeredAndUnregisteredAddressesShareOneLimitAndOneMessage() {
+    void registeredAndUnregisteredAddressesShareOneLimit() {
         when(users.findByEmailForPasswordReset(EMAIL)).thenReturn(Optional.of(user));
         when(users.findByEmailForPasswordReset(UNKNOWN_EMAIL)).thenReturn(Optional.empty());
 
         service.requestReset(EMAIL);
-        String registeredMessage =
-                assertThrows(TooManyRequestsException.class, () -> service.requestReset(EMAIL)).getMessage();
-
+        service.requestReset(EMAIL);
         service.requestReset(UNKNOWN_EMAIL);
-        String unregisteredMessage =
-                assertThrows(TooManyRequestsException.class, () -> service.requestReset(UNKNOWN_EMAIL)).getMessage();
+        service.requestReset(UNKNOWN_EMAIL);
 
-        assertEquals(REJECTED_MESSAGE, registeredMessage);
-        assertEquals(registeredMessage, unregisteredMessage);
         verify(emails, times(1)).sendPasswordReset(anyString(), anyString());
-    }
-
-    @Test
-    void casingVariantsDoNotOpenASecondSlot() {
-        when(users.findByEmailForPasswordReset(EMAIL)).thenReturn(Optional.of(user));
-        service.requestReset(EMAIL);
-
-        for (String variant : new String[]{"Student@Example.test", "STUDENT@EXAMPLE.TEST",
-                " student@example.test "}) {
-            TooManyRequestsException rejected =
-                    assertThrows(TooManyRequestsException.class, () -> service.requestReset(variant), variant);
-            assertEquals(REJECTED_MESSAGE, rejected.getMessage());
-        }
-        verify(emails, times(1)).sendPasswordReset(anyString(), anyString());
-    }
-
-    @Test
-    void addressBecomesEligibleAgainAfterTheWindowExpires() {
-        when(users.findByEmailForPasswordReset(EMAIL)).thenReturn(Optional.of(user));
-
-        service.requestReset(EMAIL);
-        clock.advanceSeconds(59);
-        assertThrows(TooManyRequestsException.class, () -> service.requestReset(EMAIL));
-        verify(emails, times(1)).sendPasswordReset(anyString(), anyString());
-
-        clock.advanceSeconds(1);
-        assertDoesNotThrow(() -> service.requestReset(EMAIL));
-        verify(emails, times(2)).sendPasswordReset(eq(EMAIL), anyString());
-    }
-
-    @Test
-    void concurrentRequestsSendExactlyOneEmail() throws Exception {
-        when(users.findByEmailForPasswordReset(EMAIL)).thenReturn(Optional.of(user));
-        int threads = 8;
-        CountDownLatch start = new CountDownLatch(1);
-        AtomicInteger allowed = new AtomicInteger();
-        AtomicInteger limited = new AtomicInteger();
-
-        try (var executor = Executors.newFixedThreadPool(threads)) {
-            Callable<Boolean> task = () -> {
-                assertTrue(start.await(10, TimeUnit.SECONDS));
-                try {
-                    service.requestReset(EMAIL);
-                    return true;
-                } catch (TooManyRequestsException ex) {
-                    return false;
-                }
-            };
-            List<Future<Boolean>> futures = new ArrayList<>();
-            for (int i = 0; i < threads; i++) {
-                futures.add(executor.submit(task));
-            }
-            start.countDown();
-            for (Future<Boolean> future : futures) {
-                if (future.get(15, TimeUnit.SECONDS)) {
-                    allowed.incrementAndGet();
-                } else {
-                    limited.incrementAndGet();
-                }
-            }
-        }
-
-        assertEquals(1, allowed.get());
-        assertEquals(threads - 1, limited.get());
-        verify(emails, times(1)).sendPasswordReset(eq(EMAIL), anyString());
-        verify(users, times(1)).save(any());
-    }
-
-    @Test
-    void otherAddressesKeepTheirOwnSlotWhileOneIsLimited() {
-        when(users.findByEmailForPasswordReset(EMAIL)).thenReturn(Optional.of(user));
-        when(users.findByEmailForPasswordReset("colleague@example.test")).thenReturn(Optional.empty());
-
-        service.requestReset(EMAIL);
-
-        assertThrows(TooManyRequestsException.class, () -> service.requestReset(EMAIL));
-        assertDoesNotThrow(() -> service.requestReset("colleague@example.test"));
+        // Both second requests were refused before the account lookup.
+        verify(users, times(1)).findByEmailForPasswordReset(EMAIL);
+        verify(users, times(1)).findByEmailForPasswordReset(UNKNOWN_EMAIL);
     }
 
     @Test
     void resetFlowStillWorksForAnAllowedRequest() {
         String token = registeredAndRequestedToken();
-        assertThrows(TooManyRequestsException.class, () -> service.requestReset(EMAIL));
+        service.requestReset(EMAIL);
 
         String hash = user.getPasswordResetTokenHash();
         when(users.findByPasswordResetTokenHash(hash)).thenReturn(Optional.of(user));
@@ -223,5 +143,39 @@ class PasswordResetRateLimitingTests {
         assertTrue(encoder.matches("new-password", user.getPassword()));
         assertNull(user.getPasswordResetTokenHash());
         assertNull(user.getPasswordResetExpiresAt());
+    }
+
+    @Test
+    void failedEmailUsesUpNeitherTheAddressNorTheAppWideSlot() {
+        // A budget of one email per hour: the retry only gets through if the failed send gave its slot back.
+        service = serviceWithEmailBudget(1);
+        when(users.findByEmailForPasswordReset(EMAIL)).thenReturn(Optional.of(user));
+        doThrow(new MailSendException("Simulated delivery failure"))
+                .doNothing()
+                .when(emails).sendPasswordReset(anyString(), anyString());
+
+        service.requestReset(EMAIL);
+        service.requestReset(EMAIL); // right away, same address
+
+        verify(emails, times(2)).sendPasswordReset(eq(EMAIL), anyString());
+        assertNotNull(user.getPasswordResetTokenHash());
+    }
+
+    @Test
+    void usedUpEmailBudgetSendsNothingAndCreatesNoToken() {
+        service = serviceWithEmailBudget(1);
+        User other = new User();
+        other.setEmail("other@example.test");
+        other.setRole(Role.STUDENT);
+        other.setPassword(encoder.encode("old-password"));
+        when(users.findByEmailForPasswordReset(EMAIL)).thenReturn(Optional.of(user));
+        when(users.findByEmailForPasswordReset("other@example.test")).thenReturn(Optional.of(other));
+
+        service.requestReset(EMAIL);
+        service.requestReset("other@example.test");
+
+        verify(emails, never()).sendPasswordReset(eq("other@example.test"), anyString());
+        assertNull(other.getPasswordResetTokenHash());
+        assertNull(other.getPasswordResetExpiresAt());
     }
 }

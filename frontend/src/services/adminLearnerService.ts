@@ -1,5 +1,5 @@
 import apiClient from "../api/apiClient";
-import type { LearnerProgress, LearnerSummary } from "../types/learnerProgress";
+import type { LearnerProgress, LearnerSummary, PasswordResetLink } from "../types/learnerProgress";
 
 // Admin pages for users and their progress (see the API spec, /api/admin/learners).
 const endpoint = "/api/admin/learners";
@@ -12,7 +12,7 @@ export const getLearnerProgress = (userId: number): Promise<LearnerProgress> =>
     apiClient(`${endpoint}/${userId}`);
 
 /**
- * Permanently deletes a student account (GDPR right to erasure, #194).
+ * Permanently deletes a student account (GDPR right to erasure).
  * Admin-only. Rejects with 403 if the target is an admin; the frontend
  * should also hide the button in that case.
  */
@@ -30,9 +30,18 @@ export const deleteStudent = (userId: number, password: string): Promise<void> =
  */
 export const updateUserRole = (
     userId: number,
-    role: LearnerSummary["role"]
+    role: LearnerSummary["role"],
+    password?: string
 ): Promise<LearnerSummary> =>
     apiClient(`/api/admin/users/${userId}/role`, {
         method: "PUT",
-        body: JSON.stringify({ role }),
+        // JSON.stringify leaves out an undefined password.
+        body: JSON.stringify({ role, password }),
     });
+
+/**
+ * Creates a one-time password reset link for a user whose reset email did not
+ * arrive. Admin-only. The link replaces any earlier link the user has.
+ */
+export const createPasswordResetLink = (userId: number): Promise<PasswordResetLink> =>
+    apiClient(`/api/admin/users/${userId}/password-reset-link`, { method: "POST" });

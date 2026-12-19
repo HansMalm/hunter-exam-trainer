@@ -7,7 +7,7 @@ export interface MockExamSummary {
 }
 
 // One row from GET /api/admin/learners/{userId}.
-// Sharing (#125): subjectPerformances and mockExams are null when the student
+// Sharing: subjectPerformances and mockExams are null when the student
 // has not shared that category (never an empty stand-in), and lastActivityAt
 // only covers shared categories.
 export interface LearnerProgress {
@@ -33,4 +33,11 @@ export interface LearnerSummary {
     userId: number;
     fullName: string;
     role: "ADMIN" | "STUDENT";
+}
+
+// A one-time password reset link an admin passes on to a user.
+// expiresAt is an ISO date-time string (the link works for 30 minutes).
+export interface PasswordResetLink {
+    link: string;
+    expiresAt: string;
 }

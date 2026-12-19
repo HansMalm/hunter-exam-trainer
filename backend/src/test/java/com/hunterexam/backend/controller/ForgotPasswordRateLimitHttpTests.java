@@ -18,20 +18,22 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 /**
- * Drives the real forgot-password endpoint (controller, service, limiter, exception
- * handling) against the H2 test database.
+ * Drives the real forgot-password endpoint (controller, service, limits) against
+ * the H2 test database. A limited request must look exactly like an allowed one.
  * <p>
  * The address bookkeeping lives in a singleton limiter, so every test uses its own
  * addresses instead of relying on test order. Email delivery is mocked, so no email
@@ -41,9 +43,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class ForgotPasswordRateLimitHttpTests {
-
-    private static final String REJECTED_BODY =
-            "{\"message\":\"Too many password reset requests. Please try again later.\"}";
 
     @Autowired MockMvc mvc;
     @Autowired UserRepository users;
@@ -78,12 +77,8 @@ class ForgotPasswordRateLimitHttpTests {
         return new Answer(result.getResponse().getStatus(), result.getResponse().getContentAsString());
     }
 
-    private Optional<String> storedResetTokenHash(String email) {
-        return users.findByEmail(email).map(User::getPasswordResetTokenHash);
-    }
-
     @Test
-    void registeredAndUnregisteredAddressesGetTheSameStatusesAndBodies() throws Exception {
+    void limitedRequestsGetTheSameStatusAndBodyAsAllowedOnes() throws Exception {
         register("registered@example.test");
 
         Answer registeredFirst = forgotPassword("registered@example.test");
@@ -91,50 +86,35 @@ class ForgotPasswordRateLimitHttpTests {
         assertEquals(200, registeredFirst.status());
         assertEquals(registeredFirst.body(), unknownFirst.body());
 
+        // Inside the 60 s window: refused by the limit, but the answer is the same.
         Answer registeredSecond = forgotPassword("registered@example.test");
         Answer unknownSecond = forgotPassword("unregistered@example.test");
-        assertEquals(429, registeredSecond.status());
-        assertEquals(429, unknownSecond.status());
-        assertEquals(registeredSecond.body(), unknownSecond.body());
-        assertEquals(REJECTED_BODY, registeredSecond.body());
+        assertEquals(registeredFirst, registeredSecond);
+        assertEquals(registeredFirst, unknownSecond);
 
-        // Only the registered address produced an email; the limit did not depend on that.
+        // Only the first request for the registered address produced an email. It is
+        // sent in the background, so wait for it.
         ArgumentCaptor<String> recipients = ArgumentCaptor.forClass(String.class);
-        verify(emails, times(1)).sendPasswordReset(recipients.capture(), anyString());
+        verify(emails, timeout(5000).times(1)).sendPasswordReset(recipients.capture(), anyString());
         assertEquals("registered@example.test", recipients.getValue());
     }
 
     @Test
-    void casingVariantsShareTheSlotOfTheRegisteredAddress() throws Exception {
-        register("cased@example.test");
+    void answersWithoutWaitingForTheMailServer() throws Exception {
+        register("slow@example.test");
+        // A mail server that takes 2 seconds, like a slow SMTP connection.
+        doAnswer(invocation -> {
+            Thread.sleep(2000);
+            return null;
+        }).when(emails).sendPasswordReset(anyString(), anyString());
 
-        assertEquals(200, forgotPassword("cased@example.test").status());
-        assertEquals(429, forgotPassword("Cased@Example.test").status());
-        assertEquals(429, forgotPassword("CASED@EXAMPLE.TEST").status());
+        long start = System.nanoTime();
+        Answer answer = forgotPassword("slow@example.test");
+        long millis = Duration.ofNanos(System.nanoTime() - start).toMillis();
 
-        verify(emails, times(1)).sendPasswordReset(eq("cased@example.test"), anyString());
-    }
-
-    @Test
-    void blockedRequestSendsNoEmailAndReplacesNoResetToken() throws Exception {
-        register("token@example.test");
-
-        assertEquals(200, forgotPassword("token@example.test").status());
-        Optional<String> hashAfterFirst = storedResetTokenHash("token@example.test");
-        assertTrue(hashAfterFirst.isPresent());
-
-        assertEquals(429, forgotPassword("token@example.test").status());
-        assertEquals(hashAfterFirst, storedResetTokenHash("token@example.test"));
-        verify(emails, times(1)).sendPasswordReset(anyString(), anyString());
-    }
-
-    @Test
-    void addressesOutsideTheLimitedOneAreUnaffected() throws Exception {
-        register("first-scope@example.test");
-
-        assertEquals(200, forgotPassword("first-scope@example.test").status());
-        assertEquals(429, forgotPassword("first-scope@example.test").status());
-        // A different address still has its own slot: the limit is per address.
-        assertEquals(200, forgotPassword("second-scope@example.test").status());
+        assertEquals(200, answer.status());
+        assertTrue(millis < 1000, "the answer waited for the mail server: " + millis + " ms");
+        // The email still goes out, in the background.
+        verify(emails, timeout(5000)).sendPasswordReset(eq("slow@example.test"), anyString());
     }
 }

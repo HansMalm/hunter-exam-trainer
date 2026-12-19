@@ -80,7 +80,7 @@ public class ExamController {
     }
 
     /**
-     * Ends a running mock exam without scoring it (#186).
+     * Ends a running mock exam without scoring it.
      * <p>
      * Called when the student confirms leaving the exam page (menu link,
      * browser back). The exam is closed with no result: it can't be

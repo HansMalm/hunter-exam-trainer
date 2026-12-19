@@ -1,5 +1,4 @@
 import apiClient from "../api/apiClient";
-import { backendMessage, isServerUnreachable } from "./apiErrors";
 
 // All calls go through apiClient, so they get its time limit and its
 // "server can't be reached" handling (ServerUnreachableError).
@@ -36,31 +35,25 @@ export interface ForgotPasswordResponse {
     message: string;
 }
 
-export const forgotPassword = async (
-    email: string
-): Promise<ForgotPasswordResponse> => {
-    try {
-        return await apiClient("/api/auth/forgot-password", {
-            method: "POST",
-            body: JSON.stringify({email}),
-        });
-    } catch (error) {
-        if (isServerUnreachable(error)) throw error;
-        throw new Error("Unable to process the request", {cause: error});
-    }
-};
+// Errors are passed on unchanged (status included), so the page picks its own text.
+export const forgotPassword = (email: string): Promise<ForgotPasswordResponse> =>
+    apiClient("/api/auth/forgot-password", {
+        method: "POST",
+        body: JSON.stringify({email}),
+    });
 
-export const resetPassword = async (
-    token: string,
-    newPassword: string
-): Promise<{message: string}> => {
-    try {
-        return await apiClient("/api/auth/reset-password", {
-            method: "POST",
-            body: JSON.stringify({token, newPassword}),
-        });
-    } catch (error) {
-        if (isServerUnreachable(error)) throw error;
-        throw new Error(backendMessage(error) || "Unable to reset password. Please try again.", {cause: error});
-    }
-};
+// Errors are passed on unchanged, so the page can pick its own text from the
+// backend's code (e.g. INVALID_RESET_TOKEN) instead of showing the backend's message.
+export const resetPassword = (token: string, newPassword: string): Promise<{message: string}> =>
+    apiClient("/api/auth/reset-password", {
+        method: "POST",
+        body: JSON.stringify({token, newPassword}),
+    });
+
+// Checks a reset link without using it up. Resolves if the link works; rejects
+// with code INVALID_RESET_TOKEN if it is unknown, expired or already used.
+export const checkResetToken = (token: string): Promise<void> =>
+    apiClient("/api/auth/reset-password/check", {
+        method: "POST",
+        body: JSON.stringify({token}),
+    });

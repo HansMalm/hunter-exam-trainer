@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-// Tests for src/pages/Admin/LearnerDetailPage.tsx (one user's progress)
+// Tests for src/pages/Admin/LearnerDetailPage.tsx (one user's progress).
+// The texts are the real Swedish ones (setupTests.ts loads the translations).
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router-dom";
 import LearnerDetailPage from "../../../pages/Admin/LearnerDetailPage";
 import apiClient from "../../../api/apiClient.ts";
@@ -11,14 +12,6 @@ import type { User } from "../../../types/user.ts";
 
 vi.mock("../../../api/apiClient.ts", () => ({
     default: vi.fn(),
-}));
-
-// Mock the translation so it returns the key (e.g. "learnerProgress.detail.deleteButton")
-// instead of the Swedish text, so our assertions match. The function must be stable:
-// LearnerDetailPage re-runs its load effect when `t` changes identity.
-const { t } = vi.hoisted(() => ({ t: (key: string) => key }));
-vi.mock("react-i18next", () => ({
-    useTranslation: () => ({ t }),
 }));
 
 const navigate = vi.fn();
@@ -43,11 +36,11 @@ const emptyMockExams = {
     latestPassed: null,
 };
 
-function renderPage(currentUser?: User | null) {
+function renderPage(currentUser?: User | null, setUser: (user: User) => void = vi.fn()) {
     render(
         <MemoryRouter initialEntries={["/admin/learners/1"]}>
             <Routes>
-                <Route element={<CurrentUserOutlet user={currentUser ?? null} />}>
+                <Route element={<CurrentUserOutlet user={currentUser ?? null} setUser={setUser} />}>
                     <Route path="/admin/learners/:userId" element={<LearnerDetailPage />} />
                 </Route>
             </Routes>
@@ -55,9 +48,9 @@ function renderPage(currentUser?: User | null) {
     );
 }
 
-// Supplies the same outlet context AdminRoute passes down (the signed-in user).
-function CurrentUserOutlet({ user }: { user: User | null }) {
-    return <Outlet context={{ user, isLoading: false, error: "" }} />;
+// Supplies the same outlet context Layout passes down (the signed-in user and a setter).
+function CurrentUserOutlet({ user, setUser }: { user: User | null; setUser: (user: User) => void }) {
+    return <Outlet context={{ user, isLoading: false, error: "", setUser }} />;
 }
 
 const studentProgress = () => ({
@@ -89,9 +82,9 @@ describe("LearnerDetailPage", () => {
         });
         renderPage();
         expect(await screen.findByText("Test Learner")).toBeInTheDocument();
-        expect(screen.getByText("learnerProgress.noMockExams")).toBeInTheDocument();
-        expect(screen.getByText("learnerProgress.noPracticeResults")).toBeInTheDocument();
-        expect(screen.getByText("learnerProgress.never")).toBeInTheDocument();
+        expect(screen.getByText("Inga övningsprov ännu.")).toBeInTheDocument();
+        expect(screen.getByText("Inga övningsresultat ännu.")).toBeInTheDocument();
+        expect(screen.getByText("Aldrig")).toBeInTheDocument();
     });
 
     it("shows mock exam summary for a learner with only exams", async () => {
@@ -102,11 +95,11 @@ describe("LearnerDetailPage", () => {
             mockExams: { count: 2, latestScore: 89, latestAt: "2026-10-15T10:00:00", bestScore: 92, latestPassed: true },
         });
         renderPage();
-        expect(await screen.findByText(/2 learnerProgress.taken/)).toBeInTheDocument();
+        expect(await screen.findByText(/2 genomförda/)).toBeInTheDocument();
         expect(screen.getByText(/89%/)).toBeInTheDocument();
         expect(screen.getByText(/92%/)).toBeInTheDocument();
-        expect(screen.getByText(/learnerProgress.passed/)).toBeInTheDocument();
-        expect(screen.getByText("learnerProgress.noPracticeResults")).toBeInTheDocument();
+        expect(screen.getByText(/· Godkänd/)).toBeInTheDocument();
+        expect(screen.getByText("Inga övningsresultat ännu.")).toBeInTheDocument();
     });
 
     it("shows practice subjects for a learner with only practice", async () => {
@@ -119,7 +112,7 @@ describe("LearnerDetailPage", () => {
         renderPage();
         expect(await screen.findByText("Ekologi")).toBeInTheDocument();
         expect(screen.getByText("80%")).toBeInTheDocument();
-        expect(screen.getByText("learnerProgress.noMockExams")).toBeInTheDocument();
+        expect(screen.getByText("Inga övningsprov ännu.")).toBeInTheDocument();
     });
 
     it("shows both sections for a learner with practice and exams", async () => {
@@ -130,11 +123,11 @@ describe("LearnerDetailPage", () => {
             mockExams: { count: 1, latestScore: 89, latestAt: "2026-10-15T10:00:00", bestScore: 89, latestPassed: true },
         });
         renderPage();
-        expect(await screen.findByText(/1 learnerProgress.taken/)).toBeInTheDocument();
-        expect(screen.getByText(/learnerProgress.passed/)).toBeInTheDocument();
+        expect(await screen.findByText(/1 genomförda/)).toBeInTheDocument();
+        expect(screen.getByText(/· Godkänd/)).toBeInTheDocument();
         expect(screen.getByText("Ekologi")).toBeInTheDocument();
-        expect(screen.queryByText("learnerProgress.noMockExams")).not.toBeInTheDocument();
-        expect(screen.queryByText("learnerProgress.noPracticeResults")).not.toBeInTheDocument();
+        expect(screen.queryByText("Inga övningsprov ännu.")).not.toBeInTheDocument();
+        expect(screen.queryByText("Inga övningsresultat ännu.")).not.toBeInTheDocument();
     });
 
     it("shows 'Not passed' when the latest exam failed", async () => {
@@ -145,7 +138,7 @@ describe("LearnerDetailPage", () => {
             mockExams: { count: 1, latestScore: 84, latestAt: "2026-10-15T10:00:00", bestScore: 84, latestPassed: false },
         });
         renderPage();
-        expect(await screen.findByText(/learnerProgress.notPassed/)).toBeInTheDocument();
+        expect(await screen.findByText(/Ej godkänd/)).toBeInTheDocument();
     });
 
     it("asks for the user from the address and shows their name and email", async () => {
@@ -156,17 +149,17 @@ describe("LearnerDetailPage", () => {
         expect(await screen.findByRole("heading", { name: "Test Learner" })).toBeInTheDocument();
         expect(screen.getByText("test@learner.com")).toBeInTheDocument();
         expect(apiClient).toHaveBeenCalledWith("/api/admin/learners/1");
-        expect(screen.getByRole("link", { name: "learnerProgress.backToList" })).toHaveAttribute("href", "/admin/learners");
+        expect(screen.getByRole("link", { name: "Tillbaka till listan" })).toHaveAttribute("href", "/admin/learners");
     });
 
     it("says when the user doesn't exist", async () => {
         vi.mocked(apiClient).mockImplementation(() =>
             Promise.reject(Object.assign(new Error("not found"), { status: 404 })));
         renderPage();
-        expect(await screen.findByRole("alert")).toHaveTextContent("learnerProgress.notFound");
+        expect(await screen.findByRole("alert")).toHaveTextContent("Användaren finns inte.");
     });
 
-    // ─── NEW TESTS FOR #125 (student-controlled sharing) ───
+    // ─── Student-controlled sharing ───
 
     it("says nothing is shared when the student shares neither category", async () => {
         vi.mocked(apiClient).mockResolvedValue({
@@ -177,11 +170,11 @@ describe("LearnerDetailPage", () => {
         });
         renderPage();
 
-        expect(await screen.findByText("learnerProgress.nothingShared")).toBeInTheDocument();
+        expect(await screen.findByText("Deltagaren har inte delat några resultat.")).toBeInTheDocument();
         // Not "no results yet" and not "never" — that would misrepresent hidden data.
-        expect(screen.queryByText("learnerProgress.noMockExams")).not.toBeInTheDocument();
-        expect(screen.queryByText("learnerProgress.noPracticeResults")).not.toBeInTheDocument();
-        expect(screen.queryByText("learnerProgress.never")).not.toBeInTheDocument();
+        expect(screen.queryByText("Inga övningsprov ännu.")).not.toBeInTheDocument();
+        expect(screen.queryByText("Inga övningsresultat ännu.")).not.toBeInTheDocument();
+        expect(screen.queryByText("Aldrig")).not.toBeInTheDocument();
     });
 
     it("shows only the shared category when sharing is partial", async () => {
@@ -194,14 +187,14 @@ describe("LearnerDetailPage", () => {
         renderPage();
 
         expect(await screen.findByText("Ekologi")).toBeInTheDocument();
-        expect(screen.getByText("learnerProgress.notShared")).toBeInTheDocument();
-        expect(screen.queryByText("learnerProgress.noMockExams")).not.toBeInTheDocument();
+        expect(screen.getByText("Inte delad av deltagaren.")).toBeInTheDocument();
+        expect(screen.queryByText("Inga övningsprov ännu.")).not.toBeInTheDocument();
         // Last activity only covers shared results, so it says so instead of "never".
-        expect(screen.getByText("learnerProgress.noSharedActivity")).toBeInTheDocument();
-        expect(screen.queryByText("learnerProgress.never")).not.toBeInTheDocument();
+        expect(screen.getByText("Ingen aktivitet i de delade resultaten.")).toBeInTheDocument();
+        expect(screen.queryByText("Aldrig")).not.toBeInTheDocument();
     });
 
-    // ─── NEW TESTS FOR #194 (Admin Delete Student) ───
+    // ─── Admin deletes a student ───
 
     it("shows the delete button for a student", async () => {
         vi.mocked(apiClient).mockResolvedValue({
@@ -209,7 +202,7 @@ describe("LearnerDetailPage", () => {
         });
         renderPage();
 
-        expect(await screen.findByText("learnerProgress.detail.deleteButton")).toBeInTheDocument();
+        expect(await screen.findByText("Ta bort deltagarkonto")).toBeInTheDocument();
     });
 
     it("does not show the delete button for an admin", async () => {
@@ -221,19 +214,35 @@ describe("LearnerDetailPage", () => {
         renderPage();
 
         await screen.findByText("Test Learner");
-        expect(screen.queryByText("learnerProgress.detail.deleteButton")).not.toBeInTheDocument();
+        expect(screen.queryByText("Ta bort deltagarkonto")).not.toBeInTheDocument();
     });
 
-    it("opens the confirmation dialog with the student's name", async () => {
+    it("opens the confirmation dialog with the student's name (genitive)", async () => {
         vi.mocked(apiClient).mockResolvedValue({
             ...baseLearner, lastActivityAt: null, subjectPerformances: [], mockExams: emptyMockExams,
         });
         renderPage();
 
-        fireEvent.click(await screen.findByText("learnerProgress.detail.deleteButton"));
-        expect(screen.getByText("learnerProgress.detail.deleteConfirmTitle")).toBeInTheDocument();
-        expect(screen.getByLabelText("learnerProgress.detail.deletePasswordLabel")).toHaveAttribute("type", "password");
-        expect(screen.getByLabelText("learnerProgress.detail.deletePasswordLabel")).toBeRequired();
+        fireEvent.click(await screen.findByText("Ta bort deltagarkonto"));
+
+        // The genitive comes from getGenitive, not from the translation
+        expect(screen.getByRole("dialog")).toHaveTextContent("Ta bort Test Learners konto?");
+
+        expect(screen.getByLabelText("Bekräfta med ditt lösenord")).toHaveAttribute("type", "password");
+        expect(screen.getByLabelText("Bekräfta med ditt lösenord")).toBeRequired();
+    });
+
+    it.each([
+        ["Anna", "Ta bort Annas konto?", "Annas konto, alla deras svar"],
+        ["Hans", "Ta bort Hans konto?", "Hans konto, alla deras svar"],
+    ])("writes the genitive of %s once in the dialog", async (fullName, title, text) => {
+        vi.mocked(apiClient).mockResolvedValue({ ...studentProgress(), fullName });
+        renderPage();
+
+        fireEvent.click(await screen.findByText("Ta bort deltagarkonto"));
+
+        expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
+        expect(screen.getByRole("dialog")).toHaveTextContent(text);
     });
 
     it("cancel closes the dialog without calling the API", async () => {
@@ -242,32 +251,31 @@ describe("LearnerDetailPage", () => {
         });
         renderPage();
 
-        fireEvent.click(await screen.findByText("learnerProgress.detail.deleteButton"));
-        fireEvent.click(screen.getByText("learnerProgress.detail.deleteConfirmCancel"));
+        fireEvent.click(await screen.findByText("Ta bort deltagarkonto"));
+        fireEvent.click(screen.getByText("Avbryt"));
 
-        expect(screen.queryByText("learnerProgress.detail.deleteConfirmTitle")).not.toBeInTheDocument();
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
         expect(vi.mocked(apiClient).mock.calls.some(([url]) => url === "/api/admin/users/1")).toBe(false);
     });
 
     it("confirm calls deleteStudent and navigates to the list", async () => {
-        vi.mocked(apiClient).mockResolvedValueOnce({
-            ...baseLearner, lastActivityAt: null, subjectPerformances: [], mockExams: emptyMockExams,
-        });
-
+        // By address, not by call order: the page may load more than once.
         let resolveDelete: (value: unknown) => void;
-        vi.mocked(apiClient).mockImplementationOnce(
-            () => new Promise(resolve => { resolveDelete = resolve; })
+        vi.mocked(apiClient).mockImplementation((url) =>
+            url === "/api/admin/users/1"
+                ? new Promise(resolve => { resolveDelete = resolve; })
+                : Promise.resolve(studentProgress())
         );
 
         renderPage();
 
-        fireEvent.click(await screen.findByText("learnerProgress.detail.deleteButton"));
-        expect(screen.getByText("learnerProgress.detail.deleteConfirmButton")).toBeDisabled();
+        fireEvent.click(await screen.findByText("Ta bort deltagarkonto"));
+        expect(screen.getByText("Ta bort konto")).toBeDisabled();
         expect(apiClient).not.toHaveBeenCalledWith("/api/admin/users/1", expect.anything());
-        fireEvent.change(screen.getByLabelText("learnerProgress.detail.deletePasswordLabel"), { target: { value: "admin-password" } });
+        fireEvent.change(screen.getByLabelText("Bekräfta med ditt lösenord"), { target: { value: "admin-password" } });
 
-        fireEvent.click(screen.getByText("learnerProgress.detail.deleteConfirmButton"));
-        expect(screen.getByRole("button", { name: "learnerProgress.detail.deleteConfirmDeleting" })).toBeDisabled();
+        fireEvent.click(screen.getByText("Ta bort konto"));
+        expect(screen.getByRole("button", { name: "Tar bort…" })).toBeDisabled();
 
         resolveDelete!(undefined);
 
@@ -278,14 +286,15 @@ describe("LearnerDetailPage", () => {
         });
         expect(navigate).toHaveBeenCalledWith(
             "/admin/learners",
-            { replace: true, state: { deleted: "Test Learner" } }
+            { replace: true, state: { deleted: "Test Learners" } }
         );
     });
 
-    it("shows an error and does not navigate if the API call fails", async () => {
+    it("shows a Swedish error and does not navigate if the account is gone (404)", async () => {
         vi.mocked(apiClient).mockImplementation((url) => {
             if (url === "/api/admin/users/1") {
-                return Promise.reject(new Error(JSON.stringify({ message: "Server error" })));
+                return Promise.reject(Object.assign(
+                    new Error(JSON.stringify({ message: "User not found" })), { status: 404 }));
             }
             return Promise.resolve({
                 ...baseLearner, lastActivityAt: null, subjectPerformances: [], mockExams: emptyMockExams,
@@ -294,12 +303,13 @@ describe("LearnerDetailPage", () => {
 
         renderPage();
 
-        fireEvent.click(await screen.findByText("learnerProgress.detail.deleteButton"));
-        fireEvent.change(screen.getByLabelText("learnerProgress.detail.deletePasswordLabel"), { target: { value: "admin-password" } });
+        fireEvent.click(await screen.findByText("Ta bort deltagarkonto"));
+        fireEvent.change(screen.getByLabelText("Bekräfta med ditt lösenord"), { target: { value: "admin-password" } });
 
-        fireEvent.click(screen.getByText("learnerProgress.detail.deleteConfirmButton"));
+        fireEvent.click(screen.getByText("Ta bort konto"));
 
-        expect(await screen.findByText("Server error")).toBeInTheDocument();
+        expect(await screen.findByText("Kontot finns inte längre. Ladda om listan med deltagare.")).toBeInTheDocument();
+        expect(screen.queryByText("User not found")).not.toBeInTheDocument();
         expect(navigate).not.toHaveBeenCalled();
     });
 
@@ -309,44 +319,57 @@ describe("LearnerDetailPage", () => {
             if (url === "/api/admin/users/1") {
                 deletionAttempts++;
                 return deletionAttempts === 1
-                    ? Promise.reject(Object.assign(new Error(JSON.stringify({ message: "Incorrect password." })), { status: 400 }))
+                    ? Promise.reject(Object.assign(new Error(JSON.stringify({ code: "WRONG_PASSWORD", message: "Wrong password" })), { status: 400 }))
                     : Promise.resolve(null);
             }
             return Promise.resolve(studentProgress());
         });
         renderPage();
-        fireEvent.click(await screen.findByText("learnerProgress.detail.deleteButton"));
-        const passwordField = screen.getByLabelText("learnerProgress.detail.deletePasswordLabel");
+        fireEvent.click(await screen.findByText("Ta bort deltagarkonto"));
+        const passwordField = screen.getByLabelText("Bekräfta med ditt lösenord");
         fireEvent.change(passwordField, { target: { value: "wrong" } });
-        fireEvent.click(screen.getByText("learnerProgress.detail.deleteConfirmButton"));
-        expect(await screen.findByRole("alert")).toHaveTextContent("learnerProgress.detail.deleteIncorrectPassword");
+        fireEvent.click(screen.getByText("Ta bort konto"));
+        expect(await screen.findByRole("alert")).toHaveTextContent("Fel lösenord. Försök igen.");
         expect(screen.getByRole("dialog")).toBeInTheDocument();
         fireEvent.change(passwordField, { target: { value: "correct" } });
-        fireEvent.click(screen.getByText("learnerProgress.detail.deleteConfirmButton"));
+        fireEvent.click(screen.getByText("Ta bort konto"));
         await waitFor(() => expect(navigate).toHaveBeenCalledWith(
-            "/admin/learners", { replace: true, state: { deleted: "Test Learner" } }
+            "/admin/learners", { replace: true, state: { deleted: "Test Learners" } }
         ));
         expect(deletionAttempts).toBe(2);
     });
 
-    // ─── NEW TESTS FOR #204 (promote / demote) ───
+    it("shows the general error, not wrong password, for a 400 without that code", async () => {
+        vi.mocked(apiClient).mockImplementation((url) =>
+            url === "/api/admin/users/1"
+                ? Promise.reject(Object.assign(new Error(JSON.stringify({ message: "Please provide a valid JSON request body" })), { status: 400 }))
+                : Promise.resolve(studentProgress()));
+        renderPage();
+        fireEvent.click(await screen.findByText("Ta bort deltagarkonto"));
+        fireEvent.change(screen.getByLabelText("Bekräfta med ditt lösenord"), { target: { value: "admin-password" } });
+        fireEvent.click(screen.getByText("Ta bort konto"));
+        expect(await screen.findByRole("alert")).toHaveTextContent("Kunde inte ta bort kontot. Försök igen.");
+        expect(screen.queryByText("Fel lösenord. Försök igen.")).not.toBeInTheDocument();
+    });
+
+    // ─── Promote / demote ───
 
     it("offers to make a student an administrator", async () => {
         vi.mocked(apiClient).mockResolvedValue(studentProgress());
         renderPage(adminUser);
 
-        expect(await screen.findByText("learnerProgress.detail.promoteButton")).toBeInTheDocument();
-        expect(screen.queryByText("learnerProgress.detail.demoteButton")).not.toBeInTheDocument();
+        expect(await screen.findByText("Gör till administratör")).toBeInTheDocument();
+        expect(screen.queryByText("Gör till deltagare")).not.toBeInTheDocument();
     });
 
     it("offers to make an administrator a participant", async () => {
         vi.mocked(apiClient).mockResolvedValue({ ...studentProgress(), role: "ADMIN" });
         renderPage(adminUser);
 
-        expect(await screen.findByText("learnerProgress.detail.demoteButton")).toBeInTheDocument();
-        expect(screen.queryByText("learnerProgress.detail.promoteButton")).not.toBeInTheDocument();
+        expect(await screen.findByText("Gör till deltagare")).toBeInTheDocument();
+        expect(screen.queryByText("Gör till administratör")).not.toBeInTheDocument();
         // The delete button is only for participants.
-        expect(screen.queryByText("learnerProgress.detail.deleteButton")).not.toBeInTheDocument();
+        expect(screen.queryByText("Ta bort deltagarkonto")).not.toBeInTheDocument();
     });
 
     it("promotes after confirmation and updates the page", async () => {
@@ -356,10 +379,10 @@ describe("LearnerDetailPage", () => {
                 : Promise.resolve(studentProgress()));
         renderPage(adminUser);
 
-        fireEvent.click(await screen.findByText("learnerProgress.detail.promoteButton"));
-        expect(screen.getByText("learnerProgress.detail.promoteConfirmTitle")).toBeInTheDocument();
+        fireEvent.click(await screen.findByText("Gör till administratör"));
+        expect(screen.getByText("Gör Test Learner till administratör?")).toBeInTheDocument();
 
-        fireEvent.click(screen.getByText("learnerProgress.detail.promoteConfirmButton"));
+        fireEvent.click(within(screen.getByRole("dialog")).getByText("Gör till administratör"));
 
         await waitFor(() => {
             expect(apiClient).toHaveBeenCalledWith("/api/admin/users/1/role", {
@@ -367,11 +390,11 @@ describe("LearnerDetailPage", () => {
                 body: JSON.stringify({ role: "ADMIN" }),
             });
         });
-        expect(await screen.findByText("learnerProgress.detail.promoteSuccess")).toBeInTheDocument();
+        expect(await screen.findByText("Test Learner är nu administratör.")).toBeInTheDocument();
         // The page now shows the admin view of this person.
-        expect(screen.getByText("learnerProgress.detail.demoteButton")).toBeInTheDocument();
-        expect(screen.queryByText("learnerProgress.detail.deleteButton")).not.toBeInTheDocument();
-        expect(screen.queryByText("learnerProgress.detail.promoteConfirmTitle")).not.toBeInTheDocument();
+        expect(screen.getByText("Gör till deltagare")).toBeInTheDocument();
+        expect(screen.queryByText("Ta bort deltagarkonto")).not.toBeInTheDocument();
+        expect(screen.queryByText("Gör Test Learner till administratör?")).not.toBeInTheDocument();
     });
 
     it("demotes after confirmation", async () => {
@@ -381,10 +404,10 @@ describe("LearnerDetailPage", () => {
                 : Promise.resolve({ ...studentProgress(), role: "ADMIN" }));
         renderPage(adminUser);
 
-        fireEvent.click(await screen.findByText("learnerProgress.detail.demoteButton"));
-        expect(screen.getByText("learnerProgress.detail.demoteConfirmTitle")).toBeInTheDocument();
+        fireEvent.click(await screen.findByText("Gör till deltagare"));
+        expect(screen.getByText("Gör Test Learner till deltagare?")).toBeInTheDocument();
 
-        fireEvent.click(screen.getByText("learnerProgress.detail.demoteConfirmButton"));
+        fireEvent.click(within(screen.getByRole("dialog")).getByText("Gör till deltagare"));
 
         await waitFor(() => {
             expect(apiClient).toHaveBeenCalledWith("/api/admin/users/1/role", {
@@ -392,45 +415,103 @@ describe("LearnerDetailPage", () => {
                 body: JSON.stringify({ role: "STUDENT" }),
             });
         });
-        expect(await screen.findByText("learnerProgress.detail.demoteSuccess")).toBeInTheDocument();
-        expect(screen.getByText("learnerProgress.detail.promoteButton")).toBeInTheDocument();
+        expect(await screen.findByText("Test Learner är nu deltagare.")).toBeInTheDocument();
+        expect(screen.getByText("Gör till administratör")).toBeInTheDocument();
     });
 
     it("cancelling the role dialog does not call the API", async () => {
         vi.mocked(apiClient).mockResolvedValue(studentProgress());
         renderPage(adminUser);
 
-        fireEvent.click(await screen.findByText("learnerProgress.detail.promoteButton"));
-        fireEvent.click(screen.getByText("learnerProgress.detail.roleConfirmCancel"));
+        fireEvent.click(await screen.findByText("Gör till administratör"));
+        fireEvent.click(screen.getByText("Avbryt"));
 
-        expect(screen.queryByText("learnerProgress.detail.promoteConfirmTitle")).not.toBeInTheDocument();
+        expect(screen.queryByText("Gör Test Learner till administratör?")).not.toBeInTheDocument();
         expect(apiClient).toHaveBeenCalledTimes(1); // only the initial load
     });
 
-    it("shows the backend message when the role change is refused", async () => {
+    it("shows a Swedish text when the last administrator would be demoted", async () => {
         vi.mocked(apiClient).mockImplementation((url) =>
             url.includes("/role")
-                ? Promise.reject(new Error(JSON.stringify({
+                ? Promise.reject(Object.assign(new Error(JSON.stringify({
+                    code: "LAST_ADMIN",
                     message: "The last administrator cannot be demoted.",
-                })))
+                })), { status: 409 }))
                 : Promise.resolve({ ...studentProgress(), role: "ADMIN" }));
         renderPage(adminUser);
 
-        fireEvent.click(await screen.findByText("learnerProgress.detail.demoteButton"));
-        fireEvent.click(screen.getByText("learnerProgress.detail.demoteConfirmButton"));
+        fireEvent.click(await screen.findByText("Gör till deltagare"));
+        fireEvent.click(within(screen.getByRole("dialog")).getByText("Gör till deltagare"));
 
-        expect(await screen.findByText("The last administrator cannot be demoted.")).toBeInTheDocument();
-        // Still an admin on the page.
-        expect(screen.getByText("learnerProgress.detail.demoteButton")).toBeInTheDocument();
+        expect(await screen.findByText(
+            "Det måste finnas minst en administratör kvar, så rollen kan inte ändras.")).toBeInTheDocument();
+        // Still an admin on the page: no "make administrator" button. (The page's
+        // "Gör till deltagare" has the same text as the dialog's, which stays open.)
+        expect(screen.queryByText("Gör till administratör")).not.toBeInTheDocument();
     });
 
-    it("refuses to demote the signed-in administrator's own account", async () => {
+    it("moves focus into the role dialog and back to its button when it closes", async () => {
+        vi.mocked(apiClient).mockResolvedValue(studentProgress());
+        renderPage(adminUser);
+
+        const openButton = await screen.findByText("Gör till administratör");
+        fireEvent.click(openButton);
+        expect(within(screen.getByRole("dialog")).getByText("Avbryt")).toHaveFocus();
+
+        fireEvent.keyDown(window, { key: "Escape" });
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        expect(openButton).toHaveFocus();
+    });
+
+    it("focuses the password field when stepping down", async () => {
         vi.mocked(apiClient).mockResolvedValue({ ...studentProgress(), role: "ADMIN", userId: 99 });
         renderPage(adminUser);
 
-        const button = await screen.findByText("learnerProgress.detail.demoteButton");
-        expect(button).toBeDisabled();
-        expect(screen.getByText("learnerProgress.detail.selfDemotionBlocked")).toBeInTheDocument();
-        expect(apiClient).toHaveBeenCalledTimes(1); // only the initial load
+        fireEvent.click(await screen.findByText("Lämna administratörsrollen"));
+        expect(screen.getByLabelText("Bekräfta med ditt lösenord")).toHaveFocus();
+    });
+
+    it("lets the signed-in administrator step down with their password", async () => {
+        vi.mocked(apiClient).mockImplementation((url) =>
+            url.includes("/role")
+                ? Promise.resolve({ userId: 99, fullName: "Admin User", role: "STUDENT" })
+                : Promise.resolve({ ...studentProgress(), role: "ADMIN", userId: 99 }));
+        const setUser = vi.fn();
+        renderPage(adminUser, setUser);
+
+        fireEvent.click(await screen.findByText("Lämna administratörsrollen"));
+        const dialog = screen.getByRole("dialog");
+        expect(within(dialog).getByText("Lämna din administratörsroll?")).toBeInTheDocument();
+        const confirm = within(dialog).getByRole("button", { name: "Lämna administratörsrollen" });
+        expect(confirm).toBeDisabled(); // no password yet
+
+        fireEvent.change(within(dialog).getByLabelText("Bekräfta med ditt lösenord"), { target: { value: "secret" } });
+        fireEvent.click(confirm);
+
+        await waitFor(() => {
+            expect(apiClient).toHaveBeenCalledWith("/api/admin/users/99/role", {
+                method: "PUT",
+                body: JSON.stringify({ role: "STUDENT", password: "secret" }),
+            });
+        });
+        // The signed-in user is now a participant, so AdminRoute leaves the admin views.
+        await waitFor(() => expect(setUser).toHaveBeenCalledWith({ ...adminUser, role: "STUDENT" }));
+    });
+
+    it("keeps the administrator when stepping down with a wrong password", async () => {
+        vi.mocked(apiClient).mockImplementation((url) =>
+            url.includes("/role")
+                ? Promise.reject(Object.assign(new Error(JSON.stringify({ code: "WRONG_PASSWORD", message: "Wrong password" })), { status: 400 }))
+                : Promise.resolve({ ...studentProgress(), role: "ADMIN", userId: 99 }));
+        const setUser = vi.fn();
+        renderPage(adminUser, setUser);
+
+        fireEvent.click(await screen.findByText("Lämna administratörsrollen"));
+        const dialog = screen.getByRole("dialog");
+        fireEvent.change(within(dialog).getByLabelText("Bekräfta med ditt lösenord"), { target: { value: "wrong" } });
+        fireEvent.click(within(dialog).getByRole("button", { name: "Lämna administratörsrollen" }));
+
+        expect(await screen.findByRole("alert")).toHaveTextContent("Fel lösenord. Försök igen.");
+        expect(setUser).not.toHaveBeenCalled();
     });
 });

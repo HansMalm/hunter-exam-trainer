@@ -14,4 +14,7 @@ public class UpdateUserRoleRequest {
 
     @NotNull(message = "Role is required")
     private Role role;
+
+    /** The caller's own password; required only when they demote themselves. */
+    private String password;
 }

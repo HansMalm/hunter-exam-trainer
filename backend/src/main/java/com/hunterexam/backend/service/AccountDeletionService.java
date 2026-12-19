@@ -10,14 +10,13 @@ import com.hunterexam.backend.repository.AttemptRepository;
 import com.hunterexam.backend.repository.FeedbackRepository;
 import com.hunterexam.backend.repository.UserRepository;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 /**
- * Deletes a user and everything that identifies them (GDPR right to erasure, #194).
+ * Deletes a user and everything that identifies them (GDPR right to erasure).
  * <p>
  * The deletion is one transaction: either everything goes, or nothing does.
  * Feedback is kept but de-linked, because it is useful to the course leaders
@@ -30,18 +29,18 @@ public class AccountDeletionService {
     private final AttemptRepository attemptRepository;
     private final AttemptQuestionRepository attemptQuestionRepository;
     private final FeedbackRepository feedbackRepository;
-    private final PasswordEncoder passwordEncoder;
+    private final PasswordConfirmation passwordConfirmation;
 
     public AccountDeletionService(UserRepository userRepository,
                                   AttemptRepository attemptRepository,
                                   AttemptQuestionRepository attemptQuestionRepository,
                                   FeedbackRepository feedbackRepository,
-                                  PasswordEncoder passwordEncoder) {
+                                  PasswordConfirmation passwordConfirmation) {
         this.userRepository = userRepository;
         this.attemptRepository = attemptRepository;
         this.attemptQuestionRepository = attemptQuestionRepository;
         this.feedbackRepository = feedbackRepository;
-        this.passwordEncoder = passwordEncoder;
+        this.passwordConfirmation = passwordConfirmation;
     }
 
     /**
@@ -49,8 +48,7 @@ public class AccountDeletionService {
      * as re-authentication and must match the stored hash.
      * <p>
      * Before deleting an admin, locks every admin row so that two concurrent
-     * admin deletions can't both pass the "there is another admin" check
-     * (#243).
+     * admin deletions can't both pass the "there is another admin" check.
      *
      * @throws WrongPasswordException if the password is missing or wrong
      * @throws LastAdminException     if the caller is the only admin
@@ -60,15 +58,11 @@ public class AccountDeletionService {
         User user = userRepository.findByEmail(email)
             .orElseThrow(() -> new NotFoundException("User not found"));
 
-        if (!user.isPasswordLoginEnabled()
-            || user.getPassword() == null
-            || !passwordEncoder.matches(password, user.getPassword())) {
-            throw new WrongPasswordException();
-        }
+        passwordConfirmation.require(user, password);
 
         if (user.getRole() == Role.ADMIN) {
             // Lock every admin row so a concurrent admin deletion waits here
-            // until we've counted and committed (#243).
+            // until we've counted and committed.
             List<User> admins = userRepository.findByRoleForUpdate(Role.ADMIN);
             if (admins.size() <= 1) {
                 throw new LastAdminException();
@@ -91,15 +85,7 @@ public class AccountDeletionService {
         if (actingAdmin.getRole() != Role.ADMIN) {
             throw new AccessDeniedException("Only administrators can delete participant accounts.");
         }
-        if (!actingAdmin.isPasswordLoginEnabled()
-            || actingAdmin.getPassword() == null
-            || actingAdmin.getPassword().isBlank()) {
-            throw new WrongPasswordException();
-        }
-        if (password == null || password.isBlank()
-            || !passwordEncoder.matches(password, actingAdmin.getPassword())) {
-            throw new WrongPasswordException();
-        }
+        passwordConfirmation.require(actingAdmin, password);
 
         User target = userRepository.findByIdForUpdate(targetId)
             .orElseThrow(() -> new NotFoundException("User not found"));

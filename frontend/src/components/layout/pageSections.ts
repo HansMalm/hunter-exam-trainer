@@ -7,6 +7,8 @@ export type PageSection = "quiz" | "random" | "exam" | "results" | "profile" | "
 const sectionRoutes: { path: string; section: PageSection }[] = [
     { path: "/practice/subjects", section: "quiz" },
     { path: "/practice/random", section: "random" },
+    // Weak questions share the mock exam's colour: practising them prepares for the exam.
+    { path: "/practice/weak", section: "exam" },
     { path: "/mockexam", section: "exam" },
     { path: "/exam", section: "exam" },
     { path: "/result", section: "exam" },

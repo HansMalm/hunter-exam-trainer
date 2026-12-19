@@ -39,7 +39,7 @@ const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
             }
             catch (error) {
                 console.error("Failed to load dashboard details:", error);
-                setError(t("dashboard.detailsError"));
+                setError(t("summary.detailsError"));
             }
             finally {
                 setIsLoading(false);
@@ -49,7 +49,7 @@ const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
     }, [t]);
 
     if (isLoading) {
-        return <p>{t("dashboard.loadingDetails")}</p>;
+        return <p>{t("summary.loadingDetails")}</p>;
     }
 
     if (error) {
@@ -57,7 +57,7 @@ const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
     }
 
     if (!data) {
-        return <p>{t("dashboard.noDetails")}</p>;
+        return <p>{t("summary.noDetails")}</p>;
     }
 
     const percentage = subjects === null ? null : masteredPercentage(subjects);
@@ -65,9 +65,9 @@ const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
 
     return (
         <div className="summary-cards">
-            <Card title={t("dashboard.cardKnowledge")}>
+            <Card title={t("summary.cardKnowledge")}>
                 <div className="card-row">
-                    <span>{t("dashboard.masteredQuestions")}</span>
+                    <span>{t("summary.masteredQuestions")}</span>
                     <span>{percentage === null ? "–" : `${percentage}%`}</span>
                 </div>
                 {summary === null ? (
@@ -87,27 +87,27 @@ const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
                     </>
                 )}
             </Card>
-            <Card title={t("dashboard.cardMockExams")}>
+            <Card title={t("summary.cardMockExams")}>
                 {data.mockExams === 0 ? (
-                    <p className="card-empty">{t("dashboard.noMockExams")}</p>
+                    <p className="card-empty">{t("summary.noMockExams")}</p>
                 ) : (
                     <>
                         <div className="card-row">
-                            <span>{t("dashboard.mockExamCount")}</span>
+                            <span>{t("summary.mockExamCount")}</span>
                             <span>{data.mockExams}</span>
                         </div>
                         <div className="card-row">
-                            <span>{t("dashboard.mockExamAverage")}</span>
+                            <span>{t("summary.mockExamAverage")}</span>
                             <span>{data.averageScore}%</span>
                         </div>
                         <div className="card-row">
-                            <span>{t("dashboard.mockExamBest")}</span>
+                            <span>{t("summary.mockExamBest")}</span>
                             <span>{data.bestScore}%</span>
                         </div>
                         {latestExam && (
                             <>
                                 <div className="card-row">
-                                    <span>{t("dashboard.mockExamLatest")}</span>
+                                    <span>{t("summary.mockExamLatest")}</span>
                                     <span>{latestExam.score}%</span>
                                 </div>
                                 <p className="card-row-detail detail-text">

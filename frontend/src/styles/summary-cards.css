@@ -9,6 +9,23 @@
     justify-content: flex-start;
 }
 
+/* Label and value share one text line (baseline): the label is smaller, so
+   aligned by their tops it would sit higher than the value. The label stays
+   on one line; a long value (a subject name) wraps right-aligned, a single
+   long word too, instead of sticking out of the card. */
+.summary-cards .card-row {
+    align-items: baseline;
+}
+
+.summary-cards .card-row span:first-child {
+    white-space: nowrap;
+}
+
+.summary-cards .card-row span:last-child {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
 /* Labels: small brass capitals. Numbers: moderate size. */
 .summary-cards .card-row span:first-child {
     color: var(--color-label);

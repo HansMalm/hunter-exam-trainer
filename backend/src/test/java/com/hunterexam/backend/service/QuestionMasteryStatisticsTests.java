@@ -31,7 +31,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Question mastery as a whole (#193), against the real database: the latest
+ * Question mastery as a whole, against the real database: the latest
  * answer per question decides, the same numbers come out of the student's
  * Statistics and the admin's Learner Progress, the progress series follows
  * the latest answer over time (right → wrong → right dips and rises again

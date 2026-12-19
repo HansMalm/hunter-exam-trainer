@@ -1,4 +1,4 @@
-// Tests for src/components/legal/LegalDialog.tsx (#212)
+// Tests for src/components/legal/LegalDialog.tsx
 
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

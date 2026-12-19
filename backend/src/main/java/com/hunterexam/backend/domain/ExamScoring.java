@@ -1,7 +1,7 @@
 package com.hunterexam.backend.domain;
 
 /**
- * Scoring rules for the mock exam — the one place the pass mark lives (#205).
+ * Scoring rules for the mock exam — the one place the pass mark lives.
  * <p>
  * Both the exam result page (via {@code ExamService.submitExam}) and the
  * admin's "Godkänd" / "Ej godkänd" (via {@code AdminService}) read from here,

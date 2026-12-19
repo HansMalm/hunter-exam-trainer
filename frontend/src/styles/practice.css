@@ -38,7 +38,8 @@
 
 .practice-card--subject { --mode-color: var(--color-mode-subject); }
 .practice-card--random  { --mode-color: var(--color-mode-random); }
-.practice-card--exam    { --mode-color: var(--color-mode-exam); }
+/* Weak questions share the mock exam's colour: practising them prepares for the exam. */
+.practice-card--weak    { --mode-color: var(--color-mode-exam); }
 
 .practice-title h3 {
     font-size: 18px;
@@ -92,7 +93,9 @@ Subject Cards
 }
 
 .subject-card {
-    background-color: var(--color-surface);
+    /* A navigation card like .practice-card: darkens towards the bottom */
+    background: linear-gradient(160deg, var(--color-surface),
+                                color-mix(in srgb, var(--color-surface) 60%, var(--color-lacquer-dark)));
     border: 1px solid var(--color-border);
     border-radius: 12px;
     padding: 1.5rem;
@@ -262,21 +265,12 @@ Practice Subject-Wise Questions
     gap: 1rem;
 }
 
+/* Practice only: the error message stacks above the buttons
+   (the rest of the bar is .question-bottom-bar in bottom-bar.css). */
 .practice-bottom-bar {
-    position: sticky;
-    bottom: 0.5rem;   /* a small gap below the card */
-    margin-top: auto;
-    z-index: 10;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    /* A card of its own, in the page's card colour, pinned to the bottom of
-       the screen. It covers question text scrolling under the buttons. */
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    box-shadow: var(--shadow-card);
-    padding: 0.75rem 1rem;
 }
 
 .practice-quit-row {

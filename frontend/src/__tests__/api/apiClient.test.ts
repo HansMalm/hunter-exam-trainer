@@ -48,6 +48,21 @@ describe("apiClient — session expiry handling", () => {
         expect(window.location.href).toBe("/login?expired=1");
     });
 
+    it("redirects to /login?deleted=1 when the 401 says the account was deleted", async () => {
+        localStorage.setItem("token", "token-of-deleted-user");
+
+        vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+            ok: false,
+            status: 401,
+            text: async () => JSON.stringify({ code: "ACCOUNT_DELETED", message: "This account has been deleted." }),
+        }));
+
+        await expect(apiClient("/api/users/me")).rejects.toThrow(ApiError);
+
+        expect(localStorage.getItem("token")).toBeNull();
+        expect(window.location.href).toBe("/login?deleted=1");
+    });
+
     it("does NOT clear token or redirect on 401 from /api/auth/login", async () => {
         // Arrange: wrong credentials — 401 from login is expected
         localStorage.setItem("token", "some-token");

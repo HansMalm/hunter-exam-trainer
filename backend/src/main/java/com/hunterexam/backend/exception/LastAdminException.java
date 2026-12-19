@@ -1,9 +1,10 @@
 package com.hunterexam.backend.exception;
 
 /**
- * The last remaining admin tried to delete their own account (#243). The
- * app must always keep at least one admin, so this is a 409 with a code
- * the frontend can translate.
+ * The action would leave the app without an admin: the last admin tried to
+ * delete their own account, or the last admin would be demoted. The app must
+ * always keep at least one admin, so this is a 409 with a code the frontend
+ * can translate.
  */
 public class LastAdminException extends RuntimeException {
 
@@ -11,6 +12,10 @@ public class LastAdminException extends RuntimeException {
 
     public LastAdminException() {
         super("You are the last admin and cannot delete your account.");
+    }
+
+    public LastAdminException(String message) {
+        super(message);
     }
 }
 

@@ -170,7 +170,7 @@ class AttemptQuestionRepositoryTests {
                 true, true, true, null);
         saveRound(student, AttemptType.MOCK_EXAM, null, false,              // open exam: doesn't
                 true, true, true, true);
-        saveRound(student, AttemptType.MOCK_EXAM, now, false,               // ended without a result: counts (#187)
+        saveRound(student, AttemptType.MOCK_EXAM, now, false,               // ended without a result: counts
                 true, true, true, true);
         saveRound(other, AttemptType.SUBJECT_PRACTICE, now, false,          // another student: doesn't
                 true, true, true, true);
@@ -187,7 +187,7 @@ class AttemptQuestionRepositoryTests {
     @Test
     void masteryAnswersLeaveOutAnswersAfterTheExamWindow() {
         // Arrange: three mock exams ended without a result. The answer
-        // window is start + 60 minutes limit + 2 minutes grace (#187).
+        // window is start + 60 minutes limit + 2 minutes grace.
         saveRound(student, AttemptType.MOCK_EXAM,
                 now.minusHours(3), now.minusHours(3).plusMinutes(10), now, false,
                 true, null, null, null);                                   // start + 10 min: counts
@@ -229,9 +229,9 @@ class AttemptQuestionRepositoryTests {
 
     @Test
     void abandonedExamsAreNotResultsButTheirInWindowAnswersCount() {
-        // Arrange: an abandoned exam (#186) is closed and never scored, even
+        // Arrange: an abandoned exam is closed and never scored, even
         // though its answers are saved on its rows — but those answers now
-        // count toward the statistics (#187).
+        // count toward the statistics.
         saveRound(student, AttemptType.MOCK_EXAM, now, false,
                 true, true, false, true);
 

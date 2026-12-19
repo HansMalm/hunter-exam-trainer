@@ -7,6 +7,7 @@ import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
 import LoginForm from "../../../components/auth/LoginForm";
 import { checkGoogleLoginEnabled, loginUser } from "../../../services/authService.ts";
 import { ApiError, ServerUnreachableError } from "../../../api/apiClient";
+import { setServerStatus } from "../../../api/serverStatus";
 
 // Replace the real authService (which calls the backend) with mock functions.
 // checkGoogleLoginEnabled must return a Promise, because LoginForm calls .then() on it.
@@ -28,7 +29,7 @@ function renderLoginForm() {
     );
 }
 
-// Shows the router state as text, so a test can see when it has been cleared (#296).
+// Shows the router state as text, so a test can see when it has been cleared.
 function LocationStateProbe() {
     const location = useLocation();
     return <p data-testid="location-state">{JSON.stringify(location.state)}</p>;
@@ -43,6 +44,7 @@ describe("LoginForm", () => {
     afterEach(() => {
         vi.restoreAllMocks(); // undo vi.spyOn (console.error)
         localStorage.clear(); // remove any saved token
+        setServerStatus("ok"); // the server status is shared by the whole app
     });
 
     it("shows a notice from the login page in the form, as an alert (#188)", () => {
@@ -135,10 +137,25 @@ describe("LoginForm", () => {
         expect(localStorage.getItem("token")).toBeNull();
     });
 
+    it("asks to wait, not an error, when the server can't be reached while it may still be starting", async () => {
+        vi.mocked(loginUser).mockRejectedValue(new ServerUnreachableError());
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        setServerStatus("starting");
+        renderLoginForm();
+
+        await userEvent.type(screen.getByLabelText("E-postadress"), "anna@example.com");
+        await userEvent.type(screen.getByLabelText("Lösenord"), "password");
+        await userEvent.click(screen.getByRole("button", { name: "Logga in" }));
+
+        expect(await screen.findByRole("status")).toHaveTextContent("Servern startar fortfarande.");
+        expect(screen.queryByText(/Fel e-postadress eller lösenord/)).not.toBeInTheDocument();
+    });
+
     it.each([
-        ["the server can't be reached", new ServerUnreachableError(), "Det går inte att nå servern"],
+        ["the server can't be reached and the banner has given up", new ServerUnreachableError(), "Det går inte att nå servern"],
         ["the server answers with an error", new ApiError("", 500), "Ett oväntat fel uppstod."],
     ])("says so instead of 'Invalid email or password' when %s", async (_case, error, message) => {
+        setServerStatus("unreachable");
         vi.mocked(loginUser).mockRejectedValue(error);
         vi.spyOn(console, "error").mockImplementation(() => {});
         renderLoginForm();

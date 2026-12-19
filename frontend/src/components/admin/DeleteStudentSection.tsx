@@ -2,21 +2,33 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { deleteStudent } from "../../services/adminLearnerService";
-import { backendMessage, errorStatus } from "../../services/apiErrors";
-import "../../styles/admin.css";
+import { backendCode, errorStatus } from "../../services/apiErrors";
+import { getGenitive } from "../../utils/swedishGenitive";
+import "../../styles/admin-delete.css";
 
-interface DangerZoneProps {
+// Our own text for a refused deletion, so the message follows the app language.
+const deleteErrorKey = (failure: unknown): string => {
+    if (backendCode(failure) === "WRONG_PASSWORD") return "errors.WRONG_PASSWORD";
+    const status = errorStatus(failure);
+    if (status === 404) return "learnerProgress.detail.deleteNotFound";
+    // 403: the account is an administrator now (promoted elsewhere).
+    if (status === 403) return "learnerProgress.detail.deleteNotStudent";
+    return "learnerProgress.detail.deleteFailed";
+};
+
+interface DeleteStudentSectionProps {
     userId: number;
     userName: string;
 }
 
 /**
- * "Delete student account" section on the participant detail page (#232).
- * Reuses the backend endpoint from #194. Kept in its own component so the
- * upcoming promote/demote (#204) can sit next to it.
+ * The "delete participant account" section on a participant's detail page.
+ * A dialog asks for the admin's own password, then the account and all its
+ * results are deleted and the page goes back to the list, which shows whose
+ * account was deleted (the name in the genitive, see getGenitive).
  */
-const DangerZone = ({ userId, userName }: DangerZoneProps) => {
-    const { t } = useTranslation();
+const DeleteStudentSection = ({ userId, userName }: DeleteStudentSectionProps) => {
+    const { t, i18n } = useTranslation();
     const navigate = useNavigate();
     const [isConfirming, setIsConfirming] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
@@ -24,13 +36,15 @@ const DangerZone = ({ userId, userName }: DangerZoneProps) => {
     const [password, setPassword] = useState("");
     const deletingRef = useRef(false);
 
+    const genitiveName = getGenitive(userName, i18n.language);
+
     const closeDialog = useCallback(() => {
         setIsConfirming(false);
         setError(null);
         setPassword("");
     }, []);
 
-    // Escape closes the confirmation (matches FeedbackDialog / LeaveExamDialog).
+    // Escape closes the confirmation.
     useEffect(() => {
         if (!isConfirming) return;
         const onKeyDown = (event: KeyboardEvent) => {
@@ -50,13 +64,10 @@ const DangerZone = ({ userId, userName }: DangerZoneProps) => {
             setPassword("");
             navigate("/admin/learners", {
                 replace: true,
-                state: { deleted: userName },
+                state: { deleted: genitiveName },
             });
         } catch (failure) {
-            const status = errorStatus(failure);
-            if (status === 400) setError(t("learnerProgress.detail.deleteIncorrectPassword"));
-            else if (status === 409) setError(t("learnerProgress.detail.deletePasswordUnavailable"));
-            else setError(backendMessage(failure) ?? t("learnerProgress.detail.deleteFailed"));
+            setError(t(deleteErrorKey(failure)));
         } finally {
             deletingRef.current = false;
             setIsDeleting(false);
@@ -64,7 +75,7 @@ const DangerZone = ({ userId, userName }: DangerZoneProps) => {
     };
 
     return (
-        <section className="danger-zone">
+        <section className="admin-delete-zone">
             <h2>{t("learnerProgress.detail.dangerZoneTitle")}</h2>
             <p>{t("learnerProgress.detail.dangerZoneText")}</p>
             <button
@@ -76,24 +87,24 @@ const DangerZone = ({ userId, userName }: DangerZoneProps) => {
             </button>
 
             {isConfirming && (
-                <div className="feedback-backdrop">
+                <div className="admin-delete-backdrop">
                     <div
-                        className="feedback-dialog"
+                        className="admin-delete-dialog"
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="delete-student-title"
                     >
                         <h2 id="delete-student-title">
-                            {t("learnerProgress.detail.deleteConfirmTitle", { name: userName })}
+                            {t("learnerProgress.detail.deleteConfirmTitle", { name: genitiveName })}
                         </h2>
                         <form onSubmit={event => { event.preventDefault(); void handleConfirm(); }}>
                             <p>
-                                {t("learnerProgress.detail.deleteConfirmText", { name: userName })}
+                                {t("learnerProgress.detail.deleteConfirmText", { name: genitiveName })}
                             </p>
                             <label htmlFor="admin-delete-password">
                                 {t("learnerProgress.detail.deletePasswordLabel")}
                             </label>
-                            <p>{t("learnerProgress.detail.deletePasswordHelp")}</p>
+                            <p className="admin-delete-help">{t("learnerProgress.detail.deletePasswordHelp")}</p>
                             <input
                                 id="admin-delete-password"
                                 type="password"
@@ -103,8 +114,8 @@ const DangerZone = ({ userId, userName }: DangerZoneProps) => {
                                 onChange={event => setPassword(event.target.value)}
                                 disabled={isDeleting}
                             />
-                            {error && <p className="feedback-error" role="alert">{error}</p>}
-                            <div className="feedback-actions">
+                            {error && <p className="admin-delete-error" role="alert">{error}</p>}
+                            <div className="admin-delete-actions">
                                 <button
                                     type="button"
                                     className="btn btn-secondary"
@@ -131,4 +142,4 @@ const DangerZone = ({ userId, userName }: DangerZoneProps) => {
     );
 };
 
-export default DangerZone;
+export default DeleteStudentSection;

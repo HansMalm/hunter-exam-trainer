@@ -81,7 +81,7 @@ public class UserService {
 
 
     /**
-     * The logged-in user's result sharing choices (#125).
+     * The logged-in user's result sharing choices.
      *
      * @param email user's email id, from the security context
      * @return the current preferences (both false for a new or untouched account)

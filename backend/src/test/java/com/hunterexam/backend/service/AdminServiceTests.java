@@ -215,7 +215,7 @@ class AdminServiceTests {
         assertFalse(lr.mockExams().latestPassed());   // 50 of 70
     }
 
-    // ----- Sharing choices (#125): hidden results never reach the response -----
+    // ----- Sharing choices: hidden results never reach the response -----
 
     @Test
     void hiddenSubjectStatisticsAreNotReturnedNorQueried() {

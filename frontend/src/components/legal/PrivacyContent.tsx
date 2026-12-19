@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 
-// Body text of the Privacy Policy, shown inside LegalDialog (#212).
+// Body text of the Privacy Policy, shown inside LegalDialog.
 export const PrivacyContent: React.FC = () => {
     const { t } = useTranslation("legal");
     return (

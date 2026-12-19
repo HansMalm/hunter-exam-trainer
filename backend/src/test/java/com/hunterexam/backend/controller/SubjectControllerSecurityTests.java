@@ -21,8 +21,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Verifies that reads on {@code /api/subjects} stay available to any
- * authenticated user, and that the old write paths are no longer
- * routed after the move to {@code /api/admin/subjects}.
+ * authenticated user, and that writes are not routed under
+ * {@code /api/subjects} (they live under {@code /api/admin/subjects}).
  */
 @WebMvcTest(controllers = SubjectController.class)
 class SubjectControllerSecurityTests extends ControllerTestBase {

@@ -1,5 +1,6 @@
 package com.hunterexam.backend.service;
 
+import com.hunterexam.backend.domain.ExamScoring;
 import com.hunterexam.backend.dto.AdminStatsResponse;
 import com.hunterexam.backend.dto.LearnerProgressResponse;
 import com.hunterexam.backend.dto.LearnerSummaryResponse;
@@ -16,7 +17,6 @@ import com.hunterexam.backend.repository.UserRepository;
 import com.hunterexam.backend.repository.projection.LastAnswer;
 import com.hunterexam.backend.repository.projection.MockExamScore;
 import org.springframework.stereotype.Service;
-import com.hunterexam.backend.domain.ExamScoring;
 
 import java.time.LocalDateTime;
 import java.util.Comparator;
@@ -78,7 +78,7 @@ public class AdminService {
     /**
      * Progress for one user (student or admin), for the admin's detail view.
      * <p>
-     * Respects the student's sharing choices (#125): a category the student
+     * Respects the student's sharing choices: a category the student
      * has not shared is {@code null} in the response and is never even read
      * from the database, so hidden results cannot leak through the response,
      * its totals or its timestamps. Students always see their own results

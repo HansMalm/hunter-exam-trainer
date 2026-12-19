@@ -116,7 +116,7 @@ class AuthServiceTests {
     void loginWithTheRightPasswordReturnsAToken() {
         // Arrange: the user exists, and the fake JwtService hands out a known token
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(existingStudent()));
-        when(jwtService.generateToken(EMAIL, "STUDENT")).thenReturn("fake-jwt");
+        when(jwtService.generateToken(EMAIL)).thenReturn("fake-jwt");
 
         // Act
         String token = authService.login(login(EMAIL, PASSWORD));

@@ -1,6 +1,7 @@
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {forgotPassword, loginUser, resetPassword} from "../../services/authService";
 import {ServerUnreachableError} from "../../api/apiClient";
+import {backendCode, errorStatus} from "../../services/apiErrors";
 
 // A real Response object, as fetch would return it.
 function jsonResponse(body: unknown, status = 200) {
@@ -32,17 +33,21 @@ describe("authService", () => {
             .rejects.toBeInstanceOf(ServerUnreachableError);
     });
 
-    it("forgotPassword keeps ServerUnreachableError, and gives a general message for other errors", async () => {
+    it("forgotPassword keeps ServerUnreachableError, and passes other errors on with their status", async () => {
         vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
         await expect(forgotPassword("a@example.com")).rejects.toBeInstanceOf(ServerUnreachableError);
 
-        vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({message: "Boom"}, 500)));
-        await expect(forgotPassword("a@example.com")).rejects.toThrow("Unable to process the request");
+        vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({message: "Too many requests"}, 429)));
+        const error = await forgotPassword("a@example.com").catch((e: unknown) => e);
+        expect(errorStatus(error)).toBe(429);
     });
 
-    it("resetPassword shows the backend's message when the reset is rejected", async () => {
-        vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({message: "The reset link has expired"}, 400)));
+    it("resetPassword passes a refused reset on with its status and code", async () => {
+        vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
+            jsonResponse({code: "INVALID_RESET_TOKEN", message: "Reset link is invalid"}, 400)));
 
-        await expect(resetPassword("token", "new-password")).rejects.toThrow("The reset link has expired");
+        const error = await resetPassword("token", "new-password").catch((e: unknown) => e);
+        expect(backendCode(error)).toBe("INVALID_RESET_TOKEN");
+        expect(errorStatus(error)).toBe(400);
     });
 });

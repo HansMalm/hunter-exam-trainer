@@ -1,5 +1,4 @@
 import "../../styles/exam.css";
-import { Bookmark } from "lucide-react";
 import type { Ref } from "react";
 import { useTranslation } from "react-i18next";
 import type { ExamQuestion } from "../../types/examQuestion.ts";
@@ -10,8 +9,6 @@ interface QuestionPanelProps {
     question: ExamQuestion;
     selectedAnswer?: string;
     onAnswerChange: (answerId: string) => void;
-    isBookmarked: boolean;
-    onToggleBookmark: () => void;
     disabled?: boolean;
     answerStatus?: AnswerSyncStatus;
     // The answer options, for the page's scrolling (see useQuestionScroll).
@@ -22,8 +19,6 @@ const QuestionPanel = ({
                            question,
                            selectedAnswer,
                            onAnswerChange,
-                           isBookmarked,
-                           onToggleBookmark,
                            disabled = false,
                            answerStatus = "saved",
                            answersRef,
@@ -42,25 +37,6 @@ const QuestionPanel = ({
         <section className="question-panel">
 
             <div className="question-card">
-                <div className="question-card-header">
-                    <button
-                        type="button"
-                        className={`question-bookmark-toggle ${isBookmarked ? "is-bookmarked" : ""}`}
-                        onClick={onToggleBookmark}
-                        aria-pressed={isBookmarked}
-                        aria-label={isBookmarked
-                            ? t("exam.bookmark.ariaLabelRemove")
-                            : t("exam.bookmark.ariaLabelAdd")}
-                    >
-                        <Bookmark
-                            size={16}
-                            fill={isBookmarked ? "currentColor" : "none"}
-                        />
-                        {isBookmarked
-                            ? t("exam.bookmark.remove")
-                            : t("exam.bookmark.add")}
-                    </button>
-                </div>
                 <QuestionImage imageUrl={question.imageUrl} questionText={question.questionText} />
                 <h3>{question.questionText}</h3>
             </div>

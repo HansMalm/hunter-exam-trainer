@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import apiClient from "../../api/apiClient";
-import { deleteStudent, getLearnerProgress, getLearners, updateUserRole } from "../../services/adminLearnerService";
+import { createPasswordResetLink, deleteStudent, getLearnerProgress, getLearners, updateUserRole } from "../../services/adminLearnerService";
 
 vi.mock("../../api/apiClient", () => ({ default: vi.fn() }));
 const apiClientMock = vi.mocked(apiClient);
@@ -54,5 +54,12 @@ describe("Admin learner service", () => {
     it("lets backend rejections through (409 last admin, 404 unknown user)", async () => {
         apiClientMock.mockRejectedValue(new Error(JSON.stringify({ message: "The last administrator cannot be demoted." })));
         await expect(updateUserRole(2, "STUDENT")).rejects.toThrow("The last administrator cannot be demoted.");
+    });
+
+    it("asks for a password reset link with POST", async () => {
+        const reset = { link: "https://app.test/reset-password#token=abc", expiresAt: "2026-12-08T13:00:00Z" };
+        apiClientMock.mockResolvedValue(reset);
+        expect(await createPasswordResetLink(7)).toEqual(reset);
+        expect(apiClientMock).toHaveBeenCalledWith("/api/admin/users/7/password-reset-link", { method: "POST" });
     });
 });

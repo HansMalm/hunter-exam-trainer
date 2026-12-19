@@ -40,9 +40,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Statistics when a mock exam ends without a result (#187), against the real
+ * Statistics when a mock exam ends without a result, against the real
  * database: the answers given within the time limit count exactly once — no
- * matter how often, or through which path (abandon #186, late submit, the
+ * matter how often, or through which path (abandon, late submit, the
  * next exam's cleanup), the exam is ended — while the exam never becomes a
  * scored result. The time window is start + 60 minutes + 2 minutes grace,
  * the same bound normal submission uses.
@@ -92,7 +92,7 @@ class ExamUnscoredStatisticsTests {
         user.setRole(Role.STUDENT);
         user.setCreatedAt(LocalDateTime.now());
         // This class checks how results are counted, not whether they are
-        // shared, so the student shares both categories (#125).
+        // shared, so the student shares both categories.
         user.setShareSubjectStatistics(true);
         user.setShareMockExamResults(true);
         return users.saveAndFlush(user);
@@ -215,7 +215,7 @@ class ExamUnscoredStatisticsTests {
         assertThat(attemptQuestions.findScoredMockExams(List.of(student))).isEmpty();
     }
 
-    // ----- #186: abandonment and automatic cleanup -----
+    // ----- Abandonment and automatic cleanup -----
 
     @Test
     void anAbandonedExamContributesItsValidAnswers() {

@@ -27,7 +27,7 @@ public interface AttemptRepository extends JpaRepository<Attempt, Long> {
      * when it is still {@code null}, and reports whether this call was the
      * one that closed it ({@code 1}) or found it already closed ({@code 0}).
      * <p>
-     * The conditional update is the exam-ending latch (#187): of several
+     * The conditional update is the exam-ending latch: of several
      * concurrent endings of the same exam (abandon, late submit, the next
      * exam's cleanup) exactly one gets {@code 1} back, and only that one
      * counts the answers into the statistics. Because the update and the

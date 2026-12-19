@@ -1,8 +1,8 @@
-import {BookOpen, Clock, type LucideIcon, Shuffle} from "lucide-react";
+import {BookOpen, type LucideIcon, Shuffle, Target} from "lucide-react";
 
 export interface PracticeCards {
     icon: LucideIcon;
-    mode: "subject" | "random" | "exam";   // picks the card colour (practice.css)
+    mode: "subject" | "random" | "weak";   // picks the card colour (practice.css)
     title: string;
     description: string;
     features: string[];
@@ -30,12 +30,12 @@ export const practiceCards: PracticeCards[] = [
         route: "/practice/random",
     },
     {
-        icon: Clock,
-        mode: "exam",
-        title: "practiceCards.mockExam.title",
-        description: "practiceCards.mockExam.description",
-        features: ["practiceCards.mockExam.feature1", "practiceCards.mockExam.feature2"],
-        buttonLabel: "practiceCards.mockExam.button",
-        route: "/mockexam",
+        icon: Target,
+        mode: "weak",
+        title: "practiceCards.weak.title",
+        description: "practiceCards.weak.description",
+        features: ["practiceCards.weak.feature1", "practiceCards.weak.feature2"],
+        buttonLabel: "practiceCards.weak.button",
+        route: "/practice/weak",
     },
 ];

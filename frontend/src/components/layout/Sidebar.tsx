@@ -31,7 +31,7 @@ const Sidebar = ({ user, isOpen, onClose }: SidebarProps) => {
     const [isGivingFeedback, setIsGivingFeedback] = useState(false);
 
     // The /logout page forgets the login. Going there as a navigation lets
-    // the mock exam ask first, without logging out a student who stays (#188).
+    // the mock exam ask first, without logging out a student who stays.
     const handleLogout = () => {
         onClose();
         navigate("/logout");

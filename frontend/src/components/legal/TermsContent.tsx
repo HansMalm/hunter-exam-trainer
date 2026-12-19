@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 
-// Body text of the Terms of Use, shown inside LegalDialog (#212).
+// Body text of the Terms of Use, shown inside LegalDialog.
 export const TermsContent: React.FC = () => {
     const { t } = useTranslation("legal");
     return (

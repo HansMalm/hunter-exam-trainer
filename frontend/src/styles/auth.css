@@ -1,5 +1,5 @@
 /* =========================
-   Tin lid (#263): shared frame from TinLidLayout.tsx
+   Tin lid: shared frame from TinLidLayout.tsx
    ========================= */
 
 .tin-page {
@@ -515,6 +515,11 @@
 
 .auth-message-error {
     color: var(--color-danger);
+}
+
+/* Not an error: the server is still starting, the user only needs to wait */
+.auth-message-wait {
+    color: var(--color-text);
 }
 
 /* =========================

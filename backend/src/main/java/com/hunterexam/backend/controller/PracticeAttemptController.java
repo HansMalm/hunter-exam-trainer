@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * REST controller for practice rounds stored per question (#168).
+ * REST controller for practice rounds stored per question.
  * <p>
  * The server checks each answer, so the client never gets the correct
  * answers in advance and never sends its own score.
@@ -47,7 +47,7 @@ public class PracticeAttemptController {
 
     /**
      * Starts a random practice round: the server picks up to 20 questions
-     * from the whole bank, across all subjects (#151).
+     * from the whole bank, across all subjects.
      *
      * @param authentication authentication info from Spring Security
      * @return the round's id and its questions, without correct answers
@@ -55,6 +55,18 @@ public class PracticeAttemptController {
     @PostMapping("/random")
     public PracticeStartResponse startRandom(Authentication authentication) {
         return practiceAttemptService.startRandom(authentication.getName());
+    }
+
+    /**
+     * Starts a weak-areas round: the server picks up to 20 of the questions
+     * the student last answered wrong. 409 when the student has none.
+     *
+     * @param authentication authentication info from Spring Security
+     * @return the round's id and its questions, without correct answers
+     */
+    @PostMapping("/weak")
+    public PracticeStartResponse startWeak(Authentication authentication) {
+        return practiceAttemptService.startWeak(authentication.getName());
     }
 
     /**

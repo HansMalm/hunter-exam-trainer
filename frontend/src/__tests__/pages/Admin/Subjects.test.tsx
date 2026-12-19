@@ -91,8 +91,8 @@ describe("Subject management", () => {
         ["403", httpError(403, "API request failed: 403"), "Du har inte behörighet att hantera ämnen. Logga in med ett administratörskonto."],
         ["network failure", new Error("Failed to fetch"), "Något gick fel. Försök igen. Om det fortsätter, kontakta en administratör."],
         ["400 required", httpError(400, '{"message":"Description is required"}'), "Ange en ämnesbeskrivning."],
-        ["400 too long", httpError(400, '{"message":"Name must be at most 255 characters"}'), "Name must be at most 255 characters"],
-        ["500 with code", httpError(500, '{"message":"An unexpected error occurred and has been logged as code 7F3A2C. Please try again."}'), "An unexpected error occurred and has been logged as code 7F3A2C. Please try again."],
+        ["400 too long", httpError(400, '{"message":"Name must be at most 255 characters"}'), "Servern godkände inte uppgifterna. Kontrollera fälten och försök igen."],
+        ["500 with reference", httpError(500, '{"message":"An unexpected error occurred and has been logged as code 7F3A2C. Please try again.","reference":"7F3A2C"}'), "Ett oväntat fel uppstod (felkod 7F3A2C)."],
     ])("handles update failure: %s", async (_label, error, message) => {
         await open("edit"); fill();
         vi.mocked(apiClient).mockRejectedValueOnce(error);

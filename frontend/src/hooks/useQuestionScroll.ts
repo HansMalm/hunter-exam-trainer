@@ -1,7 +1,7 @@
 import { type RefObject, useEffect, useRef } from "react";
 
 // Space left between the last answer option and the bottom bar.
-const GAP_ABOVE_BAR = 8;
+const GAP_ABOVE_BAR = 16;
 
 // The pinned header's height on a phone (the question's scroll-margin-top, see
 // .question-top in global.css): the question must start below it.
@@ -9,13 +9,15 @@ const coveredAbove = (questionTop: HTMLElement): number =>
     parseFloat(getComputedStyle(questionTop).scrollMarginTop) || 0;
 
 // Scrolls down just far enough for `content` to end GAP_ABOVE_BAR above the
-// bottom bar; not at all if it already does. Never past the question's own
-// top: a question taller than the screen starts at its beginning, just below
-// the header.
-function scrollAboveBar(content: HTMLElement, questionTop: HTMLElement, bottomBar: HTMLElement) {
+// bottom bar; not at all if it already does. With `questionTop`, never past
+// the question's own top: a question taller than the screen starts at its
+// beginning, just below the header.
+function scrollAboveBar(content: HTMLElement, questionTop: HTMLElement | null, bottomBar: HTMLElement) {
     const hidden = content.getBoundingClientRect().bottom
         - bottomBar.getBoundingClientRect().top + GAP_ABOVE_BAR;
-    const distance = Math.min(hidden, questionTop.getBoundingClientRect().top - coveredAbove(questionTop));
+    const distance = questionTop
+        ? Math.min(hidden, questionTop.getBoundingClientRect().top - coveredAbove(questionTop))
+        : hidden;
     if (distance > 0) {
         window.scrollBy({ top: distance });
     }
@@ -28,42 +30,38 @@ function scrollAboveBar(content: HTMLElement, questionTop: HTMLElement, bottomBa
 // answersRef: the answer options; their bottom edge should end above the bar.
 // bottomBarRef: the bar pinned to the bottom of the screen ("Föregående / Nästa").
 //
-// - The first question shown: scroll only as far as needed for its last answer
-//   option to end just above the bottom bar, so what sits above the question
-//   (the timer, "Avsluta omgången") stays as visible as possible.
-// - Every later question: scroll back up to it if the student had scrolled past
-//   its start (a long question); otherwise leave the page where it is.
+// On every question shown: if the student had scrolled past its start, scroll
+// back up to it; otherwise scroll down just far enough for its last answer
+// option to end above the bottom bar. Never past the question's top, so the
+// question image (at the top of the question) is always fully visible; on a
+// long question the last options are reached by scrolling.
 export function useQuestionScroll(
     questionId: string | number | undefined,
     questionTopRef: RefObject<HTMLElement | null>,
     answersRef: RefObject<HTMLElement | null>,
     bottomBarRef: RefObject<HTMLElement | null>,
 ) {
-    const firstQuestionShown = useRef(false);
-
     useEffect(() => {
         const questionTop = questionTopRef.current;
         if (questionId === undefined || !questionTop) return;
-        const covered = coveredAbove(questionTop);
 
-        if (!firstQuestionShown.current) {
-            firstQuestionShown.current = true;
-            const answers = answersRef.current;
-            const bottomBar = bottomBarRef.current;
-            if (!answers || !bottomBar) return;
-            scrollAboveBar(answers, questionTop, bottomBar);
+        if (questionTop.getBoundingClientRect().top < coveredAbove(questionTop)) {
+            questionTop.scrollIntoView({ block: "start" });
             return;
         }
-
-        if (questionTop.getBoundingClientRect().top < covered) {
-            questionTop.scrollIntoView({ block: "start" });
+        const answers = answersRef.current;
+        const bottomBar = bottomBarRef.current;
+        if (answers && bottomBar) {
+            scrollAboveBar(answers, questionTop, bottomBar);
         }
     }, [questionId, questionTopRef, answersRef, bottomBarRef]);
 }
 
 // Quiz: when the shown question's answer has just been checked, scrolls just
 // far enough for what appears under the options (the feedback line, "Rapportera
-// fel i frågan") to end above the bottom bar, the same way as the first question.
+// fel i frågan") to end above the bottom bar. Unlike a new question, this may
+// scroll the question's top (and its image) out of view: once answered, the
+// feedback matters more than the image the student has already seen.
 //
 // checked: whether the shown question's answer is checked. Only the change from
 // unchecked to checked on the same question scrolls, not moving to a question
@@ -83,11 +81,10 @@ export function useFeedbackScroll(
         previous.current = { questionId, checked };
         if (!checked || was.checked || was.questionId !== questionId) return;
 
-        const questionTop = questionTopRef.current;
         const card = cardRef.current;
         const bottomBar = bottomBarRef.current;
-        if (questionTop && card && bottomBar) {
-            scrollAboveBar(card, questionTop, bottomBar);
+        if (card && bottomBar) {
+            scrollAboveBar(card, null, bottomBar);
         }
     }, [questionId, checked, questionTopRef, cardRef, bottomBarRef]);
 }

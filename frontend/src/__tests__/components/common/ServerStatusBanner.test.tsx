@@ -21,7 +21,7 @@ describe("ServerStatusBanner", () => {
     it("says the server is starting while a request waits", () => {
         render(<ServerStatusBanner />);
         act(() => setServerStatus("starting"));
-        expect(screen.getByRole("status")).toHaveTextContent("Servern startar. Det kan ta upp till en minut…");
+        expect(screen.getByRole("status")).toHaveTextContent("Servern startar. Det kan ta upp till tre minuter…");
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
 
@@ -47,8 +47,8 @@ describe("ServerStatusBanner", () => {
         await act(() => apiClient("/api/users/me").catch(() => {}));
         expect(screen.getByRole("status")).toBeInTheDocument();
 
-        // Still waking up after 30 s: the banner stays orange.
-        await act(() => vi.advanceTimersByTimeAsync(30_000));
+        // Still waking up after 3 minutes, as measured on Render: the banner stays orange.
+        await act(() => vi.advanceTimersByTimeAsync(180_000));
         expect(screen.getByRole("status")).toBeInTheDocument();
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 

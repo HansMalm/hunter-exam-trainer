@@ -9,7 +9,7 @@ import lombok.Setter;
  * Request body for starting a practice round with one subject:
  * {@code POST /api/practice/attempts}.
  * <p>
- * A random round (#151) has no body: it is started with
+ * A random round has no body: it is started with
  * {@code POST /api/practice/attempts/random}, where the server picks the
  * questions from the whole bank.
  */

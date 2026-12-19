@@ -15,6 +15,11 @@
     "dashboardButton": "Gå till Hem",
     "loginButton": "Gå till inloggningen"
   },
+  "routeError": {
+    "title": "Sidan kunde inte visas",
+    "message": "Något gick fel när sidan skulle laddas, till exempel om du är offline eller om appen har uppdaterats. Försök igen.",
+    "retryButton": "Försök igen"
+  },
   "auth": {
     "loginTitle": "Logga in",
     "registerTitle": "Skapa konto",
@@ -67,7 +72,7 @@
     "title": "Återställ lösenord",
     "subtitle": "Välj ett nytt lösenord på minst 8 tecken.",
     "success": "Lösenordet är ändrat. Nu kan du logga in.",
-    "invalidToken": "Återställningslänken är ogiltig. Vänligen begär en ny återställningslänk.",
+    "invalidToken": "Återställningslänken är ogiltig, har gått ut eller har redan använts. Begär en ny återställningslänk.",
     "passwordLabel": "Nytt lösenord",
     "confirmPasswordLabel": "Bekräfta nytt lösenord",
     "submitButton": "Återställ lösenord",
@@ -85,17 +90,6 @@
       "afternoon": "God eftermiddag, {{name}}",
       "evening": "God kväll, {{name}}"
     },
-    "loadingDetails": "Laddar översikten...",
-    "detailsError":"Kunde inte ladda översikten. Försök igen.",
-    "noDetails": "Översikten är inte tillgänglig.",
-    "cardMockExams": "Övningsprov",
-    "mockExamCount": "Antal",
-    "mockExamAverage": "Snitt",
-    "mockExamBest": "Bäst",
-    "mockExamLatest": "Senaste resultat",
-    "cardKnowledge": "Kunskap",
-    "masteredQuestions": "Behärskade frågor",
-    "noMockExams": "Inga övningsprov ännu.",
     "installHint": {
       "title": "Installera appen",
       "android": "Öppna Chrome-menyn (⋮) och välj ”Installera app”. Då får JägarQuizzen en egen ikon på hemskärmen.",
@@ -118,6 +112,19 @@
       "nextStepLabel": "Nästa steg",
       "nextStepButton": "Starta"
     }
+  },
+  "summary": {
+    "loadingDetails": "Laddar översikten...",
+    "detailsError": "Kunde inte ladda översikten. Försök igen.",
+    "noDetails": "Översikten är inte tillgänglig.",
+    "cardMockExams": "Övningsprov",
+    "mockExamCount": "Antal",
+    "mockExamAverage": "Snitt",
+    "mockExamBest": "Bäst",
+    "mockExamLatest": "Senaste resultat",
+    "cardKnowledge": "Kunskap",
+    "masteredQuestions": "Behärskade frågor",
+    "noMockExams": "Inga övningsprov ännu."
   },
   "statistics": {
     "title": "Statistik",
@@ -172,6 +179,7 @@
     "deleteAccountButton": "Ta bort konto",
     "deleteAccountWarning": "Ditt konto, alla dina svar och all din statistik raderas permanent. Detta kan inte ångras. Säkerhetskopior rensas helt inom några dagar.",
     "deleteAccountConfirm": "Ta bort mitt konto",
+    "deleteAccountFailed": "Kunde inte ta bort kontot. Försök igen.",
     "deletingAccount": "Tar bort...",
     "resultSharingTitle": "Resultat som delas",
     "resultSharingText": "Välj vilka av dina resultat som kursledningen ska kunna se. Allt är dolt som standard och visas bara för dig.",
@@ -206,9 +214,12 @@
     "backToModes": "Tillbaka till Quiz",
     "subjectNotFound": "Ämnet hittades inte.",
     "randomNoQuestions": "Det finns inga frågor att öva på än.",
+    "weakTitle": "Öva på svaga frågor",
+    "weakNoQuestions": "Du har inga svaga frågor just nu. Öva per ämne eller slumpmässigt, så samlas frågorna du svarar fel på här.",
     "noQuestionsYet": "Det finns inga frågor i det här ämnet än.",
     "loadFailed": "Det gick inte att ladda frågorna. Försök igen.",
     "roundClosed": "Omgången är redan avslutad, till exempel i en annan flik. Dina svar är sparade.",
+    "stillStarting": "Servern startar fortfarande. Dina svar finns kvar – tryck igen när meddelandet överst har försvunnit.",
     "answerFailed": "Det gick inte att spara svaret. Försök igen.",
     "finishFailed": "Det gick inte att avsluta omgången. Försök igen.",
     "loadingQuestions": "Laddar frågor...",
@@ -275,11 +286,13 @@
     "PASSWORD_MISMATCH": "Lösenorden matchar inte.",
     "TERMS_REQUIRED": "Du måste godkänna användarvillkoren och integritetspolicyn.",
     "WRONG_PASSWORD": "Fel lösenord. Försök igen.",
-    "LAST_ADMIN": "Du är den sista administratören och kan inte ta bort ditt konto."
+    "LAST_ADMIN": "Du är den sista administratören och kan inte ta bort ditt konto.",
+    "UNEXPECTED_WITH_REFERENCE": "Ett oväntat fel uppstod (felkod {{reference}}). Försök igen. Om det fortsätter, kontakta din kursledare och ange felkoden."
   },
   "serverStatus": {
-    "starting": "Servern startar. Det kan ta upp till en minut…",
+    "starting": "Servern startar. Det kan ta upp till tre minuter…",
     "error": "Det går inte att nå servern. Kontrollera din internetanslutning eller försök igen om en stund.",
+    "stillStarting": "Servern startar fortfarande. Dina uppgifter finns kvar – tryck igen när meddelandet överst har försvunnit.",
     "stillDown": "Fortfarande ingen kontakt.",
     "tryAgain": "Försök igen"
   },
@@ -313,17 +326,16 @@
       "dangerZoneTitle": "Riskzon",
       "dangerZoneText": "Om du tar bort kontot raderas det permanent. Alla deltagarens svar och all statistik försvinner. Detta kan inte ångras.",
       "deleteButton": "Ta bort deltagarkonto",
-      "deleteConfirmTitle": "Ta bort {{name}}s konto?",
-      "deleteConfirmText": "{{name}}s konto, alla deras svar och all deras statistik raderas permanent. Detta kan inte ångras.",
+      "deleteConfirmTitle": "Ta bort {{name}} konto?",
+      "deleteConfirmText": "{{name}} konto, alla deras svar och all deras statistik raderas permanent. Detta kan inte ångras.",
       "deleteConfirmCancel": "Avbryt",
       "deleteConfirmButton": "Ta bort konto",
       "deleteConfirmDeleting": "Tar bort…",
       "deletePasswordLabel": "Bekräfta med ditt lösenord",
       "deletePasswordHelp": "Ange ditt eget lösenord för att ta bort deltagarens konto.",
-      "deletePasswordRequired": "Lösenord krävs.",
-      "deleteIncorrectPassword": "Felaktigt lösenord. Försök igen.",
-      "deletePasswordUnavailable": "Ditt konto saknar ett lösenord som kan användas för att bekräfta borttagningen.",
       "deleteFailed": "Kunde inte ta bort kontot. Försök igen.",
+      "deleteNotFound": "Kontot finns inte längre. Ladda om listan med deltagare.",
+      "deleteNotStudent": "Kontot är inte längre ett deltagarkonto och kan inte tas bort här. Ladda om sidan.",
       "roleChangeTitle": "Behörighet",
       "promoteButton": "Gör till administratör",
       "demoteButton": "Gör till deltagare",
@@ -338,10 +350,35 @@
       "promoteSuccess": "{{name}} är nu administratör.",
       "demoteSuccess": "{{name}} är nu deltagare.",
       "roleChangeFailed": "Kunde inte ändra behörigheten. Försök igen.",
-      "selfDemotionBlocked": "Du kan inte ändra din egen behörighet här."
+      "roleChangeLastAdmin": "Det måste finnas minst en administratör kvar, så rollen kan inte ändras.",
+      "roleChangeNotFound": "Kontot finns inte längre. Ladda om listan med deltagare.",
+      "roleChangeAlreadyDone": "Rollen har redan ändrats. Ladda om sidan för att se den aktuella rollen.",
+      "stepDownButton": "Lämna administratörsrollen",
+      "stepDownConfirmTitle": "Lämna din administratörsroll?",
+      "stepDownConfirmText": "Du förlorar administratörsbehörigheten direkt och kan inte längre använda adminvyer. Bara en annan administratör kan ge dig den tillbaka.",
+      "stepDownPasswordLabel": "Bekräfta med ditt lösenord",
+      "stepDownConfirmButton": "Lämna administratörsrollen",
+      "resetLinkTitle": "Hjälp att logga in",
+      "resetLinkText": "Om mejlet för att återställa lösenordet inte kommer fram kan du skapa en återställningslänk och ge den till personen. Gör det bara om du vet att det är kontots ägare, till exempel en deltagare i din kurs.",
+      "resetLinkButton": "Skapa återställningslänk",
+      "resetLinkNewButton": "Skapa ny länk",
+      "resetLinkConfirmTitle": "Skapa en återställningslänk för {{name}}?",
+      "resetLinkConfirmText": "Med länken väljer {{name}} själv ett nytt lösenord. Den gäller i 30 minuter, kan bara användas en gång och ersätter tidigare länkar.",
+      "resetLinkConfirmButton": "Skapa länk",
+      "resetLinkCancel": "Avbryt",
+      "resetLinkCreating": "Skapar…",
+      "resetLinkFailed": "Kunde inte skapa länken. Försök igen.",
+      "resetLinkNotFound": "Kontot finns inte längre. Ladda om listan med deltagare.",
+      "resetLinkNoPasswordLogin": "Kontot loggar inte in med lösenord, så det finns inget lösenord att återställa.",
+      "resetLinkLabel": "Återställningslänk (gäller till {{time}})",
+      "resetLinkCopy": "Kopiera länk",
+      "resetLinkCopied": "Kopierad",
+      "resetLinkEmail": "Skicka via e-post",
+      "resetLinkMailSubject": "Återställ ditt lösenord",
+      "resetLinkMailBody": "Hej {{name}}!\n\nHär är en länk för att välja ett nytt lösenord:\n{{link}}\n\nLänken gäller till {{time}} och kan bara användas en gång."
     },
     "list": {
-      "deleteSuccess": "{{name}}s konto har tagits bort."
+      "deleteSuccess": "{{name}} konto har tagits bort."
     }
   },
   "questionBank": {
@@ -408,7 +445,8 @@
     "errors": {
       "requestFailed": "Något gick fel. Försök igen. Om det fortsätter, uppdatera frågebanken eller kontakta en administratör.",
       "noPermission": "Du har inte behörighet att hantera frågor. Logga in med ett administratörskonto.",
-      "notFound": "Frågan eller dess ämne finns inte längre. Uppdatera frågebanken innan du försöker igen."
+      "notFound": "Frågan eller dess ämne finns inte längre. Uppdatera frågebanken innan du försöker igen.",
+      "invalidInput": "Servern godkände inte uppgifterna. Kontrollera fälten och försök igen."
     }
   },
   "subjects": {
@@ -451,7 +489,8 @@
       "noPermission": "Du har inte behörighet att hantera ämnen. Logga in med ett administratörskonto.",
       "notFound": "Ämnet finns inte längre. Ämneslistan har uppdaterats.",
       "inUse": "Ämnet kan inte tas bort just nu eftersom det används av frågor eller övningsresultat. Inget ämne togs bort.",
-      "nameTaken": "Det finns redan ett ämne med det namnet. Välj ett annat namn."
+      "nameTaken": "Det finns redan ett ämne med det namnet. Välj ett annat namn.",
+      "invalidInput": "Servern godkände inte uppgifterna. Kontrollera fälten och försök igen."
     }
   },
   "exam": {
@@ -460,13 +499,11 @@
     "answeredProgress": "Besvarade {{answered}} / {{total}}",
     "startError": "Kunde inte ladda provfrågor. Försök igen.",
     "startNotEnough": "Det finns inte tillräckligt många frågor för att starta provet.",
-    "answerSaveFailed": "Svaret kunde inte sparas.",
     "unsavedAnswer": "Svaret är valt men har ännu inte sparats.",
     "timeUpSaving": "Tiden är slut. Provet lämnas in så snart dina svar har sparats.",
     "blockedAnswer": "Det här svaret kunde inte sparas och räknas som obesvarat.",
     "blockedSummary_one": "{{count}} svar kunde inte sparas.",
     "blockedSummary_other": "{{count}} svar kunde inte sparas.",
-    "unsavedCount": "Du har {{count}} svar som ännu inte har sparats.",
     "unsavedSubmit": "Provet kan inte lämnas in förrän alla svar har sparats. Försök igen när anslutningen har återställts.",
     "unsavedLeave": "Osparade svar kan gå förlorade om du lämnar. Stanna kvar och försök synkronisera igen, eller bekräfta att du vill avsluta provet.",
     "submitFailed": "Kunde inte lämna in provet. Dina svar är sparade på servern — försök igen.",
@@ -477,6 +514,7 @@
       "previous": "Föregående",
       "next": "Nästa",
       "submit": "Lämna in provet",
+      "submitShort": "Lämna in",
       "submitting": "Lämnar in…"
     },
     "overview": {
@@ -490,8 +528,6 @@
       "stateBookmarked": "bokmärkt"
     },
     "bookmark": {
-      "add": "Bokmärk",
-      "remove": "Bokmärkt",
       "ariaLabelAdd": "Bokmärk denna fråga",
       "ariaLabelRemove": "Ta bort bokmärke"
     },
@@ -538,12 +574,12 @@
       "feature2": "Förbättra din helhetskunskap",
       "button": "Starta Quiz"
     },
-    "mockExam": {
-      "title": "Övningsprov",
-      "description": "Simulera det riktiga provet (70 frågor, tidsbegränsat).",
-      "feature1": "70 frågor",
-      "feature2": "Tidsbegränsat prov",
-      "button": "Starta prov"
+    "weak": {
+      "title": "Svaga frågor",
+      "description": "Öva på frågorna du senast svarade fel på, från alla ämnen.",
+      "feature1": "Upp till 20 frågor",
+      "feature2": "Bli säker inför provet",
+      "button": "Öva"
     }
   },
   "questionImage": {

@@ -5,7 +5,7 @@
 // "starting": the backend is probably waking up (Render puts it to sleep when
 // unused). Set when a request has waited a few seconds without an answer,
 // when a request failed, or when the host answered 502/503/504.
-// ServerStatusBanner turns it red ("unreachable") after about 90 s.
+// ServerStatusBanner turns it red ("unreachable") after about 5 minutes.
 export type ServerStatus = "ok" | "starting" | "unreachable";
 
 let status: ServerStatus = "ok";
@@ -21,7 +21,7 @@ export function setServerStatus(next: ServerStatus): void {
     listeners.forEach(listener => listener());
 }
 
-// Like setServerStatus("starting"), but never takes red back to orange (#254).
+// Like setServerStatus("starting"), but never takes red back to orange.
 export function markServerStarting(): void {
     if (status === "unreachable") return;
     setServerStatus("starting");

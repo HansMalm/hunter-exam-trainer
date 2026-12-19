@@ -35,12 +35,12 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
@@ -457,7 +457,7 @@ class ExamServiceTests {
         Attempt exam = givenAttempt(AttemptType.MOCK_EXAM);
         exam.setFinishedAt(LocalDateTime.now());
 
-        // 409 Conflict (before #174 it was 400).
+        // 409 Conflict.
         assertThrows(ConflictException.class,
             () -> examService.submitExam(submission(), EMAIL));
 
@@ -586,7 +586,7 @@ class ExamServiceTests {
 
     @Test
     void abandonRejectsAPracticeRound() {
-        // Practice rounds have their own finish endpoint (#170).
+        // Practice rounds have their own finish endpoint.
         givenAttempt(AttemptType.SUBJECT_PRACTICE);
 
         assertThrows(NotFoundException.class,
@@ -633,7 +633,7 @@ class ExamServiceTests {
 
         assertTrue(earlier.isFinished(), "an exam left running is closed by the next start");
         assertFalse(earlier.isScored(), "closed this way it gets no score");
-        // Closed through the same atomic ending as abandonment (#186/#187).
+        // Closed through the same atomic ending as abandonment.
         verify(attemptRepository).finishIfOpen(eq(7L), any());
     }
 
@@ -651,7 +651,7 @@ class ExamServiceTests {
             eq(user), eq(Set.of(AttemptType.MOCK_EXAM)));
     }
 
-    //  #205: the submit response carries `passed`
+    //  The submit response carries `passed`
 
     @Test
     void submitResponseIncludesPassedFlag() {

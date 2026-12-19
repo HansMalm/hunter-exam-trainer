@@ -7,7 +7,7 @@ const Statistics = lazy(() => import("./Statistics"));
 const LazyStatistics = () => {
     const { t } = useTranslation();
     return (
-        <Suspense fallback={<div>{t("common.loading")}</div>}>
+        <Suspense fallback={<p role="status">{t("common.loading")}</p>}>
             <Statistics />
         </Suspense>
     );

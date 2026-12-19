@@ -22,6 +22,12 @@
 
 /* Exam Overview */
 
+/* The page's gap (.mockExam) already separates it from the subtitle; the
+   heading's own top margin would double it. */
+.mockExam-header h2 {
+    margin-top: 0;
+}
+
 .exam-details {
     display: flex;
     gap: 2rem;
@@ -43,6 +49,18 @@
 .exam-detail strong {
     font-size: 1rem;
     color: var(--color-text);
+}
+
+/* Phone: the three facts side by side instead of one per row (the 180 px
+   minimum width put each on its own line, with a lot of empty space). */
+@media (max-width: 768px) {
+    .exam-details {
+        gap: 0.75rem 1.5rem;
+    }
+
+    .exam-detail {
+        min-width: 0;
+    }
 }
 
 /* Instructions */

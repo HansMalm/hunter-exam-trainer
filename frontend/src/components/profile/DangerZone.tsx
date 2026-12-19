@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { deleteMyAccount } from "../../api/userApi";
-import { ApiError } from "../../api/apiClient";
+import { backendCode } from "../../services/apiErrors";
 import "../../styles/profile.css";
 
 const DangerZone = () => {
@@ -13,19 +13,13 @@ const DangerZone = () => {
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
 
-    // Prefer the backend's code if present (#243); fall back to the English
-    // message so any other failure still shows something useful.
+    // Our own texts, so the message follows the app language: by the
+    // backend's code, otherwise a general text (never the backend's message).
     const messageOf = (err: unknown): string => {
-        if (err instanceof ApiError) {
-            try {
-                const body = JSON.parse(err.message);
-                if (body?.code === "WRONG_PASSWORD") return t("errors.WRONG_PASSWORD");
-                if (body?.code === "LAST_ADMIN") return t("errors.LAST_ADMIN");
-                if (typeof body?.message === "string") return body.message;
-            } catch { /* not JSON */ }
-            return err.message;
-        }
-        return t("errors.UNKNOWN_ERROR");
+        const code = backendCode(err);
+        if (code === "WRONG_PASSWORD") return t("errors.WRONG_PASSWORD");
+        if (code === "LAST_ADMIN") return t("errors.LAST_ADMIN");
+        return t("profile.deleteAccountFailed");
     };
 
     const onSubmit = async (e: React.FormEvent) => {

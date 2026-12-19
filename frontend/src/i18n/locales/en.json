@@ -15,6 +15,11 @@
     "dashboardButton": "Go to Home",
     "loginButton": "Go to login"
   },
+  "routeError": {
+    "title": "The page could not be shown",
+    "message": "Something went wrong while loading the page, for example if you are offline or the app has been updated. Please try again.",
+    "retryButton": "Try again"
+  },
   "auth": {
     "loginTitle": "Log In",
     "registerTitle": "Register",
@@ -67,7 +72,7 @@
     "title": "Reset password",
     "subtitle": "Choose a new password of at least 8 characters.",
     "success": "Your password has been changed. You can now log in.",
-    "invalidToken": "The reset link is invalid. Please request a new reset link.",
+    "invalidToken": "The reset link is invalid, has expired or has already been used. Request a new reset link.",
     "passwordLabel": "New password",
     "confirmPasswordLabel": "Confirm new password",
     "submitButton": "Reset password",
@@ -85,17 +90,6 @@
       "afternoon": "Good afternoon, {{name}}",
       "evening": "Good evening, {{name}}"
     },
-    "loadingDetails": "Loading the overview...",
-    "detailsError": "Failed to load the overview. Please try again.",
-    "noDetails": "The overview is not available.",
-    "cardMockExams": "Mock exams",
-    "mockExamCount": "Number",
-    "mockExamAverage": "Average",
-    "mockExamBest": "Best",
-    "mockExamLatest": "Latest result",
-    "cardKnowledge": "Knowledge",
-    "masteredQuestions": "Mastered questions",
-    "noMockExams": "No mock exams yet.",
     "installHint": {
       "title": "Install the app",
       "android": "Open the Chrome menu (⋮) and choose “Install app”. JägarQuizzen then gets its own icon on your home screen.",
@@ -118,6 +112,19 @@
       "nextStepLabel": "Next step",
       "nextStepButton": "Start"
     }
+  },
+  "summary": {
+    "loadingDetails": "Loading the overview...",
+    "detailsError": "Failed to load the overview. Please try again.",
+    "noDetails": "The overview is not available.",
+    "cardMockExams": "Mock exams",
+    "mockExamCount": "Number",
+    "mockExamAverage": "Average",
+    "mockExamBest": "Best",
+    "mockExamLatest": "Latest result",
+    "cardKnowledge": "Knowledge",
+    "masteredQuestions": "Mastered questions",
+    "noMockExams": "No mock exams yet."
   },
   "statistics": {
     "title": "Statistics",
@@ -172,6 +179,7 @@
     "deleteAccountButton": "Delete account",
     "deleteAccountWarning": "Your account, all your answers, and all your statistics will be deleted permanently. This cannot be undone. Backups are purged completely within a few days.",
     "deleteAccountConfirm": "Delete my account",
+    "deleteAccountFailed": "Could not delete the account. Please try again.",
     "deletingAccount": "Deleting...",
     "resultSharingTitle": "Shared results",
     "resultSharingText": "Choose which of your results course leaders can see. Everything is hidden by default and only shown to you.",
@@ -206,9 +214,12 @@
     "backToModes": "Back to Quiz",
     "subjectNotFound": "Subject not found.",
     "randomNoQuestions": "There are no questions to practise yet.",
+    "weakTitle": "Practise weak questions",
+    "weakNoQuestions": "You have no weak questions right now. Practise by subject or at random, and the questions you answer wrong are collected here.",
     "noQuestionsYet": "There are no questions in this subject yet.",
     "loadFailed": "Failed to load questions. Please try again.",
     "roundClosed": "This round is already finished, for example in another tab. Your answers are saved.",
+    "stillStarting": "The server is still starting. Your answers are still here – press again when the message at the top has gone.",
     "answerFailed": "Your answer couldn't be saved. Please try again.",
     "finishFailed": "The round couldn't be finished. Please try again.",
     "loadingQuestions": "Loading questions...",
@@ -275,11 +286,13 @@
     "PASSWORD_MISMATCH": "Passwords do not match.",
     "TERMS_REQUIRED": "Please accept the Terms of Use and Privacy Policy.",
     "WRONG_PASSWORD": "Wrong password. Please try again.",
-    "LAST_ADMIN": "You are the last admin and cannot delete your account."
+    "LAST_ADMIN": "You are the last admin and cannot delete your account.",
+    "UNEXPECTED_WITH_REFERENCE": "An unexpected error occurred (error code {{reference}}). Please try again. If it keeps happening, contact your course leader and give the error code."
   },
   "serverStatus": {
-    "starting": "The server is starting. This can take up to a minute…",
+    "starting": "The server is starting. This can take up to three minutes…",
     "error": "Can't reach the server. Check your internet connection, or try again in a few minutes.",
+    "stillStarting": "The server is still starting. Your details are still here – press again when the message at the top has gone.",
     "stillDown": "Still no contact.",
     "tryAgain": "Try again"
   },
@@ -313,17 +326,16 @@
       "dangerZoneTitle": "Danger zone",
       "dangerZoneText": "Deleting this account is permanent. All of the participant's answers and statistics will be removed. This cannot be undone.",
       "deleteButton": "Delete participant account",
-      "deleteConfirmTitle": "Delete {{name}}'s account?",
-      "deleteConfirmText": "{{name}}'s account, all their answers, and all their statistics will be deleted permanently. This cannot be undone.",
+      "deleteConfirmTitle": "Delete {{name}} account?",
+      "deleteConfirmText": "{{name}} account, all their answers, and all their statistics will be deleted permanently. This cannot be undone.",
       "deleteConfirmCancel": "Cancel",
       "deleteConfirmButton": "Delete account",
       "deleteConfirmDeleting": "Deleting…",
       "deletePasswordLabel": "Confirm with your password",
       "deletePasswordHelp": "Enter your own password to delete the participant's account.",
-      "deletePasswordRequired": "Password is required.",
-      "deleteIncorrectPassword": "Incorrect password. Please try again.",
-      "deletePasswordUnavailable": "Your account does not have a password that can be used to confirm deletion.",
       "deleteFailed": "Could not delete the account. Please try again.",
+      "deleteNotFound": "The account no longer exists. Reload the participant list.",
+      "deleteNotStudent": "The account is no longer a participant account and can't be deleted here. Reload the page.",
       "roleChangeTitle": "Role",
       "promoteButton": "Make administrator",
       "demoteButton": "Make participant",
@@ -338,10 +350,35 @@
       "promoteSuccess": "{{name}} is now an administrator.",
       "demoteSuccess": "{{name}} is now a participant.",
       "roleChangeFailed": "Could not change the role. Please try again.",
-      "selfDemotionBlocked": "You cannot change your own role here."
+      "roleChangeLastAdmin": "There must be at least one administrator left, so the role can't be changed.",
+      "roleChangeNotFound": "The account no longer exists. Reload the participant list.",
+      "roleChangeAlreadyDone": "The role has already been changed. Reload the page to see the current role.",
+      "stepDownButton": "Step down as administrator",
+      "stepDownConfirmTitle": "Step down as administrator?",
+      "stepDownConfirmText": "You lose administrator access immediately and can no longer use the admin views. Only another administrator can give it back.",
+      "stepDownPasswordLabel": "Confirm with your password",
+      "stepDownConfirmButton": "Step down",
+      "resetLinkTitle": "Help to log in",
+      "resetLinkText": "If the password reset email doesn't arrive, you can create a reset link and give it to the person. Only do this if you know they own the account, for example a participant in your course.",
+      "resetLinkButton": "Create reset link",
+      "resetLinkNewButton": "Create new link",
+      "resetLinkConfirmTitle": "Create a reset link for {{name}}?",
+      "resetLinkConfirmText": "With the link, {{name}} chooses a new password themselves. It works for 30 minutes, can only be used once and replaces earlier links.",
+      "resetLinkConfirmButton": "Create link",
+      "resetLinkCancel": "Cancel",
+      "resetLinkCreating": "Creating…",
+      "resetLinkFailed": "Could not create the link. Please try again.",
+      "resetLinkNotFound": "The account no longer exists. Reload the participant list.",
+      "resetLinkNoPasswordLogin": "The account doesn't log in with a password, so there is no password to reset.",
+      "resetLinkLabel": "Reset link (works until {{time}})",
+      "resetLinkCopy": "Copy link",
+      "resetLinkCopied": "Copied",
+      "resetLinkEmail": "Send by email",
+      "resetLinkMailSubject": "Reset your password",
+      "resetLinkMailBody": "Hi {{name}},\n\nHere is a link to choose a new password:\n{{link}}\n\nThe link works until {{time}} and can only be used once."
     },
     "list": {
-      "deleteSuccess": "{{name}}'s account has been deleted."
+      "deleteSuccess": "{{name}} account has been deleted."
     }
   },
   "questionBank": {
@@ -408,7 +445,8 @@
     "errors": {
       "requestFailed": "The request failed. Please try again. If it persists, refresh the question bank or contact an administrator.",
       "noPermission": "You do not have permission to manage questions. Please sign in with an admin account.",
-      "notFound": "This question or its subject no longer exists. Refresh the question bank before trying again."
+      "notFound": "This question or its subject no longer exists. Refresh the question bank before trying again.",
+      "invalidInput": "The server didn't accept the details. Check the fields and try again."
     }
   },
   "subjects": {
@@ -451,7 +489,8 @@
       "noPermission": "You do not have permission to manage subjects. Please sign in with an admin account.",
       "notFound": "This subject no longer exists. The subject list has been refreshed.",
       "inUse": "This subject cannot currently be deleted because it is in use by questions or practice results. No subject was deleted.",
-      "nameTaken": "A subject with this name already exists. Choose a different name."
+      "nameTaken": "A subject with this name already exists. Choose a different name.",
+      "invalidInput": "The server didn't accept the details. Check the fields and try again."
     }
   },
   "exam": {
@@ -460,13 +499,11 @@
     "answeredProgress": "Answered {{answered}} / {{total}}",
     "startError": "Failed to load exam questions. Please try again.",
     "startNotEnough": "Not enough questions available to start the exam.",
-    "answerSaveFailed": "Your answer could not be saved.",
     "unsavedAnswer": "The answer is selected but has not been saved yet.",
     "timeUpSaving": "Time is up. The exam will be handed in as soon as your answers are saved.",
     "blockedAnswer": "This answer could not be saved and will be counted as unanswered.",
     "blockedSummary_one": "{{count}} answer could not be saved.",
     "blockedSummary_other": "{{count}} answers could not be saved.",
-    "unsavedCount": "You have {{count}} unsaved answers.",
     "unsavedSubmit": "The exam cannot be submitted until all answers have been saved. Please try again when the connection is restored.",
     "unsavedLeave": "Unsaved answers may be lost if you leave. Stay here and retry synchronization, or confirm leaving to end the exam.",
     "submitFailed": "Failed to submit exam. Your answers are saved on the server — please try again.",
@@ -477,6 +514,7 @@
       "previous": "Previous",
       "next": "Next",
       "submit": "Submit Exam",
+      "submitShort": "Submit",
       "submitting": "Submitting…"
     },
     "overview": {
@@ -490,8 +528,6 @@
       "stateBookmarked": "bookmarked"
     },
     "bookmark": {
-      "add": "Bookmark",
-      "remove": "Bookmarked",
       "ariaLabelAdd": "Bookmark this question",
       "ariaLabelRemove": "Remove bookmark"
     },
@@ -538,12 +574,12 @@
       "feature2": "Improve overall knowledge",
       "button": "Start Quiz"
     },
-    "mockExam": {
-      "title": "Mock Exam",
-      "description": "Simulate the real exam (70 questions, timed).",
-      "feature1": "70 questions",
-      "feature2": "Timed exam",
-      "button": "Start Exam"
+    "weak": {
+      "title": "Weak questions",
+      "description": "Practise the questions you last answered wrong, from all subjects.",
+      "feature1": "Up to 20 questions",
+      "feature2": "Get confident for the exam",
+      "button": "Practise"
     }
   },
   "questionImage": {

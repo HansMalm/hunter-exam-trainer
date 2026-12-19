@@ -1,4 +1,5 @@
 import "../../styles/exam.css";
+import { List } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 interface ExamNavigationProps {
@@ -7,12 +8,15 @@ interface ExamNavigationProps {
     onSubmit: () => void;
     isFirstQuestion: boolean;
     isLastQuestion: boolean;
-    // A hand-in is on its way (#188).
+    // A hand-in is on its way.
     isSubmitting?: boolean;
+    // Opens the question overview (phones only; on desktop it is always shown).
+    onToggleOverview: () => void;
+    overviewOpen: boolean;
 }
 
 const ExamNavigation = (
-    { onPrevious, onNext, onSubmit, isFirstQuestion, isLastQuestion, isSubmitting = false }: ExamNavigationProps
+    { onPrevious, onNext, onSubmit, isFirstQuestion, isLastQuestion, isSubmitting = false, onToggleOverview, overviewOpen }: ExamNavigationProps
 ) => {
     const { t } = useTranslation();
 
@@ -26,12 +30,26 @@ const ExamNavigation = (
                 {t("exam.navigation.previous")}
             </button>
 
+            <button
+                type="button"
+                className="exam-overview-toggle"
+                onClick={onToggleOverview}
+                aria-expanded={overviewOpen}
+                aria-label={t("exam.toggleOverview")}
+                title={t("exam.toggleOverview")}
+            >
+                <List size={20} />
+            </button>
+
             {/* Submit lives below the question (rarely used, easy to hit by
                 mistake here). Only on the last question, where Next has
                 nowhere to go, does it take Next's place (#188). */}
             {isLastQuestion ? (
-                <button className="btn btn-primary" onClick={onSubmit} disabled={isSubmitting}>
-                    {isSubmitting ? t("exam.navigation.submitting") : t("exam.navigation.submit")}
+                // Short visible label so it fits beside the other two buttons on a
+                // phone; the accessible name stays the full "Lämna in provet".
+                <button className="btn btn-primary" onClick={onSubmit} disabled={isSubmitting}
+                        aria-label={isSubmitting ? undefined : t("exam.navigation.submit")}>
+                    {isSubmitting ? t("exam.navigation.submitting") : t("exam.navigation.submitShort")}
                 </button>
             ) : (
                 <button className="btn btn-primary" onClick={onNext}>
