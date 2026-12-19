@@ -41,6 +41,14 @@ public class PasswordResetService {
         this.eventPublisher = eventPublisher;
     }
 
+    /**
+     * Handles a forgot-password request. Within the limits, creates and saves a reset
+     * token for an eligible account and publishes {@link PasswordResetEmailRequested};
+     * {@link PasswordResetEmailSender} sends the email in the background after the commit.
+     * Returns the same way in every case, so the caller can't tell what happened.
+     *
+     * @param email address as submitted by the client
+     */
     @Transactional
     public void requestReset(String email) {
         // A refused request returns like an allowed one, so the answer never reveals a

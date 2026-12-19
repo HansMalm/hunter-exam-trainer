@@ -320,8 +320,10 @@ SHA-256 hashes. A new request replaces the previous link. Password update and
 token consumption share a locked database transaction. Links use a URL fragment
 to keep tokens out of HTTP access logs and referrers; the reset page removes the
 fragment from the address bar. Do not enable SMTP message debugging or Hibernate
-bind-parameter logging in production. Delivery failures log only a generic warning;
-use SMTP provider monitoring to investigate delivery issues.
+bind-parameter logging in production. The email is sent in the background after
+the request has been answered, so a delivery failure never reaches the client: it
+logs only a generic warning, and the unsent link is cancelled. Use SMTP provider
+monitoring to investigate delivery issues.
 
 The existing Hibernate `ddl-auto=update` adds three columns to `users`:
 `password_login_enabled` (default true), `password_reset_token_hash` (nullable,

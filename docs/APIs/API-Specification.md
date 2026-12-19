@@ -581,6 +581,8 @@ these limits: per address at least 60 seconds between requests and at most 3
 requests in 24 hours (addresses trimmed and lower-cased), and at most 10 reset
 emails per hour for the whole app. A limited request creates no token and sends
 no email; an email that fails to send doesn't count, so the user can retry at once.
+The email is sent in the background after the answer, so the answer takes about the
+same time whether or not an email goes out.
 
 ## Password reset: invalid links
 
