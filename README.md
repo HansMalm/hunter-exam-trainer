@@ -1,6 +1,32 @@
 # hunter-exam-trainer
 A Progressive Web App (PWA) for practicing the Swedish Hunter Exam theory test (Jägarexamen).
 
+## Contents
+
+- [Project Overview](#project-overview)
+- [Project Objectives](#project-objectives)
+- [Technology Stack](#technology-stack)
+- [Prerequisites](#prerequisites)
+- [First-Time Setup](#first-time-setup)
+  - [Optional: Google Login](#optional-google-login)
+  - [Password recovery email (SMTP)](#password-recovery-email-smtp)
+  - [Running the Backend Tests](#running-the-backend-tests)
+  - [Running the Frontend Tests](#running-the-frontend-tests)
+- [Troubleshooting](#troubleshooting)
+- [Project Structure](#project-structure)
+- [Authentication](#authentication)
+- [Main API Endpoints](#main-api-endpoints)
+- [Current Features](#current-features)
+- [Test Data](#test-data)
+- [Development Notes](#development-notes)
+- [Deploying a Test Version](#deploying-a-test-version)
+  - [Environment Variables](#environment-variables)
+  - [Known Limitations](#known-limitations)
+  - [Before a Real Launch](#before-a-real-launch)
+- [Current Project Status](#current-project-status)
+- [Future Work](#future-work)
+- [Git Workflow](#git-workflow)
+
 ---
 
 ## Project Overview
