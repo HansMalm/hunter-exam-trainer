@@ -2,7 +2,7 @@ package com.hunterexam.backend.exception;
 
 /**
  * Thrown when a client sends requests faster than the configured limit,
- * e.g. repeating a password reset request for the same email address.
+ * e.g. sending more feedback than the daily limit allows.
  * GlobalExceptionHandler turns it into HTTP 429 Too Many Requests.
  */
 public class TooManyRequestsException extends RuntimeException {

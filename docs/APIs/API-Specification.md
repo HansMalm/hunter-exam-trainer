@@ -575,11 +575,12 @@ The list page re-reads roles (admins first) the next time it is opened._
 ## Password reset request: rate limit
 
 ### `POST /api/auth/forgot-password`
-At most one request per email address is accepted every 60 seconds. A further
-request inside that time gets `429` with the standard `{"message": "..."}` body,
-before any token is created or any email is sent. Registered and unregistered
-addresses get the same answers, so the endpoint never reveals whether an address
-has an account. Addresses are trimmed and lower-cased before counting.
+Always answers `200` with the same message, whether or not the address has an
+account and whether or not a limit was hit. A reset email is only sent within
+these limits: per address at least 60 seconds between requests and at most 3
+requests in 24 hours (addresses trimmed and lower-cased), and at most 10 reset
+emails per hour for the whole app. A limited request creates no token and sends
+no email; an email that fails to send doesn't count, so the user can retry at once.
 
 ## Password reset: invalid links
 
