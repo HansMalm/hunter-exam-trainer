@@ -66,7 +66,6 @@
     "submittingButton": "Sending...",
     "sent": "If an account exists for that email address, we have sent a link to reset the password. Also check your spam folder.",
     "defaultError": "Something went wrong. Please try again.",
-    "tooManyRequests": "You have already requested a link for this email address. Wait a minute and try again.",
     "backToLogin": "Back to login"
   },
   "resetPassword": {

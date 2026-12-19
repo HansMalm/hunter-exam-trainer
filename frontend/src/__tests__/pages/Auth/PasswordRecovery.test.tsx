@@ -101,7 +101,7 @@ describe("Password Recovery Pages", () => {
 
         it("displays error message when backend request fails", async () => {
             vi.mocked(forgotPassword).mockRejectedValueOnce(
-                Object.assign(new Error(JSON.stringify({message: "Too many password reset requests."})), {status: 429}));
+                Object.assign(new Error(JSON.stringify({message: "Internal server error"})), {status: 500}));
             renderForgotPassword();
 
             const emailInput = screen.getByLabelText(/e-post/i);
@@ -110,8 +110,8 @@ describe("Password Recovery Pages", () => {
             await userEvent.type(emailInput, "unknown@example.com");
             await userEvent.click(submitButton);
 
-            expect(await screen.findByRole("alert")).toHaveTextContent("Vänta en minut och försök igen.");
-            expect(screen.queryByText(/Too many/)).not.toBeInTheDocument();
+            expect(await screen.findByRole("alert")).toHaveTextContent("Något gick fel. Försök igen.");
+            expect(screen.queryByText(/Internal server error/)).not.toBeInTheDocument();
         });
     });
 

@@ -66,7 +66,6 @@
     "submittingButton": "Skickar...",
     "sent": "Om det finns ett konto för den e-postadressen har vi skickat en länk för att återställa lösenordet. Kolla även skräpposten.",
     "defaultError": "Något gick fel. Försök igen.",
-    "tooManyRequests": "Du har redan begärt en länk för den här e-postadressen. Vänta en minut och försök igen.",
     "backToLogin": "Tillbaka till inloggning"
   },
   "resetPassword": {

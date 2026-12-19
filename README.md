@@ -284,6 +284,7 @@ variables or committed files.
 | `MAIL_SMTP_AUTH` | Enable SMTP authentication | `false` / `true` |
 | `MAIL_STARTTLS_ENABLED` | Enable and require STARTTLS | `false` / `true` |
 | `FRONTEND_URL` | Trusted frontend base URL for reset links | `http://localhost:5173` / `https://app.example.com` |
+| `PASSWORD_RESET_MAX_EMAILS_PER_HOUR` | App-wide cap on reset emails per hour; keep it below the mail plan's quota | `10` / `10` (Brevo free plan: 300 per day) |
 
 For local development, run Mailpit to capture email without external delivery:
 
@@ -649,7 +650,7 @@ shows its own translated texts, chosen by status and `code`.
 | 403 | Logged in but not allowed (e.g. a student calling an admin endpoint) | `AccessDeniedException` |
 | 404 | The user, subject, question or mock exam does not exist | `NotFoundException` |
 | 409 | Clashes with existing data (e.g. email already registered, too few questions for a mock exam), or the database refused the change (e.g. duplicate subject name, deleting a subject in use) | `ConflictException`, `DataIntegrityViolationException` |
-| 429 | Too many requests in a short time (e.g. repeating a password reset request for one email address) | `TooManyRequestsException` |
+| 429 | Too many requests in a short time (e.g. more than 20 feedback items in 24 hours) | `TooManyRequestsException` |
 | 500 | Unexpected error | anything else |
 
 A 500 response never contains internal details. It carries a short generated

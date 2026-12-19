@@ -30,33 +30,48 @@ public class PasswordResetService {
     private final PasswordEncoder passwordEncoder;
     private final PasswordResetEmailService emailService;
     private final PasswordResetRateLimiter rateLimiter;
+    private final PasswordResetEmailBudget emailBudget;
 
     public PasswordResetService(UserRepository userRepository, PasswordEncoder passwordEncoder,
-            PasswordResetEmailService emailService, PasswordResetRateLimiter rateLimiter) {
+            PasswordResetEmailService emailService, PasswordResetRateLimiter rateLimiter,
+            PasswordResetEmailBudget emailBudget) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
         this.rateLimiter = rateLimiter;
+        this.emailBudget = emailBudget;
     }
 
     @Transactional
     public void requestReset(String email) {
-        // Refused before any account lookup, token generation or email, so registered
-        // and unregistered addresses share one limit and never reveal account existence.
-        rateLimiter.check(email);
+        // A refused request returns like an allowed one, so the answer never reveals a
+        // recent request. Refused before any account lookup, token generation or email.
+        if (!rateLimiter.tryAcquire(email)) {
+            return;
+        }
         userRepository.findByEmailForPasswordReset(email)
                 .filter(this::canResetPassword)
-                .ifPresent(user -> {
-                    String token = issueToken(user);
-                    try {
-                        emailService.sendPasswordReset(user.getEmail(), token);
-                    } catch (MailException ex) {
-                        clearToken(user);
-                        // SMTP failures must not reveal account existence or sensitive mail contents.
-                        log.warn("Password reset email delivery failed; check SMTP configuration and availability.");
-                    }
-                    userRepository.save(user);
-                });
+                .ifPresent(user -> sendResetEmail(user, email));
+    }
+
+    private void sendResetEmail(User user, String requestedEmail) {
+        if (!emailBudget.tryAcquire()) {
+            // No email goes out, so the address keeps its slot for a later try.
+            rateLimiter.release(requestedEmail);
+            return;
+        }
+        String token = issueToken(user);
+        try {
+            emailService.sendPasswordReset(user.getEmail(), token);
+        } catch (MailException ex) {
+            clearToken(user);
+            // Nothing was sent, so neither limit counts this request.
+            rateLimiter.release(requestedEmail);
+            emailBudget.release();
+            // SMTP failures must not reveal account existence or sensitive mail contents.
+            log.warn("Password reset email delivery failed; check SMTP configuration and availability.");
+        }
+        userRepository.save(user);
     }
 
     /**
