@@ -18,10 +18,15 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -87,9 +92,29 @@ class ForgotPasswordRateLimitHttpTests {
         assertEquals(registeredFirst, registeredSecond);
         assertEquals(registeredFirst, unknownSecond);
 
-        // Only the first request for the registered address produced an email.
+        // Only the first request for the registered address produced an email. It is
+        // sent in the background, so wait for it.
         ArgumentCaptor<String> recipients = ArgumentCaptor.forClass(String.class);
-        verify(emails, times(1)).sendPasswordReset(recipients.capture(), anyString());
+        verify(emails, timeout(5000).times(1)).sendPasswordReset(recipients.capture(), anyString());
         assertEquals("registered@example.test", recipients.getValue());
+    }
+
+    @Test
+    void answersWithoutWaitingForTheMailServer() throws Exception {
+        register("slow@example.test");
+        // A mail server that takes 2 seconds, like a slow SMTP connection.
+        doAnswer(invocation -> {
+            Thread.sleep(2000);
+            return null;
+        }).when(emails).sendPasswordReset(anyString(), anyString());
+
+        long start = System.nanoTime();
+        Answer answer = forgotPassword("slow@example.test");
+        long millis = Duration.ofNanos(System.nanoTime() - start).toMillis();
+
+        assertEquals(200, answer.status());
+        assertTrue(millis < 1000, "the answer waited for the mail server: " + millis + " ms");
+        // The email still goes out, in the background.
+        verify(emails, timeout(5000)).sendPasswordReset(eq("slow@example.test"), anyString());
     }
 }
