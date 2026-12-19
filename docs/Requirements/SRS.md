@@ -21,13 +21,13 @@
 
 # Table of Contents
 
-1. Introduction
-2. System Overview
-3. Functional Requirements
-4. Non-functional Requirements
-5. User Interface Requirements
-6. Acceptance Criteria
-7. Future Enhancements
+1. [Introduction](#1-introduction)
+2. [System Overview](#2-system-overview)
+3. [Functional Requirements](#3-functional-requirements)
+4. [Non-functional Requirements](#4-non-functional-requirements)
+5. [User Interface Requirements](#5-user-interface-requirements)
+6. [Acceptance Criteria](#6-acceptance-criteria)
+7. [Future Enhancements](#7-future-enhancements)
 
 ---
 

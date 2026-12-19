@@ -3,6 +3,46 @@
 This file is the canonical list of endpoints. README.md only links here; new
 endpoints are added to this table, not duplicated elsewhere.
 
+## Contents
+
+- [Endpoints](#endpoints)
+- [Passwords: the rule on every endpoint that sets one](#passwords-the-rule-on-every-endpoint-that-sets-one)
+- [Question management: request and response](#question-management-request-and-response)
+- [Subject management: request and response](#subject-management-request-and-response)
+- [Mock exam: request and response](#mock-exam-request-and-response)
+  - [`POST /api/exam/start`](#post-apiexamstart)
+  - [`POST /api/exam/{attemptId}/answer`](#post-apiexamattemptidanswer)
+  - [`POST /api/exam/submit`](#post-apiexamsubmit)
+  - [`POST /api/exam/{attemptId}/abandon`](#post-apiexamattemptidabandon)
+- [Admin learners: request and response](#admin-learners-request-and-response)
+- [Result sharing: what course leaders see](#result-sharing-what-course-leaders-see)
+  - [`GET /api/users/me/result-sharing`](#get-apiusersmeresult-sharing)
+  - [`PUT /api/users/me/result-sharing`](#put-apiusersmeresult-sharing)
+  - [How the admin response is filtered](#how-the-admin-response-is-filtered)
+- [Statistics: what the numbers count](#statistics-what-the-numbers-count)
+- [Practice rounds: request and response](#practice-rounds-request-and-response)
+  - [`POST /api/practice/attempts`](#post-apipracticeattempts)
+  - [`POST /api/practice/attempts/random`](#post-apipracticeattemptsrandom)
+  - [`POST /api/practice/attempts/weak`](#post-apipracticeattemptsweak)
+  - [`POST /api/practice/attempts/{id}/answers`](#post-apipracticeattemptsidanswers)
+  - [`POST /api/practice/attempts/{id}/finish`](#post-apipracticeattemptsidfinish)
+- [Feedback: request and response](#feedback-request-and-response)
+- [Account Deletion (GDPR): request and response](#account-deletion-gdpr-request-and-response)
+  - [`DELETE /api/users/me`](#delete-apiusersme)
+  - [`DELETE /api/admin/users/{id}`](#delete-apiadminusersid)
+  - [Requests after deletion](#requests-after-deletion)
+- [Role changes (promote / demote / step down): request and response](#role-changes-promote--demote--step-down-request-and-response)
+  - [`PUT /api/admin/users/{id}/role`](#put-apiadminusersidrole)
+- [Password reset request: rate limit](#password-reset-request-rate-limit)
+  - [`POST /api/auth/forgot-password`](#post-apiauthforgot-password)
+- [Password reset: invalid links](#password-reset-invalid-links)
+  - [`POST /api/auth/reset-password/check`](#post-apiauthreset-passwordcheck)
+- [Password reset link from an administrator: request and response](#password-reset-link-from-an-administrator-request-and-response)
+  - [`POST /api/admin/users/{id}/password-reset-link`](#post-apiadminusersidpassword-reset-link)
+- [Roles](#roles)
+
+## Endpoints
+
 | Method | Endpoint                      | Purpose                                         | Authentication   |
 |--------|-------------------------------|-------------------------------------------------|------------------|
 | POST   | /api/auth/register            | Register new user                               | Public           |
