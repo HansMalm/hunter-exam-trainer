@@ -52,7 +52,11 @@ class PasswordResetServiceTests {
 
     @BeforeEach
     void setUp() {
-        service = new PasswordResetService(users, encoder, emails, rateLimiter, emailBudget);
+        // The real sender, called right away instead of in the background, so the
+        // tests can check the email at once.
+        PasswordResetEmailSender sender = new PasswordResetEmailSender(emails, users, rateLimiter, emailBudget);
+        service = new PasswordResetService(users, encoder, emails, rateLimiter, emailBudget,
+                event -> sender.onEmailRequested((PasswordResetEmailRequested) event));
         // The limits have their own tests; here every request is allowed.
         lenient().when(rateLimiter.tryAcquire(anyString())).thenReturn(true);
         lenient().when(emailBudget.tryAcquire()).thenReturn(true);
@@ -150,8 +154,8 @@ class PasswordResetServiceTests {
         doThrow(new MailSendException("Simulated delivery failure")).when(emails).sendPasswordReset(anyString(), anyString());
         String oldPassword = user.getPassword();
         assertDoesNotThrow(() -> service.requestReset(user.getEmail()));
-        assertNull(user.getPasswordResetTokenHash());
-        assertNull(user.getPasswordResetExpiresAt());
+        // The sender clears the token in the database, only if it is still the one it sent.
+        verify(users).clearPasswordResetToken(user.getId(), user.getPasswordResetTokenHash());
         assertEquals(oldPassword, user.getPassword());
     }
 

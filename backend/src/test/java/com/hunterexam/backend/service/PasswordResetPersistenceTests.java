@@ -36,7 +36,10 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.when;
 
 @DataJpaTest(showSql = false)
-@Import({PasswordResetService.class, PasswordResetPersistenceTests.EncoderConfiguration.class})
+// The sender is included so a request really sends its email after the commit (without
+// @EnableAsync in this slice, it runs on the test thread).
+@Import({PasswordResetService.class, PasswordResetEmailSender.class,
+        PasswordResetPersistenceTests.EncoderConfiguration.class})
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class PasswordResetPersistenceTests {
     @Autowired UserRepository users;

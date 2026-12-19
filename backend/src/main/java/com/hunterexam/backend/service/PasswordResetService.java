@@ -5,9 +5,7 @@ import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.InvalidResetTokenException;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.repository.UserRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.mail.MailException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,22 +22,23 @@ import java.util.HexFormat;
 @Service
 public class PasswordResetService {
 
-    private static final Logger log = LoggerFactory.getLogger(PasswordResetService.class);
     private final SecureRandom random = new SecureRandom();
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final PasswordResetEmailService emailService;
     private final PasswordResetRateLimiter rateLimiter;
     private final PasswordResetEmailBudget emailBudget;
+    private final ApplicationEventPublisher eventPublisher;
 
     public PasswordResetService(UserRepository userRepository, PasswordEncoder passwordEncoder,
             PasswordResetEmailService emailService, PasswordResetRateLimiter rateLimiter,
-            PasswordResetEmailBudget emailBudget) {
+            PasswordResetEmailBudget emailBudget, ApplicationEventPublisher eventPublisher) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
         this.rateLimiter = rateLimiter;
         this.emailBudget = emailBudget;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -61,17 +60,11 @@ public class PasswordResetService {
             return;
         }
         String token = issueToken(user);
-        try {
-            emailService.sendPasswordReset(user.getEmail(), token);
-        } catch (MailException ex) {
-            clearToken(user);
-            // Nothing was sent, so neither limit counts this request.
-            rateLimiter.release(requestedEmail);
-            emailBudget.release();
-            // SMTP failures must not reveal account existence or sensitive mail contents.
-            log.warn("Password reset email delivery failed; check SMTP configuration and availability.");
-        }
         userRepository.save(user);
+        // PasswordResetEmailSender sends the email in the background once this transaction has
+        // committed, so the answer never waits for the mail server.
+        eventPublisher.publishEvent(
+                new PasswordResetEmailRequested(user.getId(), user.getEmail(), token, requestedEmail));
     }
 
     /**
