@@ -144,4 +144,6 @@ vite.config.ts.timestamp-*
 
 # IDE settings
 .idea/
+.vscode/*
+!.vscode/extensions.json
 .DS_Store

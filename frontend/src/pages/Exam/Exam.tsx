@@ -42,7 +42,7 @@ const Exam = () => {
 
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     // Shown on the page when submitting fails, so the student can read it
-    // and try again. Was a browser alert() before.
+    // and try again.
     const [submitError, setSubmitError] = useState<string | null>(null);
     // Shown when a submit is blocked because answers could not be saved in time.
     const [answerSaveError, setAnswerSaveError] = useState<string | null>(null);
@@ -67,9 +67,10 @@ const Exam = () => {
 
     // The start request, shared by every run of the load effect. React's
     // StrictMode (development only) runs effects twice; without this, the page
-    // would start two exams, and both would try to create the same per-subject
-    // totals rows on the server. A ref keeps its value between the runs
-    // and, unlike state, changing it doesn't redraw the page.
+    // would start two exams, and since a student has one open exam at a time,
+    // the second start would close the first while the page might still be
+    // using it. A ref keeps its value between the runs and, unlike state,
+    // changing it doesn't redraw the page.
     const startRequest = useRef<Promise<ExamStartResponse> | null>(null);
 
     // True while the exam runs: from a successful start until it is submitted

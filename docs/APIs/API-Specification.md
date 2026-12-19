@@ -3,6 +3,46 @@
 This file is the canonical list of endpoints. README.md only links here; new
 endpoints are added to this table, not duplicated elsewhere.
 
+## Contents
+
+- [Endpoints](#endpoints)
+- [Passwords: the rule on every endpoint that sets one](#passwords-the-rule-on-every-endpoint-that-sets-one)
+- [Question management: request and response](#question-management-request-and-response)
+- [Subject management: request and response](#subject-management-request-and-response)
+- [Mock exam: request and response](#mock-exam-request-and-response)
+  - [`POST /api/exam/start`](#post-apiexamstart)
+  - [`POST /api/exam/{attemptId}/answer`](#post-apiexamattemptidanswer)
+  - [`POST /api/exam/submit`](#post-apiexamsubmit)
+  - [`POST /api/exam/{attemptId}/abandon`](#post-apiexamattemptidabandon)
+- [Admin learners: request and response](#admin-learners-request-and-response)
+- [Result sharing: what course leaders see](#result-sharing-what-course-leaders-see)
+  - [`GET /api/users/me/result-sharing`](#get-apiusersmeresult-sharing)
+  - [`PUT /api/users/me/result-sharing`](#put-apiusersmeresult-sharing)
+  - [How the admin response is filtered](#how-the-admin-response-is-filtered)
+- [Statistics: what the numbers count](#statistics-what-the-numbers-count)
+- [Practice rounds: request and response](#practice-rounds-request-and-response)
+  - [`POST /api/practice/attempts`](#post-apipracticeattempts)
+  - [`POST /api/practice/attempts/random`](#post-apipracticeattemptsrandom)
+  - [`POST /api/practice/attempts/weak`](#post-apipracticeattemptsweak)
+  - [`POST /api/practice/attempts/{id}/answers`](#post-apipracticeattemptsidanswers)
+  - [`POST /api/practice/attempts/{id}/finish`](#post-apipracticeattemptsidfinish)
+- [Feedback: request and response](#feedback-request-and-response)
+- [Account Deletion (GDPR): request and response](#account-deletion-gdpr-request-and-response)
+  - [`DELETE /api/users/me`](#delete-apiusersme)
+  - [`DELETE /api/admin/users/{id}`](#delete-apiadminusersid)
+  - [Requests after deletion](#requests-after-deletion)
+- [Role changes (promote / demote / step down): request and response](#role-changes-promote--demote--step-down-request-and-response)
+  - [`PUT /api/admin/users/{id}/role`](#put-apiadminusersidrole)
+- [Password reset request: rate limit](#password-reset-request-rate-limit)
+  - [`POST /api/auth/forgot-password`](#post-apiauthforgot-password)
+- [Password reset: invalid links](#password-reset-invalid-links)
+  - [`POST /api/auth/reset-password/check`](#post-apiauthreset-passwordcheck)
+- [Password reset link from an administrator: request and response](#password-reset-link-from-an-administrator-request-and-response)
+  - [`POST /api/admin/users/{id}/password-reset-link`](#post-apiadminusersidpassword-reset-link)
+- [Roles](#roles)
+
+## Endpoints
+
 | Method | Endpoint                      | Purpose                                         | Authentication   |
 |--------|-------------------------------|-------------------------------------------------|------------------|
 | POST   | /api/auth/register            | Register new user                               | Public           |
@@ -96,7 +136,7 @@ to an image hosted elsewhere (at most 1000 characters), or `null`. `PUT` replace
 every field, so an omitted `imageUrl` becomes `null`. `subjectId` must be positive
 and refer to an existing subject.
 `correctAnswer` must be a single letter `A`-`D` matching the correct option's
-position (see the question note below). Invalid input returns 400; a missing
+position. Invalid input returns 400; a missing
 question or subject returns 404. PUT replaces all editable fields, including
 clearing the explanation or image URL when omitted. Students receive
 `403 Forbidden` on these admin routes, and requests without a token
@@ -201,18 +241,18 @@ the menu or the browser's back button.
   ended"), `403` if it belongs to another user, `404` if it doesn't exist —
   a practice round's id also gives `404`.
 
-**MockExams notes:**
+## Admin learners: request and response
 
 - `GET /api/admin/learners` returns one entry per user with `userId`, `fullName`
   and `role` (`ADMIN` or `STUDENT`): admins first, then students, each group
   sorted by name.
 - `GET /api/admin/learners/{userId}` returns one user's progress (student or
   admin) with `userId`, `fullName`, `email`, `createdAt` and:
-- `subjectPerformances` — performance per subject, weakest first (same numbers as `/api/statistics/subjects`); `null` when the student has not shared this category
-- `mockExams` — mock exam summary (count, latest/best score, latest pass/fail), scored mock exams only; `null` when the student has not shared this category
-- `lastActivityAt` — the latest counted answer (practice or mock exam) or mock exam submit **among the shared categories**; `null` if there is none (including when nothing is shared)
+  - `subjectPerformances` — performance per subject, weakest first (same numbers as `/api/statistics/subjects`); `null` when the student has not shared this category
+  - `mockExams` — mock exam summary (count, latest/best score, latest pass/fail), scored mock exams only; `null` when the student has not shared this category
+  - `lastActivityAt` — the latest counted answer (practice or mock exam) or mock exam submit **among the shared categories**; `null` if there is none (including when nothing is shared)
 
-**Question note:** `correctAnswer` in `POST/PUT /api/admin/questions` must be a single letter A–D, matching the correct option's position.
+Which categories a student shares is described in the next section.
 
 ## Result sharing: what course leaders see
 

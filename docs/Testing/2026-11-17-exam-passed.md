@@ -3,6 +3,11 @@
 - **Date:** 2026-11-17
 - **Branch / commit:** `feature/exam-result-passed`
 - **Related issues:** #205
+- **Status:** this log was not finished: it stops after the first test
+  command, with no results and no manual steps. The results were only written
+  in PR #235: the backend and frontend tests passed, and a manual mock exam
+  with 56 of 70 correct showed "Ej godkänt". The passing case ("Godkänt") was
+  not checked by hand.
 
 ## What we tested and why
 
@@ -25,3 +30,14 @@ things:
 ```bash
 cd backend
 ./mvnw test -Dtest="ExamScoringTest,ExamServiceTests"
+```
+
+## Recommended follow-up test (checked against `develop` on 2026-12-19)
+
+The pass/fail result is on today's `develop`. Worth one run, logged in a new
+test log:
+
+- [ ] Automated: `cd backend && ./mvnw test -Dtest="ExamScoringTest,ExamServiceTests"`
+  (includes the 60-passes / 59-fails boundary).
+- [ ] Manual: a mock exam with 60 or more correct shows "Godkänt"; one with
+  fewer shows "Ej godkänt".

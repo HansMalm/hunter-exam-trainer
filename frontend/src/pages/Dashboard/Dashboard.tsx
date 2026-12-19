@@ -7,7 +7,14 @@ import NextStepCard from "../../components/dashboard/NextStepCard.tsx";
 import RecommendedCards from "../../components/dashboard/RecommendedCards.tsx";
 import {useRecommendations} from "../../hooks/useRecommendations.ts";
 import type {CurrentUserState} from "../../types/user.ts";
-import {dayPart, firstName} from "../../utils/greeting.ts";
+import {dayPart, type DayPart, firstName} from "../../utils/greeting.ts";
+
+// The greeting per part of the day, written in full so every key can be found by searching.
+const GREETING_KEYS = {
+    morning: "dashboard.greeting.morning",
+    afternoon: "dashboard.greeting.afternoon",
+    evening: "dashboard.greeting.evening",
+} as const satisfies Record<DayPart, string>;
 
 const Dashboard = () => {
     const {t} = useTranslation();
@@ -18,7 +25,7 @@ const Dashboard = () => {
     // The heading greets the learner ("God kväll, Hans"); until the user has
     // loaded (or without a name) it is simply the page name.
     const heading = name
-        ? t(`dashboard.greeting.${dayPart(new Date().getHours())}`, {name})
+        ? t(GREETING_KEYS[dayPart(new Date().getHours())], {name})
         : t("dashboard.title");
     // The first recommendation is the big card on top; the rest follow under the tiles.
     const [nextStep, ...others] = cards;

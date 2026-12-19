@@ -62,7 +62,7 @@ const LearnerProgressCard = ({ learner }: { learner: LearnerProgress }) => {
             {subjectPerformances === null ? (
                 <p>{t("learnerProgress.notShared")}</p>
             ) : subjectPerformances.length === 0 ? (
-                <p>{t("learnerProgress.noPracticeResults")}</p>
+                <p>{t("learnerProgress.noAnswers")}</p>
             ) : (
                 <div className="subject-performance-grid">
                     {subjectPerformances.map((subject) => (

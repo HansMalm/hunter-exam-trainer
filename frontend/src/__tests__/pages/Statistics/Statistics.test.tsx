@@ -2,7 +2,7 @@
 // Tests for src/pages/Statistics/Statistics.tsx (the summary and the order of the sections)
 
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import Statistics from "../../../pages/Statistics/Statistics";
 import apiClient from "../../../api/apiClient.ts";
@@ -32,7 +32,9 @@ describe("Statistics summary", () => {
 
         render(<MemoryRouter><Statistics /></MemoryRouter>);
 
-        expect(await screen.findByText("Inga övningsresultat ännu.")).toBeInTheDocument();
+        // The progress chart shows the same text when it is empty, so look inside the Kunskap card.
+        const knowledgeCard = (await screen.findByRole("heading", { name: "Kunskap" })).closest(".card") as HTMLElement;
+        expect(within(knowledgeCard).getByText("Inga svar ännu.")).toBeInTheDocument();
         expect(screen.queryByText("Starkaste ämne")).not.toBeInTheDocument();
     });
 

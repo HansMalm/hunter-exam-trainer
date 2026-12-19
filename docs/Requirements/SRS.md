@@ -3,31 +3,32 @@
 | Field                | Value               |
 |----------------------|---------------------|
 | **Project Name**     | JägarQuizzen        |
-| **Document Version** | 1.0                 |
-| **Prepared By**      | Sangeetha           |
-| **Reviewed By**      | Paul and Gregory    |
-| **Approved By**      | Klas Åkerskog       |
-| **Date**             | 29 June 2026        |
+| **Document Version** | 1.4                 |
+| **Date**             | 19 December 2026    |
 | **Status**           | Draft               |     
 
 ---
 # Revision History
 
-| Version | Date         | Author    | Description     |
-|---------|--------------|-----------|-----------------|
-| 1.0     | 29 June 2026 | Sangeetha | Initial version |
+| Version | Date | Author | Reviewed By | Approved By | Description |
+|---------|------|--------|-------------|-------------|-------------|
+| 1.0 | 29 June 2026 | Sangeetha | Paul and Gregory | Klas Åkerskog | Initial version |
+| 1.1 | 7 October 2026 | Sikdar | — | — | Admin view of each learner's progress (FR-048, AC-021) |
+| 1.2 | 7 November 2026 | Hans | — | — | Feedback (FR-049–FR-051), users list (FR-052), Swedish interface with translation files (NFR-023) |
+| 1.3 | 16 November 2026 | Hans, Fadi | — | — | App renamed JägarQuizzen, new menu and user names; result sharing (FR-053) |
+| 1.4 | 19 December 2026 | Hans | — | — | Subjects described in general terms; wording updated; clickable table of contents |
 
 ---
 
 # Table of Contents
 
-1. Introduction
-2. System Overview
-3. Functional Requirements
-4. Non-functional Requirements
-5. User Interface Requirements
-6. Acceptance Criteria
-7. Future Enhancements
+1. [Introduction](#1-introduction)
+2. [System Overview](#2-system-overview)
+3. [Functional Requirements](#3-functional-requirements)
+4. [Non-functional Requirements](#4-non-functional-requirements)
+5. [User Interface Requirements](#5-user-interface-requirements)
+6. [Acceptance Criteria](#6-acceptance-criteria)
+7. [Future Enhancements](#7-future-enhancements)
 
 ---
 
@@ -66,7 +67,7 @@ The project aims to develop a responsive Progressive Web Application that suppor
 The primary objectives are:
 
 - Provide an easy-to-use digital platform for preparing for the Swedish Hunter Examination.
-- Support all eleven theoretical subject areas included in the examination.
+- Support the theoretical subject areas of the examination, organised into the subjects of the course's question bank; administrators can add, edit and remove subjects.
 - Improve learning through immediate feedback and performance tracking.
 - Simulate the official examination experience.
 - Enable instructors to manage questions and monitor learner progress.
@@ -272,7 +273,7 @@ The system shall provide each user with a personal profile containing account in
 | FR-033 | The system shall display the total number of quizzes and exams completed. | Medium   |
 | FR-053 | The system shall let students choose, per result category, which of their results course leaders may see, and let them change that choice at any time. | High |
 
-Result sharing granularity (#125): two categories — **subject statistics**
+Result sharing granularity: two categories — **subject statistics**
 (the per-subject statistics count practice and mock exam answers together, so
 those cannot be separated) and **mock exam results**. The default is **private** for new and
 existing students: nothing is shared until the student opts in. Students always
