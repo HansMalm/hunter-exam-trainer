@@ -3,6 +3,10 @@
 - **Date:** 2026-11-10
 - **Branch / commit:** `feature/194-account-deletion`
 - **Related issues:** #194
+- **Status:** the manual verification below was not done as written. When
+  this log was written, the frontend didn't redirect to `/login?deleted=1`
+  or show a banner after deletion, and the PR said the manual test was
+  planned for after the merge. The automated results are as reported.
 
 ## What we tested and why
 
@@ -58,10 +62,15 @@ Run: `npx vitest run src/__tests__/components/DangerZone.test.tsx`
 
 ## Results
 
-All 9 backend tests passed. All 4 frontend tests passed. Manual verification matched expectations.
+All 9 backend tests passed. All 4 frontend tests passed. The manual verification was not done (see Status).
 
 ## Known limitations / follow-ups
 
 - Delete-error messages (wrong password, last admin) are English even on the Swedish UI, consistent with the rest of the app. Tracked as a follow-up to add an error `code` field to `GlobalExceptionHandler`.
 - No admin UI button was added; admin deletion happens via API for now (blocked by #156).
 - Google-login account deletion is out of scope per the issue.
+
+## Follow-up
+
+The manual tests were run later and passed: see
+`2026-11-26-account-deletion-followups.md`.

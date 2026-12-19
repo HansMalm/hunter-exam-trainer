@@ -3,6 +3,8 @@
 - **Date:** 2026-11-18
 - **Branch / commit:** `feature/221-exclude-introduktion-from-exam`
 - **Related issues:** #221
+- **Status:** the automated tests ran as reported; the manual check was
+  planned for after the merge and not done (every box below is unticked).
 
 ## What we tested and why
 
@@ -26,7 +28,8 @@ valid questions remain after filtering.
 2. Ran the full `ExamServiceTests` suite (43 tests) and
    `PracticeAttemptServiceTests` (22 tests) with:
    `./mvnw test -Dtest="ExamServiceTests,PracticeAttemptServiceTests"`
-3. Manual check in the running app (after merge to `develop`):
+3. Manual check in the running app, planned for after the merge to
+   `develop` (not done):
     - Started a mock exam and verified no question belongs to "Introduktion".
     - Opened Practice by subject → "Introduktion" still shows its questions.
     - Opened Random Practice → "Introduktion" questions can still appear.
@@ -60,3 +63,10 @@ offering "Introduktion" questions, unchanged. The 70-question rule and the
 - [ ] Mock exam still has exactly 70 questions
 - [ ] With too few non-Introduktion questions (test DB), starting an exam
   returns `409 Not enough questions available to start the exam.`
+
+## Recommended follow-up test (checked against `develop` on 2026-12-19)
+
+The exclusion is on today's `develop` (matched by the subject's name). Worth
+one manual run of the checklist above, logged in a new test log. If the open
+issue about letting admins choose which subjects are in the mock exam (#256)
+changes how subjects are left out, test that instead.
