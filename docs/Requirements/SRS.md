@@ -3,19 +3,20 @@
 | Field                | Value               |
 |----------------------|---------------------|
 | **Project Name**     | JägarQuizzen        |
-| **Document Version** | 1.0                 |
-| **Prepared By**      | Sangeetha           |
-| **Reviewed By**      | Paul and Gregory    |
-| **Approved By**      | Klas Åkerskog       |
-| **Date**             | 29 June 2026        |
+| **Document Version** | 1.4                 |
+| **Date**             | 19 December 2026    |
 | **Status**           | Draft               |     
 
 ---
 # Revision History
 
-| Version | Date         | Author    | Description     |
-|---------|--------------|-----------|-----------------|
-| 1.0     | 29 June 2026 | Sangeetha | Initial version |
+| Version | Date | Author | Reviewed By | Approved By | Description |
+|---------|------|--------|-------------|-------------|-------------|
+| 1.0 | 29 June 2026 | Sangeetha | Paul and Gregory | Klas Åkerskog | Initial version |
+| 1.1 | 7 October 2026 | Sikdar | — | — | Admin view of each learner's progress (FR-048, AC-021) |
+| 1.2 | 7 November 2026 | Hans | — | — | Feedback (FR-049–FR-051), users list (FR-052), Swedish interface with translation files (NFR-023) |
+| 1.3 | 16 November 2026 | Hans, Fadi | — | — | App renamed JägarQuizzen, new menu and user names; result sharing (FR-053) |
+| 1.4 | 19 December 2026 | Hans | — | — | Subjects described in general terms; wording updated; clickable table of contents |
 
 ---
 
