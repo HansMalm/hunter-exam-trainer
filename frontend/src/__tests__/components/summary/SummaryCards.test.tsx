@@ -9,7 +9,7 @@ afterEach(() => {
 });
 
 const stubDashboard = (mockExams: number) => {
-    const body = {mockExams, averageScore: mockExams ? 72 : 0, bestScore: mockExams ? 90 : 0};
+    const body = {mockExams, bestScore: mockExams ? 90 : 0};
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
         new Response(JSON.stringify(body), {
             status: 200,
@@ -47,8 +47,8 @@ describe("SummaryCards (Statistik)", () => {
         const card = await cardOf("Övningsprov");
 
         expect(within(card).getByText("3")).toBeInTheDocument();
-        expect(within(card).getByText("72%")).toBeInTheDocument();
         expect(within(card).getByText("90%")).toBeInTheDocument();
+        expect(within(card).queryByText("Snitt")).not.toBeInTheDocument();
     });
 
     it("shows no 0% when the learner has no mock exam", async () => {

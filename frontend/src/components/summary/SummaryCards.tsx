@@ -97,10 +97,6 @@ const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
                             <span>{data.mockExams}</span>
                         </div>
                         <div className="card-row">
-                            <span>{t("summary.mockExamAverage")}</span>
-                            <span>{data.averageScore}%</span>
-                        </div>
-                        <div className="card-row">
                             <span>{t("summary.mockExamBest")}</span>
                             <span>{data.bestScore}%</span>
                         </div>

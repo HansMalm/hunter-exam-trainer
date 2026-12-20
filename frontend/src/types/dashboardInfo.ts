@@ -1,7 +1,6 @@
 export interface DashboardInfo {
 
     mockExams: number;
-    averageScore: number;
     bestScore: number;
 }
 
