@@ -11,7 +11,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class ExamRulesTest {
 
-    private final ExamRules rules = new ExamRules(70, 60);
+    private final ExamRules rules = new ExamRules(70, 60, 60);
 
     @Test
     void sixtyOfSeventyPasses() {
@@ -36,7 +36,7 @@ class ExamRulesTest {
 
     @Test
     void otherRulesUseTheirOwnNumbers() {
-        ExamRules stricter = new ExamRules(80, 70);
+        ExamRules stricter = new ExamRules(80, 70, 60);
 
         assertThat(stricter.isPassed(69, 80)).isFalse();
         assertThat(stricter.isPassed(70, 80)).isTrue();
@@ -44,7 +44,13 @@ class ExamRulesTest {
 
     @Test
     void passMarkAboveTheTotalIsRejected() {
-        assertThatThrownBy(() -> new ExamRules(70, 71))
+        assertThatThrownBy(() -> new ExamRules(70, 71, 60))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void timeLimitOfZeroIsRejected() {
+        assertThatThrownBy(() -> new ExamRules(70, 60, 0))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

@@ -4,7 +4,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
  * The mock exam rules, following the real exam: how many questions an exam
- * has and how many must be correct to pass.
+ * has, how many must be correct to pass, and how long it lasts.
  * <p>
  * Read from {@code app.exam.*} in {@code application.properties}, which the
  * host can override with environment variables, so the owners can follow a
@@ -14,16 +14,18 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  *
  * @param totalQuestions     questions in a mock exam
  * @param passCorrectAnswers correct answers needed to pass
+ * @param timeLimitMinutes   how long a mock exam lasts, from its start
  */
 @ConfigurationProperties("app.exam")
-public record ExamRules(int totalQuestions, int passCorrectAnswers) {
+public record ExamRules(int totalQuestions, int passCorrectAnswers, int timeLimitMinutes) {
 
     public ExamRules {
         if (totalQuestions <= 0 || passCorrectAnswers <= 0
-                || passCorrectAnswers > totalQuestions) {
+                || passCorrectAnswers > totalQuestions || timeLimitMinutes <= 0) {
             throw new IllegalArgumentException(
                     "Invalid exam rules: app.exam.total-questions=" + totalQuestions
-                    + ", app.exam.pass-correct-answers=" + passCorrectAnswers);
+                    + ", app.exam.pass-correct-answers=" + passCorrectAnswers
+                    + ", app.exam.time-limit-minutes=" + timeLimitMinutes);
         }
     }
 

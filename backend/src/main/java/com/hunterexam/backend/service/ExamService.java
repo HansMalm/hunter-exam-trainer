@@ -23,7 +23,6 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -63,14 +62,11 @@ import java.util.Set;
 @Service
 public class ExamService {
 
-    private static final long EXAM_TIME_LIMIT_MINUTES = MockExamTiming.TIME_LIMIT_MINUTES;
-
     /**
      * A short grace period after the time limit, so a submit that arrives
      * seconds late (slow connection, timer edge case) is still accepted.
-     * It also bounds the answer window: only answers given at most
-     * {@code limit + grace} minutes after the exam's start ever count
-     *, and the progress chart applies the same bound.
+     * It is part of the answer deadline saved at the start: only answers
+     * given up to that deadline ever count.
      */
     private static final long SUBMIT_GRACE_MINUTES = MockExamTiming.GRACE_MINUTES;
     /**
@@ -153,8 +149,14 @@ public class ExamService {
 
         // The attempt is the exam itself; its start time is what the
         // server's time limit is measured from.
-        Attempt attempt = attemptRepository.save(
-                new Attempt(user, AttemptType.MOCK_EXAM, LocalDateTime.now()));
+        // Its deadline is saved too, so a later change to the time limit
+        // doesn't move it.
+        LocalDateTime startedAt = LocalDateTime.now();
+        Attempt exam = new Attempt(user, AttemptType.MOCK_EXAM, startedAt);
+        exam.setAnswerDeadline(startedAt
+                .plusMinutes(examRules.timeLimitMinutes())
+                .plusMinutes(SUBMIT_GRACE_MINUTES));
+        Attempt attempt = attemptRepository.save(exam);
 
         // One row per question, in the order the student sees them.
         // The answer fields stay empty until the student answers.
@@ -176,7 +178,7 @@ public class ExamService {
                 ))
                 .toList();
 
-        return new ExamStartResponse(attempt.getId(), questionDtos);
+        return new ExamStartResponse(attempt.getId(), questionDtos, examRules.timeLimitMinutes());
     }
 
 
@@ -269,7 +271,7 @@ public class ExamService {
 
     /**
      * Ends every mock exam that is still open after its answer window
-     * ({@link MockExamTiming#ANSWER_WINDOW_MINUTES} minutes from its start),
+     * ({@link Attempt#answerDeadlineOrLegacy()}),
      * without a result, through {@link #endWithoutScore} like any other
      * ending: its answers within the window count once, and it gets no
      * score. These are exams the student never ended (tab closed,
@@ -281,10 +283,9 @@ public class ExamService {
      */
     @Transactional
     public int endExpiredExams() {
-        LocalDateTime cutoff = LocalDateTime.now().minusMinutes(MockExamTiming.ANSWER_WINDOW_MINUTES);
         int ended = 0;
-        for (Attempt exam : attemptRepository.findByFinishedAtIsNullAndTypeAndStartedAtBefore(
-                AttemptType.MOCK_EXAM, cutoff)) {
+        for (Attempt exam : attemptRepository.findOpenMockExamsPastDeadline(
+                LocalDateTime.now())) {
             if (endWithoutScore(exam)) {
                 ended++;
             }
@@ -326,8 +327,8 @@ public class ExamService {
      * questions count as not correct. Submitting closes the exam, so it
      * can't be answered or submitted again.
      * <p>
-     * A submit that arrives more than {@link #SUBMIT_GRACE_MINUTES} minutes
-     * after the time limit ends the exam without a result instead: it is
+     * A submit that arrives after the exam's answer deadline (time limit plus
+     * {@link #SUBMIT_GRACE_MINUTES} minutes) ends the exam without a result instead: it is
      * closed and its in-window answers count, through the same
      * {@link #endWithoutScore} as abandonment, but no score, pass/fail or
      * scored-exam entry is produced.
@@ -351,19 +352,16 @@ public class ExamService {
         Attempt exam = findOwnRunningExam(attemptId, email);
         LocalDateTime now = LocalDateTime.now();
 
-        // The time limit counts from the exam's start, as stored by the server.
-        // A short grace period lets a submit that arrives a few seconds late
-        // (slow connection, timer edge case) still be accepted.
-        long minutesElapsed = Duration.between(exam.getStartedAt(), now).toMinutes();
-
-        if (minutesElapsed > EXAM_TIME_LIMIT_MINUTES + SUBMIT_GRACE_MINUTES) {
+        // The deadline was saved at the start, by the server, and includes a
+        // short grace period, so a submit that arrives a few seconds late
+        // (slow connection, timer edge case) is still accepted.
+        if (now.isAfter(exam.answerDeadlineOrLegacy())) {
             // Too late for a result, but the exam still ends, through the
             // shared ending; its in-window answers still count.
             endWithoutScore(exam);
             throw new ExamTimeLimitExceededException(
-                "Exam submission failed: Time limit of " + EXAM_TIME_LIMIT_MINUTES
-                    + " minutes exceeded by more than the " + SUBMIT_GRACE_MINUTES
-                    + "-minute grace period."
+                "Exam submission failed: the time limit was exceeded by more than the "
+                    + SUBMIT_GRACE_MINUTES + "-minute grace period."
             );
         }
 

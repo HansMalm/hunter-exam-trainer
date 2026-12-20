@@ -61,6 +61,11 @@ public class Attempt {
     // Null while not scored, and for exams scored before the result was saved.
     private Boolean passed;
 
+    // End of a mock exam's answer window (start + time limit + grace), saved
+    // when it starts, so a later change to the time limit doesn't move it.
+    // Null for practice rounds and for exams started before it was saved.
+    private LocalDateTime answerDeadline;
+
     public Attempt(User user, AttemptType type, LocalDateTime startedAt) {
         this.user = user;
         this.type = type;
@@ -69,5 +74,16 @@ public class Attempt {
 
     public boolean isFinished() {
         return finishedAt != null;
+    }
+
+    /**
+     * The saved answer deadline, or, for an exam started before deadlines
+     * were saved, the window of that time. Same rule as
+     * {@code AttemptRepository.ANSWER_DEADLINE} in the queries.
+     */
+    public LocalDateTime answerDeadlineOrLegacy() {
+        return answerDeadline != null
+                ? answerDeadline
+                : startedAt.plusMinutes(MockExamTiming.LEGACY_ANSWER_WINDOW_MINUTES);
     }
 }

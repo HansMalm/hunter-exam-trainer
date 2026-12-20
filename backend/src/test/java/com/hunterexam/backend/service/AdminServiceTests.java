@@ -53,7 +53,7 @@ class AdminServiceTests {
     void setUp() {
         adminService = new AdminService(userRepository, attemptQuestionRepository,
                 questionRepository, subjectRepository,
-                feedbackRepository, statisticsService, new ExamRules(70, 60));
+                feedbackRepository, statisticsService, new ExamRules(70, 60, 60));
         learner = new User();
         learner.setId(1L);
         learner.setFullName("Test Learner");

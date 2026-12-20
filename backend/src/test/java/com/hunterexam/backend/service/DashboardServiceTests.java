@@ -44,7 +44,7 @@ class DashboardServiceTests {
     @BeforeEach
     void setUp() {
         dashboardService = new DashboardService(userRepository, attemptQuestionRepository,
-                new ExamRules(70, 60));
+                new ExamRules(70, 60, 60));
         user = new User();
         user.setId(1L);
         user.setEmail(EMAIL);
@@ -124,7 +124,7 @@ class DashboardServiceTests {
     void savedResultStaysWhenThePassMarkChanges() {
         // Arrange: 60 of 70 was saved as passed; the pass mark is now 65
         dashboardService = new DashboardService(userRepository, attemptQuestionRepository,
-                new ExamRules(70, 65));
+                new ExamRules(70, 65, 60));
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         when(attemptQuestionRepository.findScoredMockExams(List.of(user))).thenReturn(List.of(
                 new MockExamScore(2L, user.getId(), now.minusDays(1), true, 70L, 60L),

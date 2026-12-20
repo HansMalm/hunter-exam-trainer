@@ -4,7 +4,6 @@ import com.hunterexam.backend.repository.projection.CountedAnswer;
 import com.hunterexam.backend.repository.projection.LastAnswer;
 import com.hunterexam.backend.repository.projection.MockExamScore;
 import com.hunterexam.backend.entity.AttemptQuestion;
-import com.hunterexam.backend.entity.MockExamTiming;
 import com.hunterexam.backend.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -22,7 +21,7 @@ public interface AttemptQuestionRepository extends JpaRepository<AttemptQuestion
      * condition. Every practice answer counts. A mock exam answer counts when
      * the exam was scored, or when it ended without a result and the answer
      * was given within the exam's answer window
-     * ({@link MockExamTiming#ANSWER_WINDOW_MINUTES} minutes from its start).
+     * (up to its answer deadline, {@link AttemptRepository#ANSWER_DEADLINE}).
      * Unanswered rows and answers in exams still open don't count.
      * <p>
      * Every query that counts answers uses this condition, so the statistics
@@ -36,8 +35,7 @@ public interface AttemptQuestionRepository extends JpaRepository<AttemptQuestion
             + " AND (a.type <> com.hunterexam.backend.entity.AttemptType.MOCK_EXAM"
             + " OR a.scored = true"
             + " OR (a.finishedAt IS NOT NULL"
-            + " AND q.answeredAt <= (a.startedAt + "
-            + MockExamTiming.ANSWER_WINDOW_MINUTES + " minute)))) ";
+            + " AND q.answeredAt <=" + AttemptRepository.ANSWER_DEADLINE + "))) ";
 
     // Spring builds the query from the method name: WHERE attempt.id = ? AND question.id = ?
     Optional<AttemptQuestion> findByAttemptIdAndQuestionId(Long attemptId, Long questionId);

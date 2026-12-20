@@ -1,5 +1,6 @@
 package com.hunterexam.backend.service;
 
+import com.hunterexam.backend.domain.ExamRules;
 import com.hunterexam.backend.entity.Attempt;
 import com.hunterexam.backend.entity.AttemptQuestion;
 import com.hunterexam.backend.entity.AttemptType;
@@ -17,6 +18,7 @@ import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
@@ -40,6 +42,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 @DataJpaTest(showSql = false)
 @ActiveProfiles("test")
 @Import(ExamService.class)
+// The test slice skips the app's property scan; ExamService needs the exam rules.
+@EnableConfigurationProperties(ExamRules.class)
 class ExpiredExamCleanupPersistenceTests {
 
     @Autowired ExamService examService;
