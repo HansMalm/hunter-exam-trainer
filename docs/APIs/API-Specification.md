@@ -66,7 +66,7 @@ endpoints are added to this table, not duplicated elsewhere.
 | POST   | /api/practice/attempts/weak | Start a round with the student's weak questions (last answered wrong) | Required |
 | POST   | /api/practice/attempts/{id}/answers | Answer one question in a practice round (checked by the server) | Required |
 | POST   | /api/practice/attempts/{id}/finish | Finish a practice round and get its totals | Required         |
-| POST   | /api/exam/start               | Start a mock exam and receive 70 questions      | Required         |
+| POST   | /api/exam/start               | Start a mock exam and receive its questions     | Required         |
 | POST   | /api/exam/{attemptId}/answer | Save or change one answer in the running mock exam | Required |
 | POST   | /api/exam/submit              | Submit the mock exam; the server scores the saved answers | Required |
 | POST   | /api/exam/{attemptId}/abandon | End the running mock exam without scoring it | Required         |
@@ -160,11 +160,22 @@ A mock exam is stored as an attempt of type `MOCK_EXAM`, in the same tables as
 practice rounds (`attempts` + `attempt_questions`); `attemptId` is the
 exam's id in those tables. The server enforces the time limit from the exam's start.
 
+The exam rules follow the real exam and are settings on the server
+(`application.properties`, overridable by environment variables): the number of
+questions (`app.exam.total-questions`, default 70), the correct answers needed
+to pass (`app.exam.pass-correct-answers`, default 60) and the time limit
+(`app.exam.time-limit-minutes`, default 60). A change applies to exams started
+after it: each exam saves its answer deadline when it starts and its pass/fail
+when it is scored, so results already shown don't change. Exams from before
+these were saved use the earlier fixed rules (70 questions, 60 correct,
+60 minutes + 2 minutes grace).
+
 ### `POST /api/exam/start`
 
-No request body. Creates a mock exam for the logged-in user with 70 random
-questions, stored in the order shown, and returns them without the correct
-answers. `409 Conflict` if there are fewer than 70 questions.
+No request body. Creates a mock exam for the logged-in user with the configured
+number of random questions, stored in the order shown, and returns them without
+the correct answers, together with the time limit in minutes. `409 Conflict` if
+there are fewer questions than that.
 
 Any mock exam of the same student that is still running (tab closed, abandoned
 through the menu, ...) is closed **without scoring it** first, so at most one
@@ -181,7 +192,8 @@ course and are not part of the real theory exam. Practice rounds
   "attemptId": 12,
   "questions": [
     { "id": 5, "questionText": "...", "optionA": "...", "optionB": "...", "optionC": "...", "optionD": "...", "imageUrl": null }
-  ]
+  ],
+  "timeLimitMinutes": 60
 }
 ```
 
@@ -212,13 +224,14 @@ course and are not part of the real theory exam. Practice rounds
   as not correct. The client sends only the exam's id, no answers or question list.
 - Submitting closes the exam (no more answers or submits). Its answers count
   in statistics (see "Counted answers" below).
-- `400` if more than 60 minutes (+ 2 minutes grace) have passed since start: the
+- `400` if the exam's answer deadline (time limit + 2 minutes grace) has passed: the
   exam is closed, but not scored. Its answers given within the time limit still
   count in statistics as usual (see "Counted answers" below). `409` if already
   submitted, `403` if it belongs to another user, `404` if it doesn't exist.
-- `passed` is `true` only when the exam has exactly 70 questions and at least
-  60 are correct (see `ExamScoring` in the backend). The frontend shows
-  "Godkänt" / "Ej godkänt" based on this flag; it never repeats the numbers.
+- `passed` is `true` only when the exam has the configured number of questions
+  and at least the configured number are correct (see `ExamRules` in the
+  backend). It is saved with the exam. The frontend shows "Godkänt" /
+  "Ej godkänt" based on this flag; it never repeats the numbers.
 
 Response:
 
@@ -314,8 +327,8 @@ The statistics are calculated from the stored answers (`attempts`,
 `attempt_questions`), with one shared rule for which answers count.
 
 - **Counted answers:** every answered practice question, and every answer a
-  student gave **within a mock exam's time limit** (start + 60 minutes +
-  2 minutes grace) — no matter whether the exam ends as a scored result
+  student gave **within a mock exam's time limit** (up to its answer
+  deadline: start + time limit + 2 minutes grace) — no matter whether the exam ends as a scored result
   (submitted in time) or without one (abandon, late submit `400`,
   closed by starting the next exam, or ended by the backend after its
   deadline). Such an answer counts exactly once, no matter how often or
@@ -352,11 +365,22 @@ The statistics are calculated from the stored answers (`attempts`,
   ```json
   { "date": "2026-11-23", "percentage": 28, "mastered": 28, "total": 100, "practised": true }
   ```
-- **Dashboard** (`/api/dashboard`): `mockExams`, `averageScore` and
-  `bestScore` from scored mock exams.
+- **Dashboard** (`/api/dashboard`): from scored mock exams, `mockExams` (how
+  many) and the best one (highest score; on a tie the newest):
+  `bestCorrectAnswers` of `bestTotalQuestions`, and `bestPassed`. Without
+  exams: 0, 0 and `false`.
+
+  ```json
+  { "mockExams": 24, "bestCorrectAnswers": 63, "bestTotalQuestions": 70, "bestPassed": true }
+  ```
 - **Recent activity** (`/api/dashboard/recent`): the 5 most recent scored mock
   exams, newest first. `id` is the exam's attempt id; `score` is correct ÷
-  total questions, rounded.
+  total questions, rounded; `passed` is the exam's pass/fail (as on the
+  result page).
+
+  ```json
+  [{ "id": 12, "correctAnswers": 52, "totalQuestions": 70, "score": 74, "passed": false, "completedAt": "2026-12-05T10:15:00" }]
+  ```
 
 ## Practice rounds: request and response
 
