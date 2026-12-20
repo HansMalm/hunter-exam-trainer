@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * Fetch dashboard details.
  * <p>
- * The mock exam cards (number of exams, average and best score) and the
+ * The mock exam cards (number of exams and best score) and the
  * recent mock exams. Both come from scored mock exams only (open and late
  * exams never produce a score).
  */
@@ -49,13 +49,6 @@ public class DashboardService {
 
         List<MockExamScore> exams = attemptQuestionRepository.findScoredMockExams(List.of(user));
 
-        long averageScore = Math.round(
-                exams.stream()
-                        .mapToLong(MockExamScore::score)
-                        .average()
-                        .orElse(0)
-        );
-
         long bestScore = exams.stream()
                 .mapToLong(MockExamScore::score)
                 .max()
@@ -63,7 +56,6 @@ public class DashboardService {
 
         return new DashboardResponse(
                 exams.size(),
-                averageScore,
                 bestScore
         );
     }
