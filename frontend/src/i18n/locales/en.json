@@ -118,11 +118,10 @@
     "detailsError": "Failed to load the overview. Please try again.",
     "noDetails": "The overview is not available.",
     "cardMockExams": "Mock exams",
-    "mockExamCount": "Number",
+    "mockExamCount": "Number: {{count}}",
     "mockExamBest": "Best",
     "mockExamLatest": "Latest result",
-    "cardKnowledge": "Knowledge",
-    "masteredQuestions": "Mastered questions",
+    "cardKnowledge": "Mastered knowledge",
     "noMockExams": "No mock exams yet."
   },
   "statistics": {

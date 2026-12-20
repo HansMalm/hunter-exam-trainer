@@ -118,11 +118,10 @@
     "detailsError": "Kunde inte ladda översikten. Försök igen.",
     "noDetails": "Översikten är inte tillgänglig.",
     "cardMockExams": "Övningsprov",
-    "mockExamCount": "Antal",
+    "mockExamCount": "Antal: {{count}}",
     "mockExamBest": "Bäst",
     "mockExamLatest": "Senaste resultat",
-    "cardKnowledge": "Kunskap",
-    "masteredQuestions": "Behärskade frågor",
+    "cardKnowledge": "Behärskad kunskap",
     "noMockExams": "Inga övningsprov ännu."
   },
   "statistics": {

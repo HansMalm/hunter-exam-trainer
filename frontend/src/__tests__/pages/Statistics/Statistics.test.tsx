@@ -33,7 +33,7 @@ describe("Statistics summary", () => {
         render(<MemoryRouter><Statistics /></MemoryRouter>);
 
         // The progress chart shows the same text when it is empty, so look inside the Kunskap card.
-        const knowledgeCard = (await screen.findByRole("heading", { name: "Kunskap" })).closest(".card") as HTMLElement;
+        const knowledgeCard = (await screen.findByRole("heading", { name: /^Behärskad kunskap/ })).closest(".card") as HTMLElement;
         expect(within(knowledgeCard).getByText("Inga svar ännu.")).toBeInTheDocument();
         expect(screen.queryByText("Starkaste ämne")).not.toBeInTheDocument();
     });
@@ -57,7 +57,7 @@ describe("Statistics summary", () => {
 
         render(<MemoryRouter><Statistics /></MemoryRouter>);
 
-        const summary = await screen.findByRole("heading", { name: "Kunskap" });
+        const summary = await screen.findByRole("heading", { name: /^Behärskad kunskap/ });
         const chart = screen.getByRole("heading", { name: "Din utveckling" });
         // DOCUMENT_POSITION_FOLLOWING: the chart heading comes after the Kunskap heading
         expect(summary.compareDocumentPosition(chart) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

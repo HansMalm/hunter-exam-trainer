@@ -24,18 +24,18 @@ const subjects: SubjectPerformance[] = [
     {subjectId: 2, subjectName: "Viltvård", mastered: 0, total: 5, answered: 1, percentage: 0},
 ];
 
-const cardOf = async (name: string) =>
-    (await screen.findByRole("heading", {name})).closest(".card") as HTMLElement;
+// A card by its title; the heading also holds the card's key number.
+const cardOf = async (title: string) =>
+    (await screen.findByRole("heading", {name: new RegExp(`^${title}`)})).closest(".card") as HTMLElement;
 
 describe("SummaryCards (Statistik)", () => {
     it("shows the share of the whole bank mastered and the strongest and weakest subject", async () => {
         stubDashboard(3);
         render(<SummaryCards subjects={subjects} latestExam={null} />);
 
-        const card = await cardOf("Kunskap");
-        const row = within(card).getByText("Behärskade frågor").closest(".card-row") as HTMLElement;
+        const card = await cardOf("Behärskad kunskap");
 
-        expect(within(row).getByText("22%")).toBeInTheDocument();
+        expect(within(card).getByRole("heading")).toHaveTextContent(/Behärskad kunskap\s*22%/);
         expect(within(card).getByText("Vapen")).toBeInTheDocument();
         const weakest = within(card).getByText("Svagaste ämne").closest(".card-row") as HTMLElement;
         expect(within(weakest).getByText("Viltvård")).toBeInTheDocument();
@@ -47,7 +47,7 @@ describe("SummaryCards (Statistik)", () => {
 
         const card = await cardOf("Övningsprov");
 
-        expect(within(card).getByText("3")).toBeInTheDocument();
+        expect(within(card).getByRole("heading")).toHaveTextContent("Antal: 3");
         expect(within(card).getByText("63 av 70 rätt")).toBeInTheDocument();
         expect(within(card).queryByText("Snitt")).not.toBeInTheDocument();
     });
@@ -62,15 +62,15 @@ describe("SummaryCards (Statistik)", () => {
         expect(within(card).queryByText("0%")).not.toBeInTheDocument();
     });
 
-    it("shows the latest mock exam's score and date in the Övningsprov card", async () => {
+    it("shows the latest mock exam's result, without its date, in the Övningsprov card", async () => {
         stubDashboard(3);
         const latestExam = {id: 7, correctAnswers: 7, totalQuestions: 25, score: 28, passed: false, completedAt: "2026-12-03T10:00:00"};
         render(<SummaryCards subjects={subjects} latestExam={latestExam} />);
 
         const card = await cardOf("Övningsprov");
         expect(within(card).getByText("Senaste resultat")).toBeInTheDocument();
-        const detail = within(card).getByText("3 dec 2026").closest("p") as HTMLElement;
-        expect(detail).toHaveTextContent("7 av 25 rätt");
+        const detail = within(card).getByText("7 av 25 rätt").closest("p") as HTMLElement;
+        expect(within(card).queryByText("3 dec 2026")).not.toBeInTheDocument();
         expect(within(detail).getByRole("img", {name: "Ej godkänt"})).toBeInTheDocument();
     });
 
