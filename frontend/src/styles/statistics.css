@@ -133,10 +133,6 @@
     background: var(--color-danger-bg);
     border: 1px solid var(--color-danger);
 }
-
-.card-row-detail .pass-mark {
-    margin-left: 0.75rem;
-}
 .section-header {
     max-width: var(--chart-card-width); /* week picker above the chart's right edge */
     display: flex;

@@ -68,7 +68,7 @@ describe("SummaryCards (Statistik)", () => {
 
         const card = await cardOf("Övningsprov");
         expect(within(card).getByText("Senaste resultat")).toBeInTheDocument();
-        const detail = within(card).getByText("3 dec").closest("p") as HTMLElement;
+        const detail = within(card).getByText("3 dec 2026").closest("p") as HTMLElement;
         expect(detail).toHaveTextContent("7 av 25 rätt");
         expect(within(detail).getByRole("img", {name: "Ej godkänt"})).toBeInTheDocument();
     });

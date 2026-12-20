@@ -114,7 +114,7 @@ const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
                                 </div>
                                 <p className="card-row-detail detail-text">
                                     <span className="card-row-date">
-                                        {shortDate(latestExam.completedAt, dateLocale(i18n.language), false)}
+                                        {shortDate(latestExam.completedAt, dateLocale(i18n.language))}
                                     </span>
                                     {t("statistics.correctOfTotal", {
                                         correct: latestExam.correctAnswers,
