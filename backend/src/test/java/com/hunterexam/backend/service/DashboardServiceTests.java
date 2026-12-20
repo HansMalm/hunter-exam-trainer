@@ -19,6 +19,7 @@ import java.util.Optional;
 import java.util.stream.LongStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
@@ -100,6 +101,21 @@ class DashboardServiceTests {
         assertEquals(70, recent.getFirst().getTotalQuestions());
         assertEquals(86, recent.getFirst().getScore());   // 60 / 70 = 85.7 %
         assertEquals(now.minusDays(1), recent.getFirst().getCompletedAt());
+    }
+
+    @Test
+    void recentActivityMarksPassedAndFailedExams() {
+        // Arrange: newest exam has 60 of 70 (the pass mark), the one before 59 of 70
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
+        when(attemptQuestionRepository.findScoredMockExams(List.of(user)))
+                .thenReturn(List.of(exam(2, 60, 1), exam(1, 59, 2)));
+
+        // Act
+        List<RecentActivityResponse> recent = dashboardService.getRecentActivity(EMAIL);
+
+        // Assert
+        assertTrue(recent.get(0).isPassed());
+        assertFalse(recent.get(1).isPassed());
     }
 
     @Test
