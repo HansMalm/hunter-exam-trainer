@@ -11,7 +11,7 @@ import com.hunterexam.backend.entity.Question;
 import com.hunterexam.backend.entity.Subject;
 import com.hunterexam.backend.entity.MockExamTiming;
 import com.hunterexam.backend.entity.User;
-import com.hunterexam.backend.domain.ExamScoring;
+import com.hunterexam.backend.domain.ExamRules;
 import com.hunterexam.backend.exception.ConflictException;
 import com.hunterexam.backend.exception.ExamTimeLimitExceededException;
 import com.hunterexam.backend.exception.NotFoundException;
@@ -88,23 +88,26 @@ public class ExamService {
     private final UserRepository userRepository;
     private final AttemptRepository attemptRepository;
     private final AttemptQuestionRepository attemptQuestionRepository;
+    private final ExamRules examRules;
 
     public ExamService(
             QuestionRepository questionRepository,
             UserRepository userRepository,
             AttemptRepository attemptRepository,
-            AttemptQuestionRepository attemptQuestionRepository
+            AttemptQuestionRepository attemptQuestionRepository,
+            ExamRules examRules
     ) {
         this.questionRepository = questionRepository;
         this.userRepository = userRepository;
         this.attemptRepository = attemptRepository;
         this.attemptQuestionRepository = attemptQuestionRepository;
+        this.examRules = examRules;
     }
 
     /**
      * Starts a new mock exam for the given user.
      * <p>
-     * Selects 70 questions at random and stores them as a {@code MOCK_EXAM}
+     * Selects the configured number of questions ({@link ExamRules}) at random and stores them as a {@code MOCK_EXAM}
      * attempt: one {@link AttemptQuestion} row per question, in the order
      * given. Returns them without the correct answers.
      * <p>
@@ -113,7 +116,7 @@ public class ExamService {
      * answers given within the time limit still count.
      *
      * @param email email of the logged-in user
-     * @return the attempt id and the 70 questions
+     * @return the attempt id and the exam's questions
      */
     @Transactional
     public ExamStartResponse startExam(String email) {
@@ -126,7 +129,7 @@ public class ExamService {
                 .filter(question -> !isExcludedFromMockExam(question.getSubject()))
                 .toList());
 
-        if (questions.size() < 70) {
+        if (questions.size() < examRules.totalQuestions()) {
             throw new ConflictException(
                     "Not enough questions available to start the exam."
             );
@@ -146,7 +149,7 @@ public class ExamService {
         // Randomize question order so each exam attempt is different.
         Collections.shuffle(questions);
 
-        List<Question> chosen = questions.stream().limit(70).toList();
+        List<Question> chosen = questions.stream().limit(examRules.totalQuestions()).toList();
 
         // The attempt is the exam itself; its start time is what the
         // server's time limit is measured from.
@@ -401,7 +404,7 @@ public class ExamService {
             incorrectAnswers,
             unanswered,
             score,
-            ExamScoring.isPassed(correctAnswers, totalQuestions)
+            examRules.isPassed(correctAnswers, totalQuestions)
         );
     }
 }

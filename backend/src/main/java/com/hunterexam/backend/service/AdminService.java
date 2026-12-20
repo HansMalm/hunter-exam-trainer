@@ -1,6 +1,6 @@
 package com.hunterexam.backend.service;
 
-import com.hunterexam.backend.domain.ExamScoring;
+import com.hunterexam.backend.domain.ExamRules;
 import com.hunterexam.backend.dto.AdminStatsResponse;
 import com.hunterexam.backend.dto.LearnerProgressResponse;
 import com.hunterexam.backend.dto.LearnerSummaryResponse;
@@ -32,6 +32,7 @@ public class AdminService {
     private final SubjectRepository subjectRepository;
     private final FeedbackRepository feedbackRepository;
     private final StatisticsService statisticsService;
+    private final ExamRules examRules;
 
     public AdminService(
             UserRepository userRepository,
@@ -39,7 +40,8 @@ public class AdminService {
             QuestionRepository questionRepository,
             SubjectRepository subjectRepository,
             FeedbackRepository feedbackRepository,
-            StatisticsService statisticsService
+            StatisticsService statisticsService,
+            ExamRules examRules
     ) {
         this.userRepository = userRepository;
         this.attemptQuestionRepository = attemptQuestionRepository;
@@ -47,6 +49,7 @@ public class AdminService {
         this.subjectRepository = subjectRepository;
         this.feedbackRepository = feedbackRepository;
         this.statisticsService = statisticsService;
+        this.examRules = examRules;
     }
 
     /**
@@ -176,7 +179,7 @@ public class AdminService {
                 .max()
                 .orElse(0);
 
-        boolean latestPassed = ExamScoring.isPassed(latest.correct(), latest.total());
+        boolean latestPassed = examRules.isPassed(latest.correct(), latest.total());
 
         return new MockExamSummary(
                 examScores.size(),

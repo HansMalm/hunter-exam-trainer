@@ -1,5 +1,6 @@
 package com.hunterexam.backend.service;
 
+import com.hunterexam.backend.domain.ExamRules;
 import com.hunterexam.backend.dto.AdminStatsResponse;
 import com.hunterexam.backend.dto.LearnerProgressResponse;
 import com.hunterexam.backend.dto.LearnerSummaryResponse;
@@ -52,7 +53,7 @@ class AdminServiceTests {
     void setUp() {
         adminService = new AdminService(userRepository, attemptQuestionRepository,
                 questionRepository, subjectRepository,
-                feedbackRepository, statisticsService);
+                feedbackRepository, statisticsService, new ExamRules(70, 60));
         learner = new User();
         learner.setId(1L);
         learner.setFullName("Test Learner");

@@ -1,6 +1,6 @@
 package com.hunterexam.backend.service;
 
-import com.hunterexam.backend.domain.ExamScoring;
+import com.hunterexam.backend.domain.ExamRules;
 import com.hunterexam.backend.dto.DashboardResponse;
 import com.hunterexam.backend.dto.RecentActivityResponse;
 import com.hunterexam.backend.entity.User;
@@ -25,13 +25,16 @@ public class DashboardService {
 
     private final UserRepository userRepository;
     private final AttemptQuestionRepository attemptQuestionRepository;
+    private final ExamRules examRules;
 
     public DashboardService(
             UserRepository userRepository,
-            AttemptQuestionRepository attemptQuestionRepository
+            AttemptQuestionRepository attemptQuestionRepository,
+            ExamRules examRules
     ) {
         this.userRepository = userRepository;
         this.attemptQuestionRepository = attemptQuestionRepository;
+        this.examRules = examRules;
     }
 
     /**
@@ -67,7 +70,7 @@ public class DashboardService {
 
     /**
      * The user's 5 most recent scored mock exams. The id is the exam's attempt id.
-     * Pass/fail comes from {@link ExamScoring}, the same rule as the result page.
+     * Pass/fail comes from {@link ExamRules}, the same rule as the result page.
      *
      * @param email user's email id
      * @return the list of recent activity response
@@ -84,7 +87,7 @@ public class DashboardService {
                         exam.correct(),
                         exam.total(),
                         exam.score(),
-                        ExamScoring.isPassed(exam.correct(), exam.total()),
+                        examRules.isPassed(exam.correct(), exam.total()),
                         exam.finishedAt()
                 ))
                 .toList();

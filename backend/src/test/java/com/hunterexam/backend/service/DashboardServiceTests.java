@@ -1,5 +1,6 @@
 package com.hunterexam.backend.service;
 
+import com.hunterexam.backend.domain.ExamRules;
 import com.hunterexam.backend.dto.DashboardResponse;
 import com.hunterexam.backend.dto.RecentActivityResponse;
 import com.hunterexam.backend.entity.User;
@@ -42,7 +43,8 @@ class DashboardServiceTests {
 
     @BeforeEach
     void setUp() {
-        dashboardService = new DashboardService(userRepository, attemptQuestionRepository);
+        dashboardService = new DashboardService(userRepository, attemptQuestionRepository,
+                new ExamRules(70, 60));
         user = new User();
         user.setId(1L);
         user.setEmail(EMAIL);

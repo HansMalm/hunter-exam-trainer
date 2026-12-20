@@ -1,6 +1,6 @@
 package com.hunterexam.backend.service;
 
-import com.hunterexam.backend.domain.ExamScoring;
+import com.hunterexam.backend.domain.ExamRules;
 import com.hunterexam.backend.dto.ExamSubmitResponse;
 import com.hunterexam.backend.dto.ExamStartResponse;
 import com.hunterexam.backend.dto.ExamSubmitRequest;
@@ -67,6 +67,7 @@ class ExamServiceTests {
     @Mock AttemptRepository attemptRepository;
     @Mock AttemptQuestionRepository attemptQuestionRepository;
 
+    private final ExamRules examRules = new ExamRules(70, 60);
     private ExamService examService;
     private User user;
     private Subject subject;
@@ -74,7 +75,7 @@ class ExamServiceTests {
     @BeforeEach
     void setUp() {
         examService = new ExamService(questionRepository,
-            userRepository, attemptRepository, attemptQuestionRepository);
+            userRepository, attemptRepository, attemptQuestionRepository, examRules);
         user = new User();
         user.setEmail(EMAIL);
         ReflectionTestUtils.setField(user, "id", 1L);
@@ -657,7 +658,7 @@ class ExamServiceTests {
     void submitResponseIncludesPassedFlag() {
         // The mock has 4 questions, so this exam can't reach 70 passed must
         // be false even with all answers correct. Proves the flag is computed
-        // through ExamScoring.isPassed and that it's on the DTO.
+        // through ExamRules.isPassed and that it's on the DTO.
         givenOpenExamWith(
             List.of(question(1), question(2), question(3), question(4)),
             Map.of(1L, "B", 2L, "B", 3L, "B", 4L, "B")
@@ -669,7 +670,7 @@ class ExamServiceTests {
             "a 4-question exam can never reach the 60-of-70 pass mark");
         // Belt and braces: the flag matches the shared rule for these numbers.
         assertEquals(
-            ExamScoring.isPassed(result.getCorrectAnswers(), result.getTotalQuestions()),
+            examRules.isPassed(result.getCorrectAnswers(), result.getTotalQuestions()),
             result.isPassed()
         );
     }
