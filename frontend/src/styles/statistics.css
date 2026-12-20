@@ -136,9 +136,17 @@
 .section-header {
     max-width: var(--chart-card-width); /* week picker above the chart's right edge */
     display: flex;
+    flex-wrap: wrap; /* on a narrow screen the picker goes under the title */
     justify-content: space-between;
     align-items: center;
+    gap: 0.5rem 1rem;
     margin-bottom: 1rem;
+}
+
+/* The title keeps one line, so the whole picker moves down instead of
+   the title breaking ("Din / utveckling"). */
+.section-header h2 {
+    white-space: nowrap;
 }
 
 .weeks-select {

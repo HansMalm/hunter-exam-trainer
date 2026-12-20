@@ -146,7 +146,7 @@
     "noRecentResults": "Inga senaste resultat ännu.",
     "correctOfTotal": "{{correct}} av {{total}} rätt",
     "strongestSubject": "Starkaste ämne",
-    "needsImprovement": "Behöver förbättras",
+    "weakestSubject": "Svagaste ämne",
     "errorRecent": "Kunde inte ladda senaste resultat. Försök igen.",
     "errorSubject": "Kunde inte ladda ämnesprestationer. Försök igen.",
     "errorProgress": "Kunde inte ladda framsteg över tid. Försök igen."

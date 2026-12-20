@@ -37,7 +37,8 @@ describe("SummaryCards (Statistik)", () => {
 
         expect(within(row).getByText("22%")).toBeInTheDocument();
         expect(within(card).getByText("Vapen")).toBeInTheDocument();
-        expect(within(card).getByText("Viltvård")).toBeInTheDocument();
+        const weakest = within(card).getByText("Svagaste ämne").closest(".card-row") as HTMLElement;
+        expect(within(weakest).getByText("Viltvård")).toBeInTheDocument();
     });
 
     it("groups the mock exam numbers in the Övningsprov card", async () => {

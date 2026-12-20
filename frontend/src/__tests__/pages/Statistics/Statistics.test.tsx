@@ -47,7 +47,7 @@ describe("Statistics summary", () => {
         render(<MemoryRouter><Statistics /></MemoryRouter>);
 
         expect(await screen.findByText("Starkaste ämne")).toBeInTheDocument();
-        expect(screen.queryByText("Behöver förbättras")).not.toBeInTheDocument();
+        expect(screen.queryByText("Svagaste ämne")).not.toBeInTheDocument();
     });
 
     it("shows the Kunskap card before the development chart", async () => {

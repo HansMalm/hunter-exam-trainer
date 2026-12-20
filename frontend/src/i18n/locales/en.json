@@ -146,7 +146,7 @@
     "noRecentResults": "No recent results yet.",
     "correctOfTotal": "{{correct}} of {{total}} correct",
     "strongestSubject": "Strongest subject",
-    "needsImprovement": "Needs improvement",
+    "weakestSubject": "Weakest subject",
     "errorRecent": "Failed to load recent results. Please try again.",
     "errorSubject": "Failed to load subject performance. Please try again.",
     "errorProgress": "Failed to load progress over time. Please try again."

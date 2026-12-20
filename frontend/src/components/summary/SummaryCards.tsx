@@ -1,7 +1,7 @@
 import Card from "../common/Card.tsx";
 import "../../styles/summary-cards.css";
 import "../../styles/statistics.css";
-import {useEffect, useState} from "react";
+import {type ReactNode, useEffect, useState} from "react";
 import {useTranslation} from "react-i18next";
 import {Check, X} from "lucide-react";
 import apiClient from "../../api/apiClient.ts";
@@ -24,8 +24,26 @@ const masteredPercentage = (subjects: SubjectPerformance[]): number | null => {
     return total === 0 ? null : Math.round((mastered / total) * 100);
 };
 
+interface RowProps {
+    label: string;
+    /** The value on its own line under the label, for values that can be long. */
+    stacked?: boolean;
+    /** The value; a row without one is a label only. */
+    children?: ReactNode;
+}
+
+/** One line of a card: a label and its value. */
+const Row = ({label, stacked = false, children}: RowProps) => (
+    <div className={stacked ? "card-row card-row--stacked" : "card-row"}>
+        <span>{label}</span>
+        {children !== undefined && <span>{children}</span>}
+    </div>
+);
+
 const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
     const {t, i18n} = useTranslation();
+    const correctOfTotal = (correct: number, total: number) =>
+        t("statistics.correctOfTotal", {correct, total});
     const [data, setData] = useState<DashboardInfo | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
@@ -67,24 +85,22 @@ const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
 
     return (
         <div className="summary-cards">
+            {/* Knowledge: every value under its label (subject names vary in length). */}
             <Card title={t("summary.cardKnowledge")}>
-                <div className="card-row">
-                    <span>{t("summary.masteredQuestions")}</span>
-                    <span>{percentage === null ? "–" : `${percentage}%`}</span>
-                </div>
+                <Row label={t("summary.masteredQuestions")} stacked>
+                    {percentage === null ? "–" : `${percentage}%`}
+                </Row>
                 {summary === null ? (
                     <p className="card-empty">{t("statistics.noSubjectPerformance")}</p>
                 ) : (
                     <>
-                        <div className="card-row">
-                            <span>{t("statistics.strongestSubject")}</span>
-                            <span>{summary.strongest.subjectName}</span>
-                        </div>
+                        <Row label={t("statistics.strongestSubject")} stacked>
+                            {summary.strongest.subjectName}
+                        </Row>
                         {summary.weakest && (
-                            <div className="card-row">
-                                <span>{t("statistics.needsImprovement")}</span>
-                                <span>{summary.weakest.subjectName}</span>
-                            </div>
+                            <Row label={t("statistics.weakestSubject")} stacked>
+                                {summary.weakest.subjectName}
+                            </Row>
                         )}
                     </>
                 )}
@@ -94,32 +110,18 @@ const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
                     <p className="card-empty">{t("summary.noMockExams")}</p>
                 ) : (
                     <>
-                        <div className="card-row">
-                            <span>{t("summary.mockExamCount")}</span>
-                            <span>{data.mockExams}</span>
-                        </div>
-                        <div className="card-row">
-                            <span>{t("summary.mockExamBest")}</span>
-                            <span>
-                                {t("statistics.correctOfTotal", {
-                                    correct: data.bestCorrectAnswers,
-                                    total: data.bestTotalQuestions,
-                                })}
-                            </span>
-                        </div>
+                        <Row label={t("summary.mockExamCount")}>{data.mockExams}</Row>
+                        <Row label={t("summary.mockExamBest")}>
+                            {correctOfTotal(data.bestCorrectAnswers, data.bestTotalQuestions)}
+                        </Row>
                         {latestExam && (
                             <>
-                                <div className="card-row">
-                                    <span>{t("summary.mockExamLatest")}</span>
-                                </div>
+                                <Row label={t("summary.mockExamLatest")} />
                                 <p className="card-row-detail detail-text">
                                     <span className="card-row-date">
                                         {shortDate(latestExam.completedAt, dateLocale(i18n.language))}
                                     </span>
-                                    {t("statistics.correctOfTotal", {
-                                        correct: latestExam.correctAnswers,
-                                        total: latestExam.totalQuestions,
-                                    })}
+                                    {correctOfTotal(latestExam.correctAnswers, latestExam.totalQuestions)}
                                     <span
                                         className={`pass-mark ${latestExam.passed ? "pass-mark--passed" : "pass-mark--failed"}`}
                                         role="img"

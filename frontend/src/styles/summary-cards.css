@@ -40,6 +40,20 @@
     font-weight: 700;
 }
 
+/* A row whose value can be long (a subject name): the value goes on its
+   own line under the label, right-aligned like the card's other values. */
+.summary-cards .card-row--stacked {
+    flex-direction: column;
+    align-items: stretch; /* full-width spans (the rows' baseline would shrink them to the left) */
+    gap: 0;
+}
+
+/* Full width when stacked, so the label needs its own alignment (the card's
+   content is centred by default, .card-content). */
+.summary-cards .card-row--stacked span:first-child {
+    text-align: left;
+}
+
 /* Detail line under a row, laid out like a row in the latest results
    list: the date on the left, the rest on the right. Same colour as the
    card's numbers; size from .detail-text. */
