@@ -127,7 +127,6 @@
   },
   "statistics": {
     "title": "Statistik",
-    "subtitle": "Dina framsteg.",
     "progressOverTimeTitle": "Din utveckling",
     "progressOverTimeDescription": "Andel av hela frågebanken som du behärskat vid dagens slut. Punkterna visar när du övat – tryck i diagrammet för detaljer.",
     "weeksRangeAria": "Tidsintervall för framsteg över tid",

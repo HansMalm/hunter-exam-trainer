@@ -9,49 +9,32 @@
     justify-content: flex-start;
 }
 
-/* Label and value share one text line (baseline): the label is smaller, so
-   aligned by their tops it would sit higher than the value. The label stays
-   on one line; a long value (a subject name) wraps right-aligned, a single
-   long word too, instead of sticking out of the card. */
+/* A row: the label, and its value on the line under it, right-aligned.
+   Values vary in length (a subject name), so each gets the full width; a
+   single long word wraps instead of sticking out of the card. The spans
+   stretch to full width, so both need their own alignment (the card's
+   content is centred by default, .card-content). */
 .summary-cards .card-row {
-    align-items: baseline;
+    flex-direction: column;
+    gap: 0;
 }
 
+/* Labels: small brass capitals. A row with only a label keeps this style. */
 .summary-cards .card-row span:first-child {
-    white-space: nowrap;
-}
-
-.summary-cards .card-row span:last-child:not(:first-child) {
-    text-align: right;
-    overflow-wrap: anywhere;
-}
-
-/* Labels: small brass capitals. Numbers: moderate size. A row with only a
-   label (no number) keeps the label style: :not(:first-child). */
-.summary-cards .card-row span:first-child {
+    text-align: left;
     color: var(--color-label);
     font-size: 0.85rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
 
+/* Values: moderate size, right-aligned. :not(:first-child) leaves a
+   label-only row alone. */
 .summary-cards .card-row span:last-child:not(:first-child) {
+    text-align: right;
+    overflow-wrap: anywhere;
     font-size: 1.1rem;
     font-weight: 700;
-}
-
-/* A row whose value can be long (a subject name): the value goes on its
-   own line under the label, right-aligned like the card's other values. */
-.summary-cards .card-row--stacked {
-    flex-direction: column;
-    align-items: stretch; /* full-width spans (the rows' baseline would shrink them to the left) */
-    gap: 0;
-}
-
-/* Full width when stacked, so the label needs its own alignment (the card's
-   content is centred by default, .card-content). */
-.summary-cards .card-row--stacked span:first-child {
-    text-align: left;
 }
 
 /* Detail line under a row, laid out like a row in the latest results

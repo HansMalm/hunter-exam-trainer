@@ -127,7 +127,6 @@
   },
   "statistics": {
     "title": "Statistics",
-    "subtitle": "Your progress.",
     "progressOverTimeTitle": "Your learning curve",
     "progressOverTimeDescription": "Share of the whole question bank you had mastered by the end of the day. The dots show when you practised – tap the chart for details.",
     "weeksRangeAria": "Time range for progress over time",

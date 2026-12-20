@@ -96,10 +96,7 @@ const Statistics = () => {
 
     return (
         <div className="statistics">
-            <PageTitle
-                title={t("statistics.title")}
-                subtitle={t("statistics.subtitle")}
-            />
+            <PageTitle title={t("statistics.title")} />
             <SummaryCards
                 subjects={isLoadingProgress || progressError ? null : subjectPerformance}
                 latestExam={recentActivities[0] ?? null}

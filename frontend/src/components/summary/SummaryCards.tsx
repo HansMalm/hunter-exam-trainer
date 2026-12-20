@@ -26,15 +26,13 @@ const masteredPercentage = (subjects: SubjectPerformance[]): number | null => {
 
 interface RowProps {
     label: string;
-    /** The value on its own line under the label, for values that can be long. */
-    stacked?: boolean;
     /** The value; a row without one is a label only. */
     children?: ReactNode;
 }
 
-/** One line of a card: a label and its value. */
-const Row = ({label, stacked = false, children}: RowProps) => (
-    <div className={stacked ? "card-row card-row--stacked" : "card-row"}>
+/** One row of a card: a label, and its value on the line under it. */
+const Row = ({label, children}: RowProps) => (
+    <div className="card-row">
         <span>{label}</span>
         {children !== undefined && <span>{children}</span>}
     </div>
@@ -85,20 +83,19 @@ const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
 
     return (
         <div className="summary-cards">
-            {/* Knowledge: every value under its label (subject names vary in length). */}
             <Card title={t("summary.cardKnowledge")}>
-                <Row label={t("summary.masteredQuestions")} stacked>
+                <Row label={t("summary.masteredQuestions")}>
                     {percentage === null ? "–" : `${percentage}%`}
                 </Row>
                 {summary === null ? (
                     <p className="card-empty">{t("statistics.noSubjectPerformance")}</p>
                 ) : (
                     <>
-                        <Row label={t("statistics.strongestSubject")} stacked>
+                        <Row label={t("statistics.strongestSubject")}>
                             {summary.strongest.subjectName}
                         </Row>
                         {summary.weakest && (
-                            <Row label={t("statistics.weakestSubject")} stacked>
+                            <Row label={t("statistics.weakestSubject")}>
                                 {summary.weakest.subjectName}
                             </Row>
                         )}
