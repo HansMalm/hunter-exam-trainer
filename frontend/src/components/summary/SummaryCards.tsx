@@ -37,6 +37,22 @@ const Row = ({label, children}: RowProps) => (
     </div>
 );
 
+/** Pass/fail as a check or a cross; the label says it in words for screen readers. */
+const PassMark = ({passed}: {passed: boolean}) => {
+    const {t} = useTranslation();
+    return (
+        <span
+            className={`pass-mark ${passed ? "pass-mark--passed" : "pass-mark--failed"}`}
+            role="img"
+            aria-label={passed ? t("result.passed") : t("result.failed")}
+        >
+            {passed
+                ? <Check size={14} strokeWidth={3} aria-hidden="true" />
+                : <X size={14} strokeWidth={3} aria-hidden="true" />}
+        </span>
+    );
+};
+
 const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
     const {t} = useTranslation();
     const correctOfTotal = (correct: number, total: number) =>
@@ -111,22 +127,14 @@ const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
                     <>
                         <Row label={t("summary.mockExamBest")}>
                             {correctOfTotal(data.bestCorrectAnswers, data.bestTotalQuestions)}
+                            <PassMark passed={data.bestPassed} />
                         </Row>
                         {latestExam && (
                             <>
-                                <Row label={t("summary.mockExamLatest")} />
-                                <p className="card-row-detail">
-                                    <span
-                                        className={`pass-mark ${latestExam.passed ? "pass-mark--passed" : "pass-mark--failed"}`}
-                                        role="img"
-                                        aria-label={latestExam.passed ? t("result.passed") : t("result.failed")}
-                                    >
-                                        {latestExam.passed
-                                            ? <Check size={14} strokeWidth={3} aria-hidden="true" />
-                                            : <X size={14} strokeWidth={3} aria-hidden="true" />}
-                                    </span>
+                                <Row label={t("summary.mockExamLatest")}>
                                     {correctOfTotal(latestExam.correctAnswers, latestExam.totalQuestions)}
-                                </p>
+                                    <PassMark passed={latestExam.passed} />
+                                </Row>
                             </>
                         )}
                     </>

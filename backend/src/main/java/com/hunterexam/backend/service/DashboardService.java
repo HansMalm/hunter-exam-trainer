@@ -60,7 +60,8 @@ public class DashboardService {
         return new DashboardResponse(
                 exams.size(),
                 best.map(MockExamScore::correct).orElse(0L),
-                best.map(MockExamScore::total).orElse(0L)
+                best.map(MockExamScore::total).orElse(0L),
+                best.map(exam -> exam.isPassed(examRules)).orElse(false)
         );
     }
 

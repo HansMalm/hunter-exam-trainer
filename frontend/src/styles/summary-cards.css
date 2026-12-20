@@ -19,6 +19,12 @@
     gap: 0;
 }
 
+/* More space between rows than between a label and its value, so each
+   value reads as belonging to its own label. */
+.summary-cards .card-row + .card-row {
+    margin-top: 0.5rem;
+}
+
 /* Labels: small brass capitals. A row with only a label keeps this style. */
 .summary-cards .card-row span:first-child {
     text-align: left;
@@ -37,17 +43,9 @@
     font-weight: 700;
 }
 
-/* Detail line under a row (a value with more than text, e.g. a result and
-   its pass/fail mark): on the right, in the same style as the values. */
-.summary-cards .card-row-detail {
-    margin: -0.25rem 0 0;
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 0.75rem;
-    color: var(--color-accent);
-    font-size: 1.1rem;
-    font-weight: 700;
+/* A pass/fail mark after a value, e.g. "18 av 70 rätt ✓". */
+.summary-cards .card-row .pass-mark {
+    margin-left: 0.75rem;
 }
 
 /* "No results yet" inside a card: ordinary text, like the empty lists

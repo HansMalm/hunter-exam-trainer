@@ -4,6 +4,7 @@ export interface DashboardInfo {
     // The best mock exam: correct answers out of its questions.
     bestCorrectAnswers: number;
     bestTotalQuestions: number;
+    bestPassed: boolean;
 }
 
 export interface RecentActivity {

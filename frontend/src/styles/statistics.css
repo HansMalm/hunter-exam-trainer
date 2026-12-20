@@ -139,7 +139,7 @@
     flex-wrap: wrap; /* on a narrow screen the picker goes under the title */
     justify-content: space-between;
     align-items: center;
-    gap: 0.5rem 1rem;
+    gap: 0.5rem;
     margin-bottom: 1rem;
 }
 

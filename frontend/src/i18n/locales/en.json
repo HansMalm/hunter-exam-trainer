@@ -119,7 +119,7 @@
     "noDetails": "The overview is not available.",
     "cardMockExams": "Mock exams",
     "mockExamCount": "Number: {{count}}",
-    "mockExamBest": "Best",
+    "mockExamBest": "Best result",
     "mockExamLatest": "Latest result",
     "cardKnowledge": "Mastered knowledge",
     "noMockExams": "No mock exams yet."

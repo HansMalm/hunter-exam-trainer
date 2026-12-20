@@ -69,6 +69,7 @@ class DashboardServiceTests {
         assertEquals(2, cards.getMockExams());
         assertEquals(63, cards.getBestCorrectAnswers());
         assertEquals(70, cards.getBestTotalQuestions());
+        assertTrue(cards.isBestPassed());   // 63 of 70 is above the pass mark
     }
 
     @Test
@@ -80,6 +81,7 @@ class DashboardServiceTests {
         assertEquals(0, cards.getMockExams());
         assertEquals(0, cards.getBestCorrectAnswers());
         assertEquals(0, cards.getBestTotalQuestions());
+        assertFalse(cards.isBestPassed());
     }
 
     @Test

@@ -9,7 +9,7 @@ afterEach(() => {
 });
 
 const stubDashboard = (mockExams: number) => {
-    const body = {mockExams, bestCorrectAnswers: mockExams ? 63 : 0, bestTotalQuestions: mockExams ? 70 : 0};
+    const body = {mockExams, bestCorrectAnswers: mockExams ? 63 : 0, bestTotalQuestions: mockExams ? 70 : 0, bestPassed: mockExams > 0};
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
         new Response(JSON.stringify(body), {
             status: 200,
@@ -69,19 +69,24 @@ describe("SummaryCards (Statistik)", () => {
 
         const card = await cardOf("Övningsprov");
         expect(within(card).getByText("Senaste resultat")).toBeInTheDocument();
-        const detail = within(card).getByText("7 av 25 rätt").closest("p") as HTMLElement;
+        const detail = within(card).getByText("Senaste resultat").closest(".card-row") as HTMLElement;
+        expect(detail).toHaveTextContent("7 av 25 rätt");
         expect(within(card).queryByText("3 dec 2026")).not.toBeInTheDocument();
         expect(within(detail).getByRole("img", {name: "Ej godkänt"})).toBeInTheDocument();
     });
 
-    it("shows when the latest mock exam was not passed", async () => {
+    it("shows pass/fail for the best and the latest mock exam", async () => {
         stubDashboard(3);
         const latestExam = {id: 7, correctAnswers: 59, totalQuestions: 70, score: 84, passed: false, completedAt: "2026-12-03T10:00:00"};
         render(<SummaryCards subjects={subjects} latestExam={latestExam} />);
 
         const card = await cardOf("Övningsprov");
+        // The best exam (63 of 70) passed; the latest one did not.
+        const best = within(card).getByText("Bäst resultat").closest(".card-row") as HTMLElement;
+        const latest = within(card).getByText("Senaste resultat").closest(".card-row") as HTMLElement;
 
-        expect(within(card).getByRole("img", {name: "Ej godkänt"})).toBeInTheDocument();
-        expect(within(card).queryByRole("img", {name: "Godkänt"})).not.toBeInTheDocument();
+        expect(within(best).getByRole("img", {name: "Godkänt"})).toBeInTheDocument();
+        expect(within(latest).getByRole("img", {name: "Ej godkänt"})).toBeInTheDocument();
+        expect(within(latest).queryByRole("img", {name: "Godkänt"})).not.toBeInTheDocument();
     });
 });
