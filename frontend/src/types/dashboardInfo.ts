@@ -1,7 +1,9 @@
 export interface DashboardInfo {
 
     mockExams: number;
-    bestScore: number;
+    // The best mock exam: correct answers out of its questions.
+    bestCorrectAnswers: number;
+    bestTotalQuestions: number;
 }
 
 export interface RecentActivity {
@@ -10,5 +12,7 @@ export interface RecentActivity {
     correctAnswers: number;
     totalQuestions: number;
     score: number;
+    // Pass/fail, decided by the server's exam rules.
+    passed: boolean;
     completedAt: string;
 }

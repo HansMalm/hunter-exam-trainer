@@ -106,14 +106,36 @@
     border-bottom: none;
 }
 
-.recent-result-score {
-    font-weight: 700;
-    font-size: 1rem;
-    color: var(--color-accent);
-}
-
 .recent-result-date {
     flex: 1;
+}
+
+/* Pass/fail of a mock exam: a check or a cross in a circle, in the same
+   green and wine as the result page. The shape reads without colour too. */
+.pass-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    color: var(--color-text);
+    vertical-align: middle;
+}
+
+.pass-mark--passed {
+    background: var(--color-success-bg);
+    border: 1px solid var(--color-success);
+}
+
+.pass-mark--failed {
+    background: var(--color-danger-bg);
+    border: 1px solid var(--color-danger);
+}
+
+.card-row-detail .pass-mark {
+    margin-left: 0.75rem;
 }
 .section-header {
     max-width: var(--chart-card-width); /* week picker above the chart's right edge */

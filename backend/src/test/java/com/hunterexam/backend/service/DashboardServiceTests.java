@@ -67,7 +67,8 @@ class DashboardServiceTests {
 
         // Assert
         assertEquals(2, cards.getMockExams());
-        assertEquals(90, cards.getBestScore());
+        assertEquals(63, cards.getBestCorrectAnswers());
+        assertEquals(70, cards.getBestTotalQuestions());
     }
 
     @Test
@@ -77,7 +78,8 @@ class DashboardServiceTests {
         DashboardResponse cards = dashboardService.getDashboard(EMAIL);
 
         assertEquals(0, cards.getMockExams());
-        assertEquals(0, cards.getBestScore());
+        assertEquals(0, cards.getBestCorrectAnswers());
+        assertEquals(0, cards.getBestTotalQuestions());
     }
 
     @Test

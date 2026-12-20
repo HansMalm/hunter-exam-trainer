@@ -9,7 +9,7 @@ afterEach(() => {
 });
 
 const stubDashboard = (mockExams: number) => {
-    const body = {mockExams, bestScore: mockExams ? 90 : 0};
+    const body = {mockExams, bestCorrectAnswers: mockExams ? 63 : 0, bestTotalQuestions: mockExams ? 70 : 0};
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
         new Response(JSON.stringify(body), {
             status: 200,
@@ -47,7 +47,7 @@ describe("SummaryCards (Statistik)", () => {
         const card = await cardOf("Övningsprov");
 
         expect(within(card).getByText("3")).toBeInTheDocument();
-        expect(within(card).getByText("90%")).toBeInTheDocument();
+        expect(within(card).getByText("63 av 70 rätt")).toBeInTheDocument();
         expect(within(card).queryByText("Snitt")).not.toBeInTheDocument();
     });
 
@@ -63,14 +63,24 @@ describe("SummaryCards (Statistik)", () => {
 
     it("shows the latest mock exam's score and date in the Övningsprov card", async () => {
         stubDashboard(3);
-        const latestExam = {id: 7, correctAnswers: 7, totalQuestions: 25, score: 28, completedAt: "2026-12-03T10:00:00"};
+        const latestExam = {id: 7, correctAnswers: 7, totalQuestions: 25, score: 28, passed: false, completedAt: "2026-12-03T10:00:00"};
         render(<SummaryCards subjects={subjects} latestExam={latestExam} />);
 
         const card = await cardOf("Övningsprov");
-        const row = within(card).getByText("Senaste resultat").closest(".card-row") as HTMLElement;
-
-        expect(within(row).getByText("28%")).toBeInTheDocument();
+        expect(within(card).getByText("Senaste resultat")).toBeInTheDocument();
         const detail = within(card).getByText("3 dec").closest("p") as HTMLElement;
         expect(detail).toHaveTextContent("7 av 25 rätt");
+        expect(within(detail).getByRole("img", {name: "Ej godkänt"})).toBeInTheDocument();
+    });
+
+    it("shows when the latest mock exam was not passed", async () => {
+        stubDashboard(3);
+        const latestExam = {id: 7, correctAnswers: 59, totalQuestions: 70, score: 84, passed: false, completedAt: "2026-12-03T10:00:00"};
+        render(<SummaryCards subjects={subjects} latestExam={latestExam} />);
+
+        const card = await cardOf("Övningsprov");
+
+        expect(within(card).getByRole("img", {name: "Ej godkänt"})).toBeInTheDocument();
+        expect(within(card).queryByRole("img", {name: "Godkänt"})).not.toBeInTheDocument();
     });
 });

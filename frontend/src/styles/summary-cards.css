@@ -21,12 +21,13 @@
     white-space: nowrap;
 }
 
-.summary-cards .card-row span:last-child {
+.summary-cards .card-row span:last-child:not(:first-child) {
     text-align: right;
     overflow-wrap: anywhere;
 }
 
-/* Labels: small brass capitals. Numbers: moderate size. */
+/* Labels: small brass capitals. Numbers: moderate size. A row with only a
+   label (no number) keeps the label style: :not(:first-child). */
 .summary-cards .card-row span:first-child {
     color: var(--color-label);
     font-size: 0.85rem;
@@ -34,16 +35,17 @@
     letter-spacing: 0.06em;
 }
 
-.summary-cards .card-row span:last-child {
+.summary-cards .card-row span:last-child:not(:first-child) {
     font-size: 1.1rem;
     font-weight: 700;
 }
 
-/* Detail line under a row, right-aligned under the row's number
-   (colour and size from .detail-text). */
+/* Detail line under a row, right-aligned under the row's number. Same
+   colour as the card's numbers; size from .detail-text. */
 .summary-cards .card-row-detail {
     margin: -0.25rem 0 0;
     text-align: right;
+    color: var(--color-accent);
 }
 
 /* "No results yet" inside a card: ordinary text, like the empty lists

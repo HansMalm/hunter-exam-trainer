@@ -10,7 +10,9 @@ import com.hunterexam.backend.repository.UserRepository;
 import com.hunterexam.backend.repository.projection.MockExamScore;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 
 /**
@@ -49,14 +51,16 @@ public class DashboardService {
 
         List<MockExamScore> exams = attemptQuestionRepository.findScoredMockExams(List.of(user));
 
-        long bestScore = exams.stream()
-                .mapToLong(MockExamScore::score)
-                .max()
-                .orElse(0);
+        // The best exam is the one with the highest score (percentage), so an
+        // exam with a different question count compares fairly. On a tie, the
+        // newest (the list is newest first, and max keeps the first).
+        Optional<MockExamScore> best = exams.stream()
+                .max(Comparator.comparingLong(MockExamScore::score));
 
         return new DashboardResponse(
                 exams.size(),
-                bestScore
+                best.map(MockExamScore::correct).orElse(0L),
+                best.map(MockExamScore::total).orElse(0L)
         );
     }
 

@@ -1,7 +1,9 @@
 import Card from "../common/Card.tsx";
 import "../../styles/summary-cards.css";
+import "../../styles/statistics.css";
 import {useEffect, useState} from "react";
 import {useTranslation} from "react-i18next";
+import {Check, X} from "lucide-react";
 import apiClient from "../../api/apiClient.ts";
 import type {DashboardInfo, RecentActivity} from "../../types/dashboardInfo.ts";
 import {dateLocale, shortDate} from "../../utils/chartDates.ts";
@@ -98,13 +100,17 @@ const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
                         </div>
                         <div className="card-row">
                             <span>{t("summary.mockExamBest")}</span>
-                            <span>{data.bestScore}%</span>
+                            <span>
+                                {t("statistics.correctOfTotal", {
+                                    correct: data.bestCorrectAnswers,
+                                    total: data.bestTotalQuestions,
+                                })}
+                            </span>
                         </div>
                         {latestExam && (
                             <>
                                 <div className="card-row">
                                     <span>{t("summary.mockExamLatest")}</span>
-                                    <span>{latestExam.score}%</span>
                                 </div>
                                 <p className="card-row-detail detail-text">
                                     <span className="card-row-date">
@@ -114,6 +120,15 @@ const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
                                         correct: latestExam.correctAnswers,
                                         total: latestExam.totalQuestions,
                                     })}
+                                    <span
+                                        className={`pass-mark ${latestExam.passed ? "pass-mark--passed" : "pass-mark--failed"}`}
+                                        role="img"
+                                        aria-label={latestExam.passed ? t("result.passed") : t("result.failed")}
+                                    >
+                                        {latestExam.passed
+                                            ? <Check size={14} strokeWidth={3} aria-hidden="true" />
+                                            : <X size={14} strokeWidth={3} aria-hidden="true" />}
+                                    </span>
                                 </p>
                             </>
                         )}
