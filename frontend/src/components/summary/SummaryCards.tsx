@@ -1,9 +1,8 @@
 import Card from "../common/Card.tsx";
 import "../../styles/summary-cards.css";
-import "../../styles/statistics.css";
 import {type ReactNode, useEffect, useState} from "react";
 import {useTranslation} from "react-i18next";
-import {Check, X} from "lucide-react";
+import PassMark from "../statistics/PassMark.tsx";
 import apiClient from "../../api/apiClient.ts";
 import type {DashboardInfo, RecentActivity} from "../../types/dashboardInfo.ts";
 import type {SubjectPerformance} from "../../types/subjectPerformance.ts";
@@ -36,22 +35,6 @@ const Row = ({label, children}: RowProps) => (
         {children !== undefined && <span>{children}</span>}
     </div>
 );
-
-/** Pass/fail as a check or a cross; the label says it in words for screen readers. */
-const PassMark = ({passed}: {passed: boolean}) => {
-    const {t} = useTranslation();
-    return (
-        <span
-            className={`pass-mark ${passed ? "pass-mark--passed" : "pass-mark--failed"}`}
-            role="img"
-            aria-label={passed ? t("result.passed") : t("result.failed")}
-        >
-            {passed
-                ? <Check size={14} strokeWidth={3} aria-hidden="true" />
-                : <X size={14} strokeWidth={3} aria-hidden="true" />}
-        </span>
-    );
-};
 
 const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
     const {t} = useTranslation();
