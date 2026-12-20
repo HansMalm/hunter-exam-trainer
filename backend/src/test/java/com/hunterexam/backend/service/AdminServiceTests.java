@@ -70,7 +70,7 @@ class AdminServiceTests {
 
     /** One scored mock exam of the learner, as the grouped query returns it. */
     private MockExamScore exam(long correct, long total, LocalDateTime at) {
-        return new MockExamScore(100L, learner.getId(), at, total, correct);
+        return new MockExamScore(100L, learner.getId(), at, null, total, correct);
     }
 
     /** One subject's question-mastery row, as the shared calculation returns it. */

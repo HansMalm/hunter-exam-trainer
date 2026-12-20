@@ -680,13 +680,14 @@ class ExamServiceTests {
         List<Question> questions = questionBank(70);
         Map<Long, String> answers = new java.util.HashMap<>();
         for (long id = 1; id <= 60; id++) answers.put(id, "B"); // 60 correct
-        givenOpenExamWith(questions, answers);
+        Attempt exam = givenOpenExamWith(questions, answers);
 
         ExamSubmitResponse result = examService.submitExam(submission(), EMAIL);
 
         assertEquals(60, result.getCorrectAnswers());
         assertEquals(70, result.getTotalQuestions());
         assertTrue(result.isPassed());
+        assertEquals(Boolean.TRUE, exam.getPassed(), "the result is saved with the exam");
     }
 
     @Test

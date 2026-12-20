@@ -70,7 +70,8 @@ public class DashboardService {
 
     /**
      * The user's 5 most recent scored mock exams. The id is the exam's attempt id.
-     * Pass/fail comes from {@link ExamRules}, the same rule as the result page.
+     * Pass/fail is the result saved when the exam was scored (see
+     * {@link MockExamScore#isPassed}).
      *
      * @param email user's email id
      * @return the list of recent activity response
@@ -87,7 +88,7 @@ public class DashboardService {
                         exam.correct(),
                         exam.total(),
                         exam.score(),
-                        examRules.isPassed(exam.correct(), exam.total()),
+                        exam.isPassed(examRules),
                         exam.finishedAt()
                 ))
                 .toList();

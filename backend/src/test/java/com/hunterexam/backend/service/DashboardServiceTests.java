@@ -52,7 +52,7 @@ class DashboardServiceTests {
 
     /** A scored 70-question mock exam, {@code daysAgo} days old. */
     private MockExamScore exam(long attemptId, long correct, int daysAgo) {
-        return new MockExamScore(attemptId, user.getId(), now.minusDays(daysAgo), 70L, correct);
+        return new MockExamScore(attemptId, user.getId(), now.minusDays(daysAgo), null, 70L, correct);
     }
 
     @Test
@@ -116,6 +116,24 @@ class DashboardServiceTests {
         List<RecentActivityResponse> recent = dashboardService.getRecentActivity(EMAIL);
 
         // Assert
+        assertTrue(recent.get(0).isPassed());
+        assertFalse(recent.get(1).isPassed());
+    }
+
+    @Test
+    void savedResultStaysWhenThePassMarkChanges() {
+        // Arrange: 60 of 70 was saved as passed; the pass mark is now 65
+        dashboardService = new DashboardService(userRepository, attemptQuestionRepository,
+                new ExamRules(70, 65));
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
+        when(attemptQuestionRepository.findScoredMockExams(List.of(user))).thenReturn(List.of(
+                new MockExamScore(2L, user.getId(), now.minusDays(1), true, 70L, 60L),
+                new MockExamScore(1L, user.getId(), now.minusDays(2), null, 70L, 60L)));
+
+        // Act
+        List<RecentActivityResponse> recent = dashboardService.getRecentActivity(EMAIL);
+
+        // Assert: the saved result stays; an exam without one uses today's rules
         assertTrue(recent.get(0).isPassed());
         assertFalse(recent.get(1).isPassed());
     }

@@ -179,7 +179,7 @@ public class AdminService {
                 .max()
                 .orElse(0);
 
-        boolean latestPassed = examRules.isPassed(latest.correct(), latest.total());
+        boolean latestPassed = latest.isPassed(examRules);
 
         return new MockExamSummary(
                 examScores.size(),

@@ -56,6 +56,11 @@ public class Attempt {
     @Column(nullable = false, columnDefinition = "boolean default false")
     private boolean scored;
 
+    // Pass/fail of a scored mock exam, saved when it is scored, so a later
+    // change to the exam rules doesn't change results already shown.
+    // Null while not scored, and for exams scored before the result was saved.
+    private Boolean passed;
+
     public Attempt(User user, AttemptType type, LocalDateTime startedAt) {
         this.user = user;
         this.type = type;

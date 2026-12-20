@@ -398,13 +398,18 @@ public class ExamService {
         long unanswered = totalQuestions - correctAnswers - incorrectAnswers;
         long score = Math.round(((double) correctAnswers / totalQuestions) * 100);
 
+        // Saved with the exam (end of the transaction), so the result stays
+        // the same if the rules change later.
+        boolean passed = examRules.isPassed(correctAnswers, totalQuestions);
+        exam.setPassed(passed);
+
         return new ExamSubmitResponse(
             totalQuestions,
             correctAnswers,
             incorrectAnswers,
             unanswered,
             score,
-            examRules.isPassed(correctAnswers, totalQuestions)
+            passed
         );
     }
 }

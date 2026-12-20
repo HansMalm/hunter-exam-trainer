@@ -53,14 +53,14 @@ public interface AttemptQuestionRepository extends JpaRepository<AttemptQuestion
      */
     @Query("""
             SELECT new com.hunterexam.backend.repository.projection.MockExamScore(
-                a.id, a.user.id, a.finishedAt,
+                a.id, a.user.id, a.finishedAt, a.passed,
                 COUNT(q),
                 SUM(CASE WHEN q.correct = true THEN 1L ELSE 0L END))
             FROM AttemptQuestion q JOIN q.attempt a
             WHERE a.user IN :users
               AND a.type = com.hunterexam.backend.entity.AttemptType.MOCK_EXAM
               AND a.scored = true
-            GROUP BY a.id, a.user.id, a.finishedAt
+            GROUP BY a.id, a.user.id, a.finishedAt, a.passed
             ORDER BY a.finishedAt DESC
             """)
     List<MockExamScore> findScoredMockExams(@Param("users") Collection<User> users);
