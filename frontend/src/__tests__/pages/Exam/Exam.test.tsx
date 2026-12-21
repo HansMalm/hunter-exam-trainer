@@ -58,6 +58,7 @@ function createExamRouter(initialEntries: string[] = ["/exam"]) {
         { path: "/exam", element: <Exam /> },
         { path: "/result", element: <p>Result page</p> },
         { path: "/statistics", element: <p>Statistics page</p> },
+        { path: "/mockexam", element: <p>Mock exam start page</p> },
         { path: "/home", element: <p>Home page</p> },
     ], { initialEntries });
 }
@@ -69,14 +70,15 @@ function renderExam(initialEntries?: string[]) {
 }
 
 // Makes the next call to an endpoint fail with an HTTP status, like apiClient's
-// ApiError; later calls go to the normal fake backend again.
-function failOnce(endpoint: string, status: number) {
+// ApiError; later calls go to the normal fake backend again. With a code, the
+// error body carries it, like the backend's errors that have their own text.
+function failOnce(endpoint: string, status: number, code?: string) {
     const normal = vi.mocked(apiClient).getMockImplementation()!;
     let failed = false;
     vi.mocked(apiClient).mockImplementation(async (url: string, options?: RequestInit) => {
         if (url === endpoint && !failed) {
             failed = true;
-            throw Object.assign(new Error(JSON.stringify({ message: "Failed" })), { status });
+            throw Object.assign(new Error(JSON.stringify({ message: "Failed", code })), { status });
         }
         return normal(url, options);
     });
@@ -207,6 +209,35 @@ describe("Exam page", () => {
 
         expect(await screen.findByText("Result page")).toBeInTheDocument();
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
+    it.each([
+        [400, "EXAM_TIME_EXPIRED", /Tiden för provet har gått ut.*utan resultat/],
+        [409, "EXAM_ALREADY_SUBMITTED", /redan inlämnat.*Resultatet finns under Statistik/],
+        [409, "EXAM_ALREADY_ENDED", /redan avslutat utan resultat/],
+    ])("shows the exam as ended when the hand-in fails with %i %s", async (status, code, message) => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        mockBackend();
+        failOnce("/api/exam/submit", status, code);
+        renderExam();
+        await screen.findByText("First question?");
+
+        await userEvent.click(screen.getByRole("button", { name: "Lämna in provet" }));
+        await userEvent.click(screen.getByRole("button", { name: "Lämna in ändå" }));
+
+        expect(await screen.findByRole("alert")).toHaveTextContent(message);
+        expect(screen.queryByText("First question?")).not.toBeInTheDocument();
+        expect(screen.queryByText(/\d+:\d\d/)).not.toBeInTheDocument();
+
+        // The timer has stopped: no second hand-in when the time would have run out.
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
+        });
+        expect(calledEndpoints().filter(url => url === "/api/exam/submit")).toHaveLength(1);
+
+        // The way on works, without the "leave exam?" dialog.
+        await userEvent.click(screen.getByRole("link", { name: "Gå till Övningsprov" }));
+        expect(await screen.findByText("Mock exam start page")).toBeInTheDocument();
     });
 
     it("shows 'Submitting…' while the hand-in is on its way (#188)", async () => {
