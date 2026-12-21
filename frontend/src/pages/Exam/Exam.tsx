@@ -4,6 +4,7 @@ import QuestionPanel from "../../components/exam/QuestionPanel";
 import ExamNavigation from "../../components/exam/ExamNavigation";
 import ExamOverview from "../../components/exam/ExamOverview";
 import LeaveExamDialog from "../../components/exam/LeaveExamDialog";
+import ExamEnded, { type ExamEndReason } from "../../components/exam/ExamEnded";
 import { useExamBookmarks } from "../../hooks/useExamBookmarks";
 import { useQuestionScroll } from "../../hooks/useQuestionScroll";
 import { useExamAnswerSync, type WaitForAllSavedResult } from "../../hooks/useExamAnswerSync";
@@ -12,12 +13,14 @@ import type { ExamResult } from "../../types/examResult.ts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useBlocker, useNavigate } from "react-router-dom";
 import apiClient, { ApiError } from "../../api/apiClient.ts";
-import { errorStatus } from "../../services/apiErrors.ts";
+import { backendCode, errorStatus } from "../../services/apiErrors.ts";
 import { useTranslation } from "react-i18next";
 
 interface ExamStartResponse {
     attemptId: string;
     questions: ExamQuestion[];
+    // The exam's time limit, from the server's exam rules.
+    timeLimitMinutes: number;
 }
 
 // How long a hand-in waits for unsaved answers to be saved.
@@ -28,6 +31,13 @@ const SUBMIT_WAIT_MS = 2_000;
 // 2-minute grace after the time limit, so the hand-in still arrives in time.
 const AUTO_SUBMIT_WAIT_MS = 90_000;
 
+// The server's codes for an exam that is over, so handing in again can't work.
+const END_REASONS: Record<string, ExamEndReason> = {
+    EXAM_TIME_EXPIRED: "late",
+    EXAM_ALREADY_SUBMITTED: "submitted",
+    EXAM_ALREADY_ENDED: "noResult",
+};
+
 const Exam = () => {
 
     const navigate = useNavigate();
@@ -37,13 +47,17 @@ const Exam = () => {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+    // Replaced by the server's time limit when the exam has started.
     const [timeLeft, setTimeLeft] = useState(60 * 60);
     const { t } = useTranslation();
 
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     // Shown on the page when submitting fails, so the student can read it
-    // and try again. Was a browser alert() before.
+    // and try again.
     const [submitError, setSubmitError] = useState<string | null>(null);
+    // Set when the server says the exam is over: the page then shows why,
+    // instead of the questions.
+    const [endReason, setEndReason] = useState<ExamEndReason | null>(null);
     // Shown when a submit is blocked because answers could not be saved in time.
     const [answerSaveError, setAnswerSaveError] = useState<string | null>(null);
 
@@ -67,9 +81,10 @@ const Exam = () => {
 
     // The start request, shared by every run of the load effect. React's
     // StrictMode (development only) runs effects twice; without this, the page
-    // would start two exams, and both would try to create the same per-subject
-    // totals rows on the server. A ref keeps its value between the runs
-    // and, unlike state, changing it doesn't redraw the page.
+    // would start two exams, and since a student has one open exam at a time,
+    // the second start would close the first while the page might still be
+    // using it. A ref keeps its value between the runs and, unlike state,
+    // changing it doesn't redraw the page.
     const startRequest = useRef<Promise<ExamStartResponse> | null>(null);
 
     // True while the exam runs: from a successful start until it is submitted
@@ -196,6 +211,14 @@ const Exam = () => {
                 return;
             }
 
+            const reason = END_REASONS[backendCode(err) ?? ""];
+            if (reason) {
+                // Nothing left to lose: no leave prompts from here on.
+                examActiveRef.current = false;
+                setEndReason(reason);
+                return;
+            }
+
             setSubmitError(t(outcome === "timeout" ? "exam.submitFailedUnsaved" : "exam.submitFailed"));
         }
         finally {
@@ -220,13 +243,15 @@ const Exam = () => {
                 const data = await startRequest.current;
                 setAttemptId(data.attemptId);
                 setQuestions(data.questions);
+                setTimeLeft(data.timeLimitMinutes * 60);
                 // The exam is running: leaving the page now asks first.
                 examActiveRef.current = true;
             }
             catch (err: unknown) {
                 console.error("Failed to load exam questions.", err);
+                // The status decides the text, not the backend's (English) message.
                 if (err instanceof ApiError && err.status === 409) {
-                    setError(err.message || t("exam.startNotEnough"));
+                    setError(t("exam.startNotEnough"));
                 } else {
                     setError(t("exam.startError"));
                 }
@@ -260,9 +285,9 @@ const Exam = () => {
         return () => window.removeEventListener("beforeunload", handleBeforeUnload);
     }, []);
 
-    // Timer
+    // Timer. Stops when the exam is over, so it can't reach 0 and hand in again.
     useEffect(() => {
-        if (timeLeft <= 0) {
+        if (timeLeft <= 0 || endReason) {
             return;
         }
 
@@ -271,7 +296,7 @@ const Exam = () => {
         }, 1000);
 
         return () => clearInterval(timer);
-    }, [timeLeft]);
+    }, [timeLeft, endReason]);
 
     // Hand in once when time runs out. A ref, not the effect's own run, keeps
     // it to one hand-in: the effect runs again whenever submitExam changes.
@@ -361,6 +386,10 @@ const Exam = () => {
         );
     }
 
+    if (endReason) {
+        return <ExamEnded reason={endReason} />;
+    }
+
     if (questions.length === 0) {
         return (
             <div className="exam">
@@ -442,6 +471,7 @@ const Exam = () => {
                         bookmarks={bookmarks}
                         currentIndex={currentQuestionIndex}
                         onJumpToQuestion={handleJumpToQuestion}
+                        onClose={() => setOverviewOpen(false)}
                     />
                 </aside>
             </div>

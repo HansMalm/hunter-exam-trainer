@@ -11,9 +11,13 @@ public class ExamStartResponse {
 
     private List<QuestionResponse> questions;
 
-    public ExamStartResponse(Long attemptId, List<QuestionResponse> questions) {
+    /** How long the exam lasts, so the exam page counts down from the same limit. */
+    private int timeLimitMinutes;
+
+    public ExamStartResponse(Long attemptId, List<QuestionResponse> questions, int timeLimitMinutes) {
         this.attemptId = attemptId;
         this.questions = questions;
+        this.timeLimitMinutes = timeLimitMinutes;
     }
 
 }

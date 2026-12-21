@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
  * Response containing a user's recent mock exam activity.
  * <p>
  * Includes the number of correct answers, total questions,
- * score, and completion date.
+ * score, whether the exam was passed, and completion date.
  */
 @Getter
 public class RecentActivityResponse {
@@ -17,6 +17,7 @@ public class RecentActivityResponse {
     private long correctAnswers;
     private long totalQuestions;
     private long score;
+    private boolean passed;
     private LocalDateTime completedAt;
 
     public RecentActivityResponse(
@@ -24,12 +25,14 @@ public class RecentActivityResponse {
             long correctAnswers,
             long totalQuestions,
             long score,
+            boolean passed,
             LocalDateTime completedAt
     ) {
         this.id = id;
         this.correctAnswers = correctAnswers;
         this.totalQuestions = totalQuestions;
         this.score = score;
+        this.passed = passed;
         this.completedAt = completedAt;
     }
 }

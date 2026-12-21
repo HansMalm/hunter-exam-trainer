@@ -22,6 +22,7 @@ class Subject {
     +Long id 
     +String name 
     +String description 
+    +boolean includedInMockExam
 }
 
 class Question {
@@ -41,7 +42,10 @@ class Attempt {
     +LocalDateTime startedAt
     +LocalDateTime finishedAt
     +boolean scored
+    +Boolean passed
+    +LocalDateTime answerDeadline
     +isFinished() boolean
+    +answerDeadlineOrLegacy() LocalDateTime
 }
 
 class AttemptType {

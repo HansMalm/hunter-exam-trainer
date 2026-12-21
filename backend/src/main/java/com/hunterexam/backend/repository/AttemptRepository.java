@@ -2,6 +2,7 @@ package com.hunterexam.backend.repository;
 
 import com.hunterexam.backend.entity.Attempt;
 import com.hunterexam.backend.entity.AttemptType;
+import com.hunterexam.backend.entity.MockExamTiming;
 import com.hunterexam.backend.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -14,13 +15,30 @@ import java.util.List;
 
 public interface AttemptRepository extends JpaRepository<Attempt, Long> {
 
+    /**
+     * A mock exam's answer deadline as a JPQL expression: the deadline saved
+     * at its start, or, for an exam started before deadlines were saved, the
+     * window of that time. Same rule as {@link Attempt#answerDeadlineOrLegacy()}.
+     * The query must name the attempt {@code a}. Starts and ends with a space.
+     */
+    String ANSWER_DEADLINE = " COALESCE(a.answerDeadline, (a.startedAt + "
+            + MockExamTiming.LEGACY_ANSWER_WINDOW_MINUTES + " minute)) ";
+
     // The user's running rounds of the given types: WHERE user = ? AND finishedAt IS NULL AND type IN (...)
     List<Attempt> findByUserAndFinishedAtIsNullAndTypeIn(User user, Collection<AttemptType> types);
 
-    // Every user's running rounds of one type started before the cutoff:
-    // WHERE finishedAt IS NULL AND type = ? AND startedAt < ?
-    // Used to find mock exams that are past their deadline but were never ended.
-    List<Attempt> findByFinishedAtIsNullAndTypeAndStartedAtBefore(AttemptType type, LocalDateTime cutoff);
+    /**
+     * Every user's running mock exams whose answer deadline
+     * ({@link #ANSWER_DEADLINE}) has passed: exams that were never ended.
+     */
+    @Query("""
+            SELECT a FROM Attempt a
+            WHERE a.finishedAt IS NULL
+              AND a.type = com.hunterexam.backend.entity.AttemptType.MOCK_EXAM
+              AND""" + ANSWER_DEADLINE + """
+            < :now
+            """)
+    List<Attempt> findOpenMockExamsPastDeadline(@Param("now") LocalDateTime now);
 
     /**
      * Closes the attempt if it is still open: sets {@code finishedAt} only
@@ -42,6 +60,12 @@ public interface AttemptRepository extends JpaRepository<Attempt, Long> {
             WHERE a.id = :id AND a.finishedAt IS NULL
             """)
     int finishIfOpen(@Param("id") Long id, @Param("finishedAt") LocalDateTime finishedAt);
+
+    /**
+     * True if the attempt has been scored. Asks the database, so it also sees
+     * a submit by another request after this one loaded the attempt.
+     */
+    boolean existsByIdAndScoredTrue(Long id);
 
     @Query("select a.id from Attempt a where a.user.id = :userId")
     List<Long> findIdsByUser(@Param("userId") Long userId);

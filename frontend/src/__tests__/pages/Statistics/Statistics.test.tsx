@@ -2,7 +2,7 @@
 // Tests for src/pages/Statistics/Statistics.tsx (the summary and the order of the sections)
 
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import Statistics from "../../../pages/Statistics/Statistics";
 import apiClient from "../../../api/apiClient.ts";
@@ -16,7 +16,7 @@ function mockApi(subjects: unknown[]) {
     vi.mocked(apiClient).mockImplementation(async (url: string) => {
         if (url === "/api/statistics/subjects") return subjects;
         if (url === "/api/dashboard") {
-            return { mockExams: 0, averageScore: 0, bestScore: 0 };
+            return { mockExams: 0, bestCorrectAnswers: 0, bestTotalQuestions: 0 };
         }
         return [];   // recent results, progress over time
     });
@@ -32,7 +32,11 @@ describe("Statistics summary", () => {
 
         render(<MemoryRouter><Statistics /></MemoryRouter>);
 
-        expect(await screen.findByText("Inga övningsresultat ännu.")).toBeInTheDocument();
+        // The progress chart shows the same text when it is empty, so look inside the Kunskap card.
+        const knowledgeCard = (await screen.findByRole("heading", { name: /^Behärskad kunskap/ })).closest(".card") as HTMLElement;
+        expect(within(knowledgeCard).getByText("Inga svar ännu.")).toBeInTheDocument();
+        // The exact name: no "0%" in the title before the first answer.
+        expect(screen.getByRole("heading", { name: "Behärskad kunskap" })).toBeInTheDocument();
         expect(screen.queryByText("Starkaste ämne")).not.toBeInTheDocument();
     });
 
@@ -45,7 +49,7 @@ describe("Statistics summary", () => {
         render(<MemoryRouter><Statistics /></MemoryRouter>);
 
         expect(await screen.findByText("Starkaste ämne")).toBeInTheDocument();
-        expect(screen.queryByText("Behöver förbättras")).not.toBeInTheDocument();
+        expect(screen.queryByText("Svagaste ämne")).not.toBeInTheDocument();
     });
 
     it("shows the Kunskap card before the development chart", async () => {
@@ -55,7 +59,7 @@ describe("Statistics summary", () => {
 
         render(<MemoryRouter><Statistics /></MemoryRouter>);
 
-        const summary = await screen.findByRole("heading", { name: "Kunskap" });
+        const summary = await screen.findByRole("heading", { name: /^Behärskad kunskap/ });
         const chart = screen.getByRole("heading", { name: "Din utveckling" });
         // DOCUMENT_POSITION_FOLLOWING: the chart heading comes after the Kunskap heading
         expect(summary.compareDocumentPosition(chart) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

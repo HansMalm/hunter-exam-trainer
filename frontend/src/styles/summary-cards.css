@@ -9,41 +9,43 @@
     justify-content: flex-start;
 }
 
-/* Label and value share one text line (baseline): the label is smaller, so
-   aligned by their tops it would sit higher than the value. The label stays
-   on one line; a long value (a subject name) wraps right-aligned, a single
-   long word too, instead of sticking out of the card. */
+/* A row: the label, and its value on the line under it, right-aligned.
+   Values vary in length (a subject name), so each gets the full width; a
+   single long word wraps instead of sticking out of the card. The spans
+   stretch to full width, so both need their own alignment (the card's
+   content is centred by default, .card-content). */
 .summary-cards .card-row {
-    align-items: baseline;
+    flex-direction: column;
+    gap: 0;
 }
 
+/* More space between rows than between a label and its value, so each
+   value reads as belonging to its own label. */
+.summary-cards .card-row + .card-row {
+    margin-top: 0.5rem;
+}
+
+/* Labels: small brass capitals. A row with only a label keeps this style. */
 .summary-cards .card-row span:first-child {
-    white-space: nowrap;
-}
-
-.summary-cards .card-row span:last-child {
-    text-align: right;
-    overflow-wrap: anywhere;
-}
-
-/* Labels: small brass capitals. Numbers: moderate size. */
-.summary-cards .card-row span:first-child {
+    text-align: left;
     color: var(--color-label);
     font-size: 0.85rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
 
-.summary-cards .card-row span:last-child {
+/* Values: moderate size, right-aligned. :not(:first-child) leaves a
+   label-only row alone. */
+.summary-cards .card-row span:last-child:not(:first-child) {
+    text-align: right;
+    overflow-wrap: anywhere;
     font-size: 1.1rem;
     font-weight: 700;
 }
 
-/* Detail line under a row, right-aligned under the row's number
-   (colour and size from .detail-text). */
-.summary-cards .card-row-detail {
-    margin: -0.25rem 0 0;
-    text-align: right;
+/* A pass/fail mark after a value, e.g. "18 av 70 rätt ✓". */
+.summary-cards .card-row .pass-mark {
+    margin-left: 0.75rem;
 }
 
 /* "No results yet" inside a card: ordinary text, like the empty lists
@@ -54,10 +56,6 @@
     font-weight: normal;
     text-align: left;
     color: var(--color-text);
-}
-
-.summary-cards .card-row-date {
-    margin-right: 0.75rem;
 }
 
 @media (max-width: 768px) {

@@ -36,7 +36,7 @@ class SubjectControllerSecurityTests extends ControllerTestBase {
     @Test
     void studentCanReadSubjects() throws Exception {
         when(service.findAllSubjects()).thenReturn(List.of());
-        when(service.findSubjectById(1L)).thenReturn(new SubjectResponse(1L, "Test", "Desc", 0));
+        when(service.findSubjectById(1L)).thenReturn(new SubjectResponse(1L, "Test", "Desc", 0, true));
 
         var student = jwt().authorities(new SimpleGrantedAuthority("ROLE_STUDENT"));
 

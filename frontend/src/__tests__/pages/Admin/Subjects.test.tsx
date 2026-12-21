@@ -18,7 +18,7 @@ async function open(mode: "create" | "edit" | "delete") {
 }
 function fill(name = "Wildlife", description = "Wildlife description") {
     fireEvent.change(screen.getByLabelText("Namn (obligatoriskt)"), {target: {value: name}});
-    fireEvent.change(screen.getByLabelText("Beskrivning (obligatoriskt)"), {target: {value: description}});
+    fireEvent.change(screen.getByLabelText("Beskrivning"), {target: {value: description}});
 }
 
 describe("Subject management", () => {
@@ -48,7 +48,6 @@ describe("Subject management", () => {
     it.each([
         ["", "description", "Ange ett ämnesnamn."],
         ["   ", "description", "Ange ett ämnesnamn."],
-        ["Name", "   ", "Ange en ämnesbeskrivning."],
         ["x".repeat(256), "description", "Namn och beskrivning får högst vara 255 tecken var."],
         ["Name", "x".repeat(256), "Namn och beskrivning får högst vara 255 tecken var."]
     ])("validates input before sending", async (name, description, message) => {
@@ -61,19 +60,25 @@ describe("Subject management", () => {
         await open("create"); fill(" Wildlife ", " Wildlife description ");
         vi.mocked(apiClient).mockResolvedValueOnce({...subject, id: 2, name: "Wildlife", description: "Wildlife description"});
         await userEvent.click(screen.getByRole("button", {name: "Spara ämne"}));
-        expect(apiClient).toHaveBeenCalledWith("/api/admin/subjects", {method: "POST", body: JSON.stringify({name: "Wildlife", description: "Wildlife description"})});
+        expect(apiClient).toHaveBeenCalledWith("/api/admin/subjects", {method: "POST", body: JSON.stringify({name: "Wildlife", description: "Wildlife description", includedInMockExam: true})});
         expect(await screen.findByRole("heading", {name: "Wildlife"})).toBeInTheDocument();
         expect(screen.getByRole("status")).toHaveTextContent('Ämne "Wildlife" skapades.');
         expect(screen.getByRole("button", {name: "Skapa ämne"})).toHaveFocus();
     });
+    it("saves a subject without a description", async () => {
+        await open("create"); fill("Wildlife", "");
+        vi.mocked(apiClient).mockResolvedValueOnce({...subject, id: 2, name: "Wildlife", description: ""});
+        await userEvent.click(screen.getByRole("button", {name: "Spara ämne"}));
+        expect(apiClient).toHaveBeenCalledWith("/api/admin/subjects", {method: "POST", body: JSON.stringify({name: "Wildlife", description: "", includedInMockExam: true})});
+    });
     it("prepopulates and updates both fields using PUT", async () => {
         await open("edit");
         expect(screen.getByLabelText("Namn (obligatoriskt)")).toHaveValue("Safety");
-        expect(screen.getByLabelText("Beskrivning (obligatoriskt)")).toHaveValue("Safe hunting");
+        expect(screen.getByLabelText("Beskrivning")).toHaveValue("Safe hunting");
         fill("Renamed", "New description");
         vi.mocked(apiClient).mockResolvedValueOnce({...subject, name: "Renamed", description: "New description"});
         await userEvent.click(screen.getByRole("button", {name: "Spara ämne"}));
-        expect(apiClient).toHaveBeenCalledWith("/api/admin/subjects/1", {method: "PUT", body: JSON.stringify({name: "Renamed", description: "New description"})});
+        expect(apiClient).toHaveBeenCalledWith("/api/admin/subjects/1", {method: "PUT", body: JSON.stringify({name: "Renamed", description: "New description", includedInMockExam: true})});
         expect(await screen.findByRole("heading", {name: "Renamed"})).toBeInTheDocument();
         expect(screen.getByText("New description")).toBeInTheDocument();
         expect(screen.queryByRole("heading", {name: "Safety"})).not.toBeInTheDocument();
@@ -90,7 +95,6 @@ describe("Subject management", () => {
         ["404", httpError(404, '{"message":"Subject not found with id: 1"}'), "Ämnet finns inte längre. Ämneslistan har uppdaterats."],
         ["403", httpError(403, "API request failed: 403"), "Du har inte behörighet att hantera ämnen. Logga in med ett administratörskonto."],
         ["network failure", new Error("Failed to fetch"), "Något gick fel. Försök igen. Om det fortsätter, kontakta en administratör."],
-        ["400 required", httpError(400, '{"message":"Description is required"}'), "Ange en ämnesbeskrivning."],
         ["400 too long", httpError(400, '{"message":"Name must be at most 255 characters"}'), "Servern godkände inte uppgifterna. Kontrollera fälten och försök igen."],
         ["500 with reference", httpError(500, '{"message":"An unexpected error occurred and has been logged as code 7F3A2C. Please try again.","reference":"7F3A2C"}'), "Ett oväntat fel uppstod (felkod 7F3A2C)."],
     ])("handles update failure: %s", async (_label, error, message) => {
@@ -99,7 +103,7 @@ describe("Subject management", () => {
         await userEvent.click(screen.getByRole("button", {name: "Spara ämne"}));
         expect(await screen.findByRole("alert")).toHaveTextContent(message);
         expect(screen.getByLabelText("Namn (obligatoriskt)")).toHaveValue("Wildlife");
-        expect(screen.getByLabelText("Beskrivning (obligatoriskt)")).toHaveValue("Wildlife description");
+        expect(screen.getByLabelText("Beskrivning")).toHaveValue("Wildlife description");
         expect(screen.getByRole("button", {name: "Spara ämne"})).toBeEnabled();
     });
     it("requires named confirmation, cancels without a request and deletes only on success", async () => {

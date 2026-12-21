@@ -80,11 +80,22 @@
     /* Text field sunk into the lid: dark inner shadow, faint brass line below */
     --shadow-field: inset 0 2px 6px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(243, 220, 149, 0.18);
 
+    /* ---- Spacing ---- */
+    /* The gaps between things on a page come from this scale, so the same kind
+       of gap is the same size on every page. */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;    /* a title and its subtitle */
+    --space-3: 1rem;      /* a section heading and its content */
+    --space-4: 1.5rem;    /* the page title and the page's content */
+    --space-5: 2rem;      /* between the sections of a page */
+    --space-6: 3rem;
+
     /* ---- Layout ---- */
-    /* Widest a text page's cards get on a computer: a readable line length */
+    /* Widest a page gets, unless it sets its own --page-width (layout.css):
+       a readable line length */
     --content-max-width: 48rem;
     /* What stays pinned at the top of the screen while a page scrolls:
-       nothing on a computer, the header on a phone (header.css). Sticky
+       nothing on a computer, the header where the burger menu is (header.css). Sticky
        things below it start here. */
     --sticky-top: 0px;
 
@@ -97,8 +108,14 @@
     --font-body-adjust: 0.45;
 }
 
-/* Phone: the header (64 px) stays at the top */
-@media (max-width: 768px) {
+/* The logged-in pages have two main breakpoints. CSS variables don't work
+   inside @media, so the numbers are written out in each file:
+   - 1023px / 1024px: the menu. Up to 1023px it is a burger menu, from 1024px
+     the sidebar is always shown (sidebar.css, header.css, layout.css, here).
+   - 768px: phone layouts (smaller padding, single columns). */
+
+/* Burger menu: the header (64 px) stays at the top */
+@media (max-width: 1023px) {
     :root {
         --sticky-top: 64px;
     }

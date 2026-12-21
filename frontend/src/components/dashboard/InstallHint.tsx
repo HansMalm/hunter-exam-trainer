@@ -7,6 +7,13 @@ export const INSTALL_HINT_CLOSED_KEY = "installHintClosed";
 
 type Platform = "android" | "ios" | "other";
 
+// The install text per platform, written in full so every key can be found by
+// searching (no "other": the hint isn't shown there).
+const PLATFORM_TEXT_KEYS = {
+    android: "dashboard.installHint.android",
+    ios: "dashboard.installHint.ios",
+} as const satisfies Record<Exclude<Platform, "other">, string>;
+
 function detectPlatform(): Platform {
     const ua = navigator.userAgent;
     // iPads report themselves as a Mac, but a Mac has no touch screen.
@@ -41,7 +48,7 @@ const InstallHint = () => {
         <section className="install-hint" aria-labelledby="install-hint-title">
             <div className="install-hint-body">
                 <h2 id="install-hint-title" className="install-hint-title">{t("dashboard.installHint.title")}</h2>
-                <p className="install-hint-text">{t(`dashboard.installHint.${platform}`)}</p>
+                <p className="install-hint-text">{t(PLATFORM_TEXT_KEYS[platform])}</p>
             </div>
             <button type="button" className="install-hint-close" onClick={close}
                     aria-label={t("dashboard.installHint.close")}>

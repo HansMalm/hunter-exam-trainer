@@ -2,7 +2,7 @@
 // Tests for src/components/admin/AdminTabs.tsx
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import AdminTabs from "../../../components/admin/AdminTabs";
 import { AdminFeedbackCountProvider } from "../../../components/admin/AdminFeedbackCount";
@@ -39,5 +39,32 @@ describe("AdminTabs", () => {
         renderTabs("/admin/learners");
 
         expect(await screen.findByText("3")).toBeInTheDocument();
+    });
+
+    it("shows an arrow only on the sides that have more tabs to scroll to", () => {
+        vi.mocked(getAdminStats).mockResolvedValue(stats(0));
+        const { container } = renderTabs("/admin/learners");
+        const strip = container.querySelector(".admin-tabs-strip")!;
+        const arrows = () => [
+            container.querySelector(".admin-tabs-more--before") !== null,
+            container.querySelector(".admin-tabs-more--after") !== null,
+        ];
+        expect(arrows()).toEqual([false, false]);
+
+        // The test environment has no layout, so the sizes are set by hand:
+        // 400px of tabs in a strip that shows 300px.
+        Object.defineProperty(strip, "clientWidth", { value: 300 });
+        Object.defineProperty(strip, "scrollWidth", { value: 400 });
+        const scrollTo = (left: number) => {
+            strip.scrollLeft = left;
+            fireEvent.scroll(strip);
+        };
+
+        scrollTo(0);
+        expect(arrows()).toEqual([false, true]);
+        scrollTo(50);
+        expect(arrows()).toEqual([true, true]);
+        scrollTo(100);
+        expect(arrows()).toEqual([true, false]);
     });
 });

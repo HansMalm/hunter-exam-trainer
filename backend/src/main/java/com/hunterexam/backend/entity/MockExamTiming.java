@@ -1,22 +1,21 @@
 package com.hunterexam.backend.entity;
 
 /**
- * Timing rules for a mock exam, in one place: used by the code that ends an
- * exam and by the queries that decide which of its answers count.
+ * Timing constants for a mock exam that are not exam rules. The time limit
+ * itself is configurable ({@code ExamRules}); each exam saves its own answer
+ * deadline when it starts ({@link Attempt#getAnswerDeadline()}).
  */
 public final class MockExamTiming {
-
-    /** How long a mock exam lasts, from its stored start. */
-    public static final long TIME_LIMIT_MINUTES = 60;
 
     /** Extra time after the limit, so a submit that arrives a little late still counts. */
     public static final long GRACE_MINUTES = 2;
 
     /**
-     * An answer in a mock exam that ended without a result counts only if it
-     * was given at most this many minutes after the exam's start.
+     * The answer window of exams started before each exam saved its own
+     * deadline: the 60-minute limit of that time plus the grace period.
+     * History, not a setting: it never changes.
      */
-    public static final long ANSWER_WINDOW_MINUTES = TIME_LIMIT_MINUTES + GRACE_MINUTES;
+    public static final long LEGACY_ANSWER_WINDOW_MINUTES = 62;
 
     private MockExamTiming() {
         // Only constants; no instances.

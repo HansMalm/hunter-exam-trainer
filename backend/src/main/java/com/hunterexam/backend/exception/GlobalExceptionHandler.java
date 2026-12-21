@@ -62,6 +62,18 @@ public class GlobalExceptionHandler {
         return errorWithCode(HttpStatus.CONFLICT, LastAdminException.CODE, ex.getMessage());
     }
 
+    // 400: the mock exam was submitted after its deadline
+    @ExceptionHandler(ExamTimeLimitExceededException.class)
+    public ResponseEntity<Map<String, String>> handleExamTimeExpired(ExamTimeLimitExceededException ex) {
+        return errorWithCode(HttpStatus.BAD_REQUEST, ExamTimeLimitExceededException.CODE, ex.getMessage());
+    }
+
+    // 409: the mock exam is no longer running; the code says if it has a result
+    @ExceptionHandler(ExamAlreadyEndedException.class)
+    public ResponseEntity<Map<String, String>> handleExamAlreadyEnded(ExamAlreadyEndedException ex) {
+        return errorWithCode(HttpStatus.CONFLICT, ex.getCode(), ex.getMessage());
+    }
+
     // 400: invalid input, e.g. "Correct answer must match one of the option texts"
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> handleIllegalArgument(IllegalArgumentException ex) {
@@ -145,10 +157,8 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(status).body(Map.of("message", safeMessage));
     }
 
-    // For the delete-account errors: body carries a code the frontend
-    // can map to a translated message. Only these three cases use it for
-    // now; every other handler keeps the "message only" shape so nothing
-    // else in the app changes behaviour.
+    // Adds a code to the body, for errors the frontend needs to tell apart
+    // and show as its own translated message. Other errors have only a message.
     private ResponseEntity<Map<String, String>> errorWithCode(
         HttpStatusCode status, String code, String message) {
         String safeMessage = message != null ? message : "Request failed";

@@ -3,6 +3,47 @@
 This file is the canonical list of endpoints. README.md only links here; new
 endpoints are added to this table, not duplicated elsewhere.
 
+## Contents
+
+- [Endpoints](#endpoints)
+- [Passwords: the rule on every endpoint that sets one](#passwords-the-rule-on-every-endpoint-that-sets-one)
+- [Question management: request and response](#question-management-request-and-response)
+- [Subject management: request and response](#subject-management-request-and-response)
+- [Mock exam: request and response](#mock-exam-request-and-response)
+  - [`POST /api/exam/start`](#post-apiexamstart)
+  - [`POST /api/exam/{attemptId}/answer`](#post-apiexamattemptidanswer)
+  - [`POST /api/exam/submit`](#post-apiexamsubmit)
+  - [`POST /api/exam/{attemptId}/abandon`](#post-apiexamattemptidabandon)
+  - [Errors when the exam is over](#errors-when-the-exam-is-over)
+- [Admin learners: request and response](#admin-learners-request-and-response)
+- [Result sharing: what course leaders see](#result-sharing-what-course-leaders-see)
+  - [`GET /api/users/me/result-sharing`](#get-apiusersmeresult-sharing)
+  - [`PUT /api/users/me/result-sharing`](#put-apiusersmeresult-sharing)
+  - [How the admin response is filtered](#how-the-admin-response-is-filtered)
+- [Statistics: what the numbers count](#statistics-what-the-numbers-count)
+- [Practice rounds: request and response](#practice-rounds-request-and-response)
+  - [`POST /api/practice/attempts`](#post-apipracticeattempts)
+  - [`POST /api/practice/attempts/random`](#post-apipracticeattemptsrandom)
+  - [`POST /api/practice/attempts/weak`](#post-apipracticeattemptsweak)
+  - [`POST /api/practice/attempts/{id}/answers`](#post-apipracticeattemptsidanswers)
+  - [`POST /api/practice/attempts/{id}/finish`](#post-apipracticeattemptsidfinish)
+- [Feedback: request and response](#feedback-request-and-response)
+- [Account Deletion (GDPR): request and response](#account-deletion-gdpr-request-and-response)
+  - [`DELETE /api/users/me`](#delete-apiusersme)
+  - [`DELETE /api/admin/users/{id}`](#delete-apiadminusersid)
+  - [Requests after deletion](#requests-after-deletion)
+- [Role changes (promote / demote / step down): request and response](#role-changes-promote--demote--step-down-request-and-response)
+  - [`PUT /api/admin/users/{id}/role`](#put-apiadminusersidrole)
+- [Password reset request: rate limit](#password-reset-request-rate-limit)
+  - [`POST /api/auth/forgot-password`](#post-apiauthforgot-password)
+- [Password reset: invalid links](#password-reset-invalid-links)
+  - [`POST /api/auth/reset-password/check`](#post-apiauthreset-passwordcheck)
+- [Password reset link from an administrator: request and response](#password-reset-link-from-an-administrator-request-and-response)
+  - [`POST /api/admin/users/{id}/password-reset-link`](#post-apiadminusersidpassword-reset-link)
+- [Roles](#roles)
+
+## Endpoints
+
 | Method | Endpoint                      | Purpose                                         | Authentication   |
 |--------|-------------------------------|-------------------------------------------------|------------------|
 | POST   | /api/auth/register            | Register new user                               | Public           |
@@ -26,7 +67,7 @@ endpoints are added to this table, not duplicated elsewhere.
 | POST   | /api/practice/attempts/weak | Start a round with the student's weak questions (last answered wrong) | Required |
 | POST   | /api/practice/attempts/{id}/answers | Answer one question in a practice round (checked by the server) | Required |
 | POST   | /api/practice/attempts/{id}/finish | Finish a practice round and get its totals | Required         |
-| POST   | /api/exam/start               | Start a mock exam and receive 70 questions      | Required         |
+| POST   | /api/exam/start               | Start a mock exam and receive its questions     | Required         |
 | POST   | /api/exam/{attemptId}/answer | Save or change one answer in the running mock exam | Required |
 | POST   | /api/exam/submit              | Submit the mock exam; the server scores the saved answers | Required |
 | POST   | /api/exam/{attemptId}/abandon | End the running mock exam without scoring it | Required         |
@@ -96,7 +137,7 @@ to an image hosted elsewhere (at most 1000 characters), or `null`. `PUT` replace
 every field, so an omitted `imageUrl` becomes `null`. `subjectId` must be positive
 and refer to an existing subject.
 `correctAnswer` must be a single letter `A`-`D` matching the correct option's
-position (see the question note below). Invalid input returns 400; a missing
+position. Invalid input returns 400; a missing
 question or subject returns 404. PUT replaces all editable fields, including
 clearing the explanation or image URL when omitted. Students receive
 `403 Forbidden` on these admin routes, and requests without a token
@@ -107,10 +148,15 @@ clearing the explanation or image URL when omitted. Students receive
 `POST /api/admin/subjects` and `PUT /api/admin/subjects/{id}` accept:
 
 ```json
-{ "name": "Wildlife", "description": "Animals" }
+{ "name": "Wildlife", "description": "Animals", "includedInMockExam": true }
 ```
 
-Both fields are required and limited to 255 characters. `POST` answers `201`,
+`name` is required. `description` is optional (left out or empty, it is saved
+as `""`). Both are limited to 255 characters. `includedInMockExam` says whether
+the subject's questions can be picked for a mock exam; left out, it is `true`.
+`PUT` replaces all three fields. The subject responses (also from
+`GET /api/subjects`) carry `id`, `name`, `description`, `questionCount` and
+`includedInMockExam`. `POST` answers `201`,
 `PUT` answers `200`, `DELETE /api/admin/subjects/{id}` answers `204`. A duplicate
 name or a subject still in use returns `409`, an unknown id `404`.
 
@@ -120,11 +166,22 @@ A mock exam is stored as an attempt of type `MOCK_EXAM`, in the same tables as
 practice rounds (`attempts` + `attempt_questions`); `attemptId` is the
 exam's id in those tables. The server enforces the time limit from the exam's start.
 
+The exam rules follow the real exam and are settings on the server
+(`application.properties`, overridable by environment variables): the number of
+questions (`app.exam.total-questions`, default 70), the correct answers needed
+to pass (`app.exam.pass-correct-answers`, default 60) and the time limit
+(`app.exam.time-limit-minutes`, default 60). A change applies to exams started
+after it: each exam saves its answer deadline when it starts and its pass/fail
+when it is scored, so results already shown don't change. Exams from before
+these were saved use the earlier fixed rules (70 questions, 60 correct,
+60 minutes + 2 minutes grace).
+
 ### `POST /api/exam/start`
 
-No request body. Creates a mock exam for the logged-in user with 70 random
-questions, stored in the order shown, and returns them without the correct
-answers. `409 Conflict` if there are fewer than 70 questions.
+No request body. Creates a mock exam for the logged-in user with the configured
+number of random questions, stored in the order shown, and returns them without
+the correct answers, together with the time limit in minutes. `409 Conflict` if
+there are fewer questions than that.
 
 Any mock exam of the same student that is still running (tab closed, abandoned
 through the menu, ...) is closed **without scoring it** first, so at most one
@@ -132,16 +189,18 @@ mock exam can be open at a time; its answers given within the time limit count
 in statistics as usual (see "Counted answers" below). Practice rounds are never
 touched by this.
 
-Questions from the "Introduktion" subject are excluded: they introduce the
-course and are not part of the real theory exam. Practice rounds
-(subject and random) offer "Introduktion" questions.
+Questions from subjects whose `includedInMockExam` is `false` are left out
+(an admin sets this per subject, for example for a subject that introduces the
+course and isn't part of the real theory exam). Practice rounds (subject and
+random) offer questions from every subject.
 
 ```json
 {
   "attemptId": 12,
   "questions": [
     { "id": 5, "questionText": "...", "optionA": "...", "optionB": "...", "optionC": "...", "optionD": "...", "imageUrl": null }
-  ]
+  ],
+  "timeLimitMinutes": 60
 }
 ```
 
@@ -158,7 +217,8 @@ course and are not part of the real theory exam. Practice rounds
 - `answer` must be `A`, `B`, `C` or `D` (`400` otherwise).
 - Response: `204 No Content`. Nothing is said about correct or not before submit.
 - `404` if the exam doesn't exist (a practice round's id also gives `404`),
-  `403` if it belongs to another user, `409` if it is already submitted,
+  `403` if it belongs to another user, `409` if the exam is
+  already over (see [Errors when the exam is over](#errors-when-the-exam-is-over)),
   `400` if the question isn't part of the exam.
 
 ### `POST /api/exam/submit`
@@ -172,13 +232,15 @@ course and are not part of the real theory exam. Practice rounds
   as not correct. The client sends only the exam's id, no answers or question list.
 - Submitting closes the exam (no more answers or submits). Its answers count
   in statistics (see "Counted answers" below).
-- `400` if more than 60 minutes (+ 2 minutes grace) have passed since start: the
+- `400` if the exam's answer deadline (time limit + 2 minutes grace) has passed: the
   exam is closed, but not scored. Its answers given within the time limit still
-  count in statistics as usual (see "Counted answers" below). `409` if already
-  submitted, `403` if it belongs to another user, `404` if it doesn't exist.
-- `passed` is `true` only when the exam has exactly 70 questions and at least
-  60 are correct (see `ExamScoring` in the backend). The frontend shows
-  "Godkänt" / "Ej godkänt" based on this flag; it never repeats the numbers.
+  count in statistics as usual (see "Counted answers" below). `409` if the
+  exam is already over. Both carry a `code`, see
+  [Errors when the exam is over](#errors-when-the-exam-is-over). `403` if it belongs to another user, `404` if it doesn't exist.
+- `passed` is `true` only when the exam has the configured number of questions
+  and at least the configured number are correct (see `ExamRules` in the
+  backend). It is saved with the exam. The frontend shows "Godkänt" /
+  "Ej godkänt" based on this flag; it never repeats the numbers.
 
 Response:
 
@@ -197,22 +259,39 @@ ended afterwards. Used when the student confirms leaving a running exam through
 the menu or the browser's back button.
 
 - Response: `204 No Content`.
-- `409` if the exam is already submitted or abandoned (treat as "already
-  ended"), `403` if it belongs to another user, `404` if it doesn't exist —
+- `409` if the exam is already over (see
+  [Errors when the exam is over](#errors-when-the-exam-is-over)), `403` if it belongs to another user, `404` if it doesn't exist —
   a practice round's id also gives `404`.
 
-**MockExams notes:**
+### Errors when the exam is over
+
+Error bodies have the shape `{ "code": "...", "message": "..." }`. Clients
+should check `code`, not `message`.
+
+| `code`                   | Status | Meaning |
+|--------------------------|--------|---------|
+| `EXAM_TIME_EXPIRED`      | 400    | Submit only: the answer deadline has passed. This request ended the exam, without a result. |
+| `EXAM_ALREADY_SUBMITTED` | 409    | The exam was submitted earlier and has a result. |
+| `EXAM_ALREADY_ENDED`     | 409    | The exam ended earlier without a result: abandoned, out of time, or closed because the student started a new one. |
+
+Exams past their deadline are also closed by the server every few minutes, so
+a late submit can get `EXAM_ALREADY_ENDED` instead of `EXAM_TIME_EXPIRED`.
+
+On submit, the frontend shows a text of its own for each code, and the exam
+page shows the exam as ended.
+
+## Admin learners: request and response
 
 - `GET /api/admin/learners` returns one entry per user with `userId`, `fullName`
   and `role` (`ADMIN` or `STUDENT`): admins first, then students, each group
   sorted by name.
 - `GET /api/admin/learners/{userId}` returns one user's progress (student or
   admin) with `userId`, `fullName`, `email`, `createdAt` and:
-- `subjectPerformances` — performance per subject, weakest first (same numbers as `/api/statistics/subjects`); `null` when the student has not shared this category
-- `mockExams` — mock exam summary (count, latest/best score, latest pass/fail), scored mock exams only; `null` when the student has not shared this category
-- `lastActivityAt` — the latest counted answer (practice or mock exam) or mock exam submit **among the shared categories**; `null` if there is none (including when nothing is shared)
+  - `subjectPerformances` — performance per subject, weakest first (same numbers as `/api/statistics/subjects`); `null` when the student has not shared this category
+  - `mockExams` — mock exam summary (count, latest/best score, latest pass/fail), scored mock exams only; `null` when the student has not shared this category
+  - `lastActivityAt` — the latest counted answer (practice or mock exam) or mock exam submit **among the shared categories**; `null` if there is none (including when nothing is shared)
 
-**Question note:** `correctAnswer` in `POST/PUT /api/admin/questions` must be a single letter A–D, matching the correct option's position.
+Which categories a student shares is described in the next section.
 
 ## Result sharing: what course leaders see
 
@@ -274,8 +353,8 @@ The statistics are calculated from the stored answers (`attempts`,
 `attempt_questions`), with one shared rule for which answers count.
 
 - **Counted answers:** every answered practice question, and every answer a
-  student gave **within a mock exam's time limit** (start + 60 minutes +
-  2 minutes grace) — no matter whether the exam ends as a scored result
+  student gave **within a mock exam's time limit** (up to its answer
+  deadline: start + time limit + 2 minutes grace) — no matter whether the exam ends as a scored result
   (submitted in time) or without one (abandon, late submit `400`,
   closed by starting the next exam, or ended by the backend after its
   deadline). Such an answer counts exactly once, no matter how often or
@@ -312,11 +391,22 @@ The statistics are calculated from the stored answers (`attempts`,
   ```json
   { "date": "2026-11-23", "percentage": 28, "mastered": 28, "total": 100, "practised": true }
   ```
-- **Dashboard** (`/api/dashboard`): `mockExams`, `averageScore` and
-  `bestScore` from scored mock exams.
+- **Dashboard** (`/api/dashboard`): from scored mock exams, `mockExams` (how
+  many) and the best one (highest score; on a tie the newest):
+  `bestCorrectAnswers` of `bestTotalQuestions`, and `bestPassed`. Without
+  exams: 0, 0 and `false`.
+
+  ```json
+  { "mockExams": 24, "bestCorrectAnswers": 63, "bestTotalQuestions": 70, "bestPassed": true }
+  ```
 - **Recent activity** (`/api/dashboard/recent`): the 5 most recent scored mock
   exams, newest first. `id` is the exam's attempt id; `score` is correct ÷
-  total questions, rounded.
+  total questions, rounded; `passed` is the exam's pass/fail (as on the
+  result page).
+
+  ```json
+  [{ "id": 12, "correctAnswers": 52, "totalQuestions": 70, "score": 74, "passed": false, "completedAt": "2026-12-05T10:15:00" }]
+  ```
 
 ## Practice rounds: request and response
 

@@ -31,10 +31,10 @@ const questions: ExamQuestion[] = [
 ];
 
 // The fake backend: answers differently depending on which endpoint is called.
-function mockBackend() {
+function mockBackend(timeLimitMinutes = 60) {
     vi.mocked(apiClient).mockImplementation(async (endpoint: string) => {
         if (endpoint === "/api/exam/start") {
-            return { attemptId: "attempt-1", questions };
+            return { attemptId: "attempt-1", questions, timeLimitMinutes };
         }
         if (endpoint.match(/^\/api\/exam\/[^/]+\/answer$/)) {
             return null;  // 204
@@ -58,6 +58,7 @@ function createExamRouter(initialEntries: string[] = ["/exam"]) {
         { path: "/exam", element: <Exam /> },
         { path: "/result", element: <p>Result page</p> },
         { path: "/statistics", element: <p>Statistics page</p> },
+        { path: "/mockexam", element: <p>Mock exam start page</p> },
         { path: "/home", element: <p>Home page</p> },
     ], { initialEntries });
 }
@@ -69,14 +70,15 @@ function renderExam(initialEntries?: string[]) {
 }
 
 // Makes the next call to an endpoint fail with an HTTP status, like apiClient's
-// ApiError; later calls go to the normal fake backend again.
-function failOnce(endpoint: string, status: number) {
+// ApiError; later calls go to the normal fake backend again. With a code, the
+// error body carries it, like the backend's errors that have their own text.
+function failOnce(endpoint: string, status: number, code?: string) {
     const normal = vi.mocked(apiClient).getMockImplementation()!;
     let failed = false;
     vi.mocked(apiClient).mockImplementation(async (url: string, options?: RequestInit) => {
         if (url === endpoint && !failed) {
             failed = true;
-            throw Object.assign(new Error(JSON.stringify({ message: "Failed" })), { status });
+            throw Object.assign(new Error(JSON.stringify({ message: "Failed", code })), { status });
         }
         return normal(url, options);
     });
@@ -207,6 +209,35 @@ describe("Exam page", () => {
 
         expect(await screen.findByText("Result page")).toBeInTheDocument();
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
+    it.each([
+        [400, "EXAM_TIME_EXPIRED", /Tiden för provet har gått ut.*utan resultat/],
+        [409, "EXAM_ALREADY_SUBMITTED", /redan inlämnat.*Resultatet finns under Statistik/],
+        [409, "EXAM_ALREADY_ENDED", /redan avslutat utan resultat/],
+    ])("shows the exam as ended when the hand-in fails with %i %s", async (status, code, message) => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        mockBackend();
+        failOnce("/api/exam/submit", status, code);
+        renderExam();
+        await screen.findByText("First question?");
+
+        await userEvent.click(screen.getByRole("button", { name: "Lämna in provet" }));
+        await userEvent.click(screen.getByRole("button", { name: "Lämna in ändå" }));
+
+        expect(await screen.findByRole("alert")).toHaveTextContent(message);
+        expect(screen.queryByText("First question?")).not.toBeInTheDocument();
+        expect(screen.queryByText(/\d+:\d\d/)).not.toBeInTheDocument();
+
+        // The timer has stopped: no second hand-in when the time would have run out.
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
+        });
+        expect(calledEndpoints().filter(url => url === "/api/exam/submit")).toHaveLength(1);
+
+        // The way on works, without the "leave exam?" dialog.
+        await userEvent.click(screen.getByRole("link", { name: "Gå till Övningsprov" }));
+        expect(await screen.findByText("Mock exam start page")).toBeInTheDocument();
     });
 
     it("shows 'Submitting…' while the hand-in is on its way (#188)", async () => {
@@ -423,6 +454,14 @@ describe("Exam page", () => {
         expect(screen.getByText(/59:59/i)).toBeInTheDocument();
     });
 
+    it("counts down from the time limit the server sends", async () => {
+        mockBackend(90);
+        renderExam();
+
+        await screen.findByText("First question?");
+        expect(screen.getByText(/90:00/i)).toBeInTheDocument();
+    });
+
     it("automatically submits the exam when time runs out", async () => {
         vi.useFakeTimers({ shouldAdvanceTime: true });
 
@@ -492,11 +531,12 @@ describe("Exam page", () => {
 
     it("shows a clear message when there are too few questions (409 conflict)", async () => {
         vi.mocked(apiClient).mockRejectedValue(
-            new ApiError("Det finns inte tillräckligt många frågor för att starta provet.", 409)
+            // The backend's real error body, as apiClient passes it on.
+            new ApiError('{"message":"Not enough questions available to start the exam."}', 409)
         );
         renderExam();
 
-        expect(await screen.findByText("Det finns inte tillräckligt många frågor för att starta provet.")).toBeInTheDocument();
+        expect(await screen.findByText("Det finns inte tillräckligt många frågor för att starta provet. Kontakta en administratör.")).toBeInTheDocument();
     });
 
     it("can submit from the first question, not only the last", async () => {
@@ -695,7 +735,7 @@ describe("Exam page", () => {
         // The abandon request never finishes, so the dialog stays open.
         vi.mocked(apiClient).mockImplementation(async (endpoint: string) => {
             if (endpoint === "/api/exam/start") {
-                return { attemptId: "attempt-1", questions };
+                return { attemptId: "attempt-1", questions, timeLimitMinutes: 60 };
             }
             if (endpoint === "/api/exam/attempt-1/abandon") {
                 return new Promise(() => { /* pending forever */ });

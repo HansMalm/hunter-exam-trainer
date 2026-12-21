@@ -83,7 +83,7 @@ describe("LearnerDetailPage", () => {
         renderPage();
         expect(await screen.findByText("Test Learner")).toBeInTheDocument();
         expect(screen.getByText("Inga övningsprov ännu.")).toBeInTheDocument();
-        expect(screen.getByText("Inga övningsresultat ännu.")).toBeInTheDocument();
+        expect(screen.getByText("Inga svar ännu.")).toBeInTheDocument();
         expect(screen.getByText("Aldrig")).toBeInTheDocument();
     });
 
@@ -99,7 +99,7 @@ describe("LearnerDetailPage", () => {
         expect(screen.getByText(/89%/)).toBeInTheDocument();
         expect(screen.getByText(/92%/)).toBeInTheDocument();
         expect(screen.getByText(/· Godkänd/)).toBeInTheDocument();
-        expect(screen.getByText("Inga övningsresultat ännu.")).toBeInTheDocument();
+        expect(screen.getByText("Inga svar ännu.")).toBeInTheDocument();
     });
 
     it("shows practice subjects for a learner with only practice", async () => {
@@ -127,7 +127,7 @@ describe("LearnerDetailPage", () => {
         expect(screen.getByText(/· Godkänd/)).toBeInTheDocument();
         expect(screen.getByText("Ekologi")).toBeInTheDocument();
         expect(screen.queryByText("Inga övningsprov ännu.")).not.toBeInTheDocument();
-        expect(screen.queryByText("Inga övningsresultat ännu.")).not.toBeInTheDocument();
+        expect(screen.queryByText("Inga svar ännu.")).not.toBeInTheDocument();
     });
 
     it("shows 'Not passed' when the latest exam failed", async () => {
@@ -173,7 +173,7 @@ describe("LearnerDetailPage", () => {
         expect(await screen.findByText("Deltagaren har inte delat några resultat.")).toBeInTheDocument();
         // Not "no results yet" and not "never" — that would misrepresent hidden data.
         expect(screen.queryByText("Inga övningsprov ännu.")).not.toBeInTheDocument();
-        expect(screen.queryByText("Inga övningsresultat ännu.")).not.toBeInTheDocument();
+        expect(screen.queryByText("Inga svar ännu.")).not.toBeInTheDocument();
         expect(screen.queryByText("Aldrig")).not.toBeInTheDocument();
     });
 

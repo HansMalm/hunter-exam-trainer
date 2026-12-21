@@ -14,7 +14,7 @@ Date: 2026-06-07
 
 ## 1. Background and purpose
 
-The Jägerexamen's theoretical knowledge test includes 70 multiple-choice questions in eleven subject areas (hunting ethics and wildlife conservation, ecology, species knowledge for mammals and birds, weapons and shooting, hunting dogs and hunting methods, search, hunting legislation, etc.), and requires at least 60 correct (about 86 percent) for a passing result. Many who take a hunting degree course find that the large amount of detailed knowledge is difficult to repeat between course sessions.
+The Jägerexamen's theoretical knowledge test includes 70 multiple-choice questions from a number of subject areas (hunting ethics and wildlife conservation, ecology, species knowledge for mammals and birds, weapons and shooting, hunting dogs and hunting methods, search, hunting legislation, etc.), and requires at least 60 correct (about 86 percent) for a passing result. Many who take a hunting degree course find that the large amount of detailed knowledge is difficult to repeat between course sessions.
 
 The purpose of this project is to develop a digital practice app where participants can practice the questions of the theory test at their own pace - on computer or mobile - and receive direct feedback, statistics on their strong and weak areas and the opportunity to simulate a full test. The app must be able to be used as a supplement to regular hunting degree courses, for example those described in the syllabuses for Stora Tollabo and Åsen's farm.
 
@@ -22,7 +22,7 @@ The purpose of this project is to develop a digital practice app where participa
 
 **2.1 Project objectives**
 
-  - Deliver a working, tested application (web + mobile-adapted PWA) that covers all eleven subject areas in the theory exam.
+  - Deliver a working, tested application (web + mobile-adapted PWA) that covers all subject areas in the theory exam.
 
   - The app must have at least three practice modes: free practice per subject area, mixed random mode and a test simulation with 70 questions and timing.
 
@@ -115,7 +115,7 @@ flowchart TB
     CLIENT["<b>CLIENT (Frontend / PWA)</b><br/>Web app + mobile adapted (React/Next.js, installable as an app)<br/>Views: Quiz, Practise mode, Test simulation, Statistic, Profile"]
     BACKEND["<b>BACKEND / API (REST)</b><br/>Node.js/Express (or equivalent) - business logic & authentication<br/>Random questions, correct answer, calculates results & progression<br/>Endpoints: /quiz /results /users /questions"]
     AUTH["<b>AUTHENTICATION</b><br/>Login/account<br/>(email + password or Bank ID)"]
-    DB[("<b>DATABASE</b><br/>PostgreSQL / Supabase / Firebase<br/>Tables: Questions & answer options (categorized according to the exam's 11 subject areas), User, Test results, Response history, Progress statistics")]
+    DB[("<b>DATABASE</b><br/>PostgreSQL / Supabase / Firebase<br/>Tables: Questions & answer options (categorized by subject), User, Test results, Response history, Progress statistics")]
     ADMIN["<b>ADMIN - INTERFACE</b><br/>For course leader/content manager: add, edit and categorize questions and follow the group's result"]
 
     USER <-->|"User Interface (HTTPS)"| CLIENT
@@ -133,7 +133,7 @@ flowchart TB
 
 • Backend/API: handles login, randomizes questions, corrects answers and calculates results and statistics. Communicates with the client via a simple REST API (JSON over HTTPS).
 
-• Database: stores questions and answer options (categorized according to the exam's eleven subject areas), user accounts, and exam results and answer history that form the basis of the statistics.
+• Database: stores questions and answer options (categorized by subject), user accounts, and exam results and answer history that form the basis of the statistics.
 
 • Admin interface: a separate mode where course leaders can add and edit questions and monitor how a group is performing - built on top of the same backend.
 
