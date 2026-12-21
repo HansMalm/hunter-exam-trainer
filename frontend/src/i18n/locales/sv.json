@@ -549,7 +549,8 @@
     "ended": {
       "title": "Provet är avslutat",
       "late": "Tiden för provet har gått ut. Provet är avslutat utan resultat, men svaren du gav i tid räknas i din statistik.",
-      "alreadyEnded": "Provet är redan avslutat, till exempel för att tiden gick ut eller för att du startade ett nytt övningsprov i en annan flik. Om provet hann lämnas in finns resultatet under Statistik.",
+      "submitted": "Provet är redan inlämnat. Resultatet finns under Statistik.",
+      "noResult": "Provet är redan avslutat utan resultat, till exempel för att tiden gick ut eller för att du startade ett nytt övningsprov i en annan flik. Svaren du gav i tid räknas i din statistik.",
       "mockExamButton": "Gå till Övningsprov"
     },
     "instructions": {
