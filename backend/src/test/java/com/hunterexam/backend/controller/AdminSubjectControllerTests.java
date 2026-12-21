@@ -68,8 +68,8 @@ class AdminSubjectControllerTests extends ControllerTestBase {
     @Test
     void adminCanCreateUpdateAndDeleteSubjects() throws Exception {
         var admin = jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"));
-        when(service.createSubject(any())).thenReturn(new SubjectResponse(7L, "Test Subject", "Test description", 0));
-        when(service.updateSubject(eq(7L), any())).thenReturn(new SubjectResponse(7L, "Renamed", "New description", 0));
+        when(service.createSubject(any())).thenReturn(new SubjectResponse(7L, "Test Subject", "Test description", 0, true));
+        when(service.updateSubject(eq(7L), any())).thenReturn(new SubjectResponse(7L, "Renamed", "New description", 0, true));
 
         mvc.perform(post("/api/admin/subjects").with(admin)
                         .contentType(MediaType.APPLICATION_JSON)
