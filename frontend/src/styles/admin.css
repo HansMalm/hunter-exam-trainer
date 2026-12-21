@@ -280,7 +280,7 @@
    with the page's content. */
 .admin-tabs {
     position: sticky;
-    top: var(--sticky-top);    /* under the header on a phone */
+    top: var(--sticky-top);    /* under the pinned header, where there is one */
     z-index: 5;
     display: flex;
     margin: -2rem -2rem 1.5rem;

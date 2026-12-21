@@ -84,7 +84,7 @@
     /* Widest a text page's cards get on a computer: a readable line length */
     --content-max-width: 48rem;
     /* What stays pinned at the top of the screen while a page scrolls:
-       nothing on a computer, the header on a phone (header.css). Sticky
+       nothing on a computer, the header where the burger menu is (header.css). Sticky
        things below it start here. */
     --sticky-top: 0px;
 
@@ -97,8 +97,14 @@
     --font-body-adjust: 0.45;
 }
 
-/* Phone: the header (64 px) stays at the top */
-@media (max-width: 768px) {
+/* The logged-in pages have two main breakpoints. CSS variables don't work
+   inside @media, so the numbers are written out in each file:
+   - 1023px / 1024px: the menu. Up to 1023px it is a burger menu, from 1024px
+     the sidebar is always shown (sidebar.css, header.css, layout.css, here).
+   - 768px: phone layouts (smaller padding, single columns). */
+
+/* Burger menu: the header (64 px) stays at the top */
+@media (max-width: 1023px) {
     :root {
         --sticky-top: 64px;
     }

@@ -205,7 +205,7 @@
 
 .exam-overview-sidebar {
     position: sticky;
-    top: 1rem;
+    top: calc(var(--sticky-top) + 1rem);   /* below the pinned header, where there is one */
     align-self: start;
 }
 
