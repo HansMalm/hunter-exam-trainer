@@ -61,6 +61,12 @@ public interface AttemptRepository extends JpaRepository<Attempt, Long> {
             """)
     int finishIfOpen(@Param("id") Long id, @Param("finishedAt") LocalDateTime finishedAt);
 
+    /**
+     * True if the attempt has been scored. Asks the database, so it also sees
+     * a submit by another request after this one loaded the attempt.
+     */
+    boolean existsByIdAndScoredTrue(Long id);
+
     @Query("select a.id from Attempt a where a.user.id = :userId")
     List<Long> findIdsByUser(@Param("userId") Long userId);
 

@@ -13,6 +13,7 @@ import com.hunterexam.backend.entity.MockExamTiming;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.domain.ExamRules;
 import com.hunterexam.backend.exception.ConflictException;
+import com.hunterexam.backend.exception.ExamAlreadyEndedException;
 import com.hunterexam.backend.exception.ExamTimeLimitExceededException;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.repository.AttemptQuestionRepository;
@@ -219,7 +220,7 @@ public class ExamService {
             throw new AccessDeniedException("You do not own this mock exam.");
         }
         if (exam.isFinished()) {
-            throw new ConflictException("This mock exam has already been submitted.");
+            throw new ExamAlreadyEndedException(exam.isScored());
         }
         return exam;
     }
@@ -357,7 +358,9 @@ public class ExamService {
         // In time: claim the closing transition. If a concurrent abandonment
         // or submit got there first, this one must not score the exam again.
         if (attemptRepository.finishIfOpen(exam.getId(), now) == 0) {
-            throw new ConflictException("This mock exam has already been submitted.");
+            // The loaded exam is out of date here, so ask the database for the score.
+            throw new ExamAlreadyEndedException(
+                attemptRepository.existsByIdAndScoredTrue(exam.getId()));
         }
         exam.setFinishedAt(now);
 
