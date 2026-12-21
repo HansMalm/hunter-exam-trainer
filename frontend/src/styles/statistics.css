@@ -8,18 +8,7 @@
 }
 
 .dashboard-section:not(:first-child) {
-    margin-top: 2rem;
-}
-
-/* Section headings as on Hem (dashboard.css), set here too: this page
-   doesn't load dashboard.css, so without it the size depended on whether Hem
-   had been opened first. No top margin: the section's margin above
-   separates it, the heading's default one would double it. */
-.statistics .dashboard-section h2 {
-    margin-top: 0;
-    margin-bottom: 16px;
-    font-size: 20px;
-    font-weight: 600;
+    margin-top: var(--space-5);
 }
 
 .subject-performance-grid {
@@ -147,6 +136,7 @@
 /* The title keeps one line, so the whole picker moves down instead of
    the title breaking ("Din / utveckling"). */
 .section-header h2 {
+    margin: 0;             /* the row has the space below, so the title lines up with the picker */
     white-space: nowrap;
 }
 
@@ -196,9 +186,4 @@
     }
 
 
-}
-
-/* Short lists (summary, latest results): about as wide as the two summary cards. */
-.statistics-card--narrow {
-    max-width: 34rem;
 }

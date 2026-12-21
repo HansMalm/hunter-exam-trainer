@@ -19,16 +19,7 @@
     box-shadow: var(--shadow-card);
 }
 
-.mockExam-section h2 {
-    margin-bottom: 1rem;
-}
-
 /* Exam Overview */
-
-/* The page title's margin already separates it from the subtitle */
-.mockExam-header h2 {
-    margin-top: 0;
-}
 
 .exam-details {
     display: flex;

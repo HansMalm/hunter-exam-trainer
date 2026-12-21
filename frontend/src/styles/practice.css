@@ -49,7 +49,7 @@
 .practice-title h3 {
     font-size: 18px;
     font-weight: 700;
-    margin-bottom: 6px;
+    margin: 0 0 6px;   /* the icon above has its own space below */
 }
 
 .practice-title p {
@@ -203,6 +203,7 @@ Practice Subject-Wise Questions
 .practice-question-card h2 {
     margin: 0 0 1.5rem;
     font-size: 1.25rem;
+    line-height: 1.6;   /* running text, not a short heading */
     /* Long question text reads better in the body font than in Cinzel capitals */
     font-family: var(--font-body);
     font-size-adjust: var(--font-body-adjust);

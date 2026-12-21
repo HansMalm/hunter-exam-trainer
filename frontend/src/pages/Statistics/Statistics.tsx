@@ -64,7 +64,7 @@ const Statistics = () => {
             <section className="dashboard-section">
                 <h2>{t("statistics.recentResultsTitle")}</h2>
 
-                <div className="statistics-card statistics-card--narrow">
+                <div className="statistics-card">
                     {isLoadingRecent && (
                         <p>{t("statistics.loadingRecentResults")}</p>
                     )}

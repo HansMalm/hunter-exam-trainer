@@ -92,29 +92,7 @@
 }
 
 .dashboard-section:not(:first-child) {
-    margin-top: 2rem;
-}
-
-/* Dashboard sections */
-.dashboard-section {
-    margin-top: 32px;
-}
-
-/* The section's own top margin separates it; the heading's default top
-   margin would double it. */
-.dashboard-section h2 {
-    margin-top: 0;
-    margin-bottom: 16px;
-    font-size: 20px;
-    font-weight: 600;
-}
-
-@media (max-width: 768px) {
-
-    .dashboard-section {
-        margin-top: 24px;
-    }
-
+    margin-top: var(--space-5);
 }
 
 /* "Recommended for you": one full-width card per suggestion, dark lacquer with

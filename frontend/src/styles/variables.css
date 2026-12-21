@@ -85,7 +85,7 @@
        of gap is the same size on every page. */
     --space-1: 0.25rem;
     --space-2: 0.5rem;    /* a title and its subtitle */
-    --space-3: 1rem;
+    --space-3: 1rem;      /* a section heading and its content */
     --space-4: 1.5rem;    /* the page title and the page's content */
     --space-5: 2rem;      /* between the sections of a page */
     --space-6: 3rem;

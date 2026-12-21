@@ -10,13 +10,6 @@
     margin-top: var(--space-5);
 }
 
-/* The space above a section separates it from the one before; the heading's
-   own top margin would add to it. */
-.profile-section h2 {
-    margin-top: 0;
-    margin-bottom: 1rem;
-}
-
 .profile-card {
     background: var(--color-surface);
     border: 1px solid var(--color-border);
@@ -85,10 +78,23 @@ Change Password
     border-color: var(--color-accent);
 }
 
+/* Side by side where both labels fit on one line, otherwise one per row */
 .change-password-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
     margin-top: 8px;
+}
+
+.change-password-actions .btn {
+    white-space: nowrap;
+}
+
+/* Phones: the buttons fill the row */
+@media (max-width: 768px) {
+    .change-password-actions .btn {
+        flex: 1 1 auto;
+    }
 }
 
 .password-error {
@@ -136,10 +142,10 @@ Result sharing
 
 .danger-zone h2 {
     color: var(--color-danger);
-    margin-top: 0;
 }
 
 .danger-warning {
+    margin: 0;   /* the form's gap separates it */
     color: var(--color-danger);
     font-weight: 500;
 }
