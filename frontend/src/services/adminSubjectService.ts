@@ -6,6 +6,7 @@ import type {Subject} from "../types/subject";
 export interface SubjectRequest {
     name: string;
     description: string;
+    includedInMockExam: boolean;
 }
 
 export const listSubjects = (): Promise<Subject[]> => apiClient("/api/subjects");
@@ -40,7 +41,6 @@ export function subjectError(error: unknown, operation: "load" | "save" | "delet
                 : i18n.t("subjects.errors.nameTaken");
         case 400:
             if (message === "Name is required") return i18n.t("subjects.editor.errors.missingName");
-            if (message === "Description is required") return i18n.t("subjects.editor.errors.missingDescription");
             // The form checks the fields first, so other 400s are rare: a general text.
             return i18n.t("subjects.errors.invalidInput");
     }

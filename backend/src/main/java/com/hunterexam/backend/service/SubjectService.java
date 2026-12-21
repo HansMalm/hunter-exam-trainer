@@ -9,6 +9,7 @@ import com.hunterexam.backend.repository.SubjectRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Handles retrieval of hunter-exam subjects.
@@ -46,7 +47,8 @@ public class SubjectService  {
                         subject.getDescription(),
                         // Count questions for this subject separately, since Subject
                         // doesn't hold a direct reference to its questions.
-                        questionRepository.countBySubjectId(subject.getId())
+                        questionRepository.countBySubjectId(subject.getId()),
+                        subject.isIncludedInMockExam()
                 ))
                 .toList();
     }
@@ -63,7 +65,8 @@ public class SubjectService  {
     public SubjectResponse createSubject(SubjectRequest request) {
         Subject subject = new Subject();
         subject.setName(request.getName());
-        subject.setDescription(request.getDescription());
+        subject.setDescription(descriptionOrEmpty(request));
+        subject.setIncludedInMockExam(request.isIncludedInMockExam());
 
         // Save entity to database
         Subject savedSubject = subjectRepository.save(subject);
@@ -77,7 +80,8 @@ public class SubjectService  {
 
         //Update entity fields from request
         subject.setName(request.getName());
-        subject.setDescription(request.getDescription());
+        subject.setDescription(descriptionOrEmpty(request));
+        subject.setIncludedInMockExam(request.isIncludedInMockExam());
 
         // Save updated entity to database
         Subject updatedSubject = subjectRepository.save(subject);
@@ -94,6 +98,11 @@ public class SubjectService  {
         subjectRepository.deleteById(id);
     }
 
+    // The description is optional, but the column is not nullable: a missing one is stored as "".
+    private static String descriptionOrEmpty(SubjectRequest request) {
+        return Objects.requireNonNullElse(request.getDescription(), "");
+    }
+
     // Helper method to map a Subject entity to SubjectResponse DTO
     private SubjectResponse mapToResponse(Subject subject) {
         long questionCount = questionRepository.countBySubjectId(subject.getId());
@@ -103,7 +112,8 @@ public class SubjectService  {
                 subject.getId(),
                 subject.getName(),
                 subject.getDescription(),
-                questionCount
+                questionCount,
+                subject.isIncludedInMockExam()
         );
     }
 

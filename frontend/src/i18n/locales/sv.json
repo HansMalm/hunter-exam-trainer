@@ -454,6 +454,7 @@
     "createSubject": "Skapa ämne",
     "noSubjects": "Inga ämnen tillgängliga. Skapa ett ämne för att komma igång.",
     "questionsCount": "{{count}} frågor",
+    "notInMockExam": "Ingår inte i övningsprovet",
     "edit": "Redigera",
     "delete": "Ta bort",
     "deleteTitle": "Ta bort ämne \"{{name}}\"?",
@@ -471,10 +472,10 @@
       "editTitle": "Redigera ämne: {{name}}",
       "createTitle": "Skapa ämne",
       "nameLabel": "Namn (obligatoriskt)",
-      "descriptionLabel": "Beskrivning (obligatoriskt)",
+      "descriptionLabel": "Beskrivning",
+      "includedInMockExamLabel": "Ingår i övningsprovet",
       "errors": {
         "missingName": "Ange ett ämnesnamn.",
-        "missingDescription": "Ange en ämnesbeskrivning.",
         "tooLong": "Namn och beskrivning får högst vara 255 tecken var."
       }
     },
@@ -495,7 +496,7 @@
     "noQuestionsAvailable": "Inga provfrågor tillgängliga.",
     "answeredProgress": "Besvarade {{answered}} / {{total}}",
     "startError": "Kunde inte ladda provfrågor. Försök igen.",
-    "startNotEnough": "Det finns inte tillräckligt många frågor för att starta provet.",
+    "startNotEnough": "Det finns inte tillräckligt många frågor för att starta provet. Kontakta en administratör.",
     "unsavedAnswer": "Svaret är valt men har ännu inte sparats.",
     "timeUpSaving": "Tiden är slut. Provet lämnas in så snart dina svar har sparats.",
     "blockedAnswer": "Det här svaret kunde inte sparas och räknas som obesvarat.",

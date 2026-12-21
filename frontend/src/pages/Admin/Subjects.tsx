@@ -15,6 +15,8 @@ function SubjectForm({subject, onSaved, onCancel, onGone}: {
     const {t} = useTranslation();
     const [name, setName] = useState(subject?.name ?? "");
     const [description, setDescription] = useState(subject?.description ?? "");
+    // A new subject is part of the mock exam unless the admin unticks it.
+    const [includedInMockExam, setIncludedInMockExam] = useState(subject?.includedInMockExam ?? true);
     const [error, setError] = useState("");
     const [submitting, setSubmitting] = useState(false);
     const pending = useRef(false);
@@ -23,15 +25,14 @@ function SubjectForm({subject, onSaved, onCancel, onGone}: {
         event.preventDefault();
         if (pending.current) return;
         if (!name.trim()) { setError(t("subjects.editor.errors.missingName")); return; }
-        if (!description.trim()) { setError(t("subjects.editor.errors.missingDescription")); return; }
-        // Subject columns use JPA's default varchar(255); the DTO requires both fields.
+        // Subject columns use JPA's default varchar(255); the description is optional.
         if (name.length > 255 || description.length > 255) {
             setError(t("subjects.editor.errors.tooLong")); return;
         }
         pending.current = true;
         setSubmitting(true);
         setError("");
-        const request = {name: name.trim(), description: description.trim()};
+        const request = {name: name.trim(), description: description.trim(), includedInMockExam};
         try {
             onSaved(subject ? await updateSubject(subject.id, request) : await createSubject(request));
         } catch (error: unknown) {
@@ -52,8 +53,12 @@ function SubjectForm({subject, onSaved, onCancel, onGone}: {
             </div>
             <div className="question-bank-field">
                 <label htmlFor="subject-description">{t("subjects.editor.descriptionLabel")}</label>
-                <textarea id="subject-description" required maxLength={255} value={description} onChange={e => setDescription(e.target.value)} />
+                <textarea id="subject-description" maxLength={255} value={description} onChange={e => setDescription(e.target.value)} />
             </div>
+            <label className="choice-row">
+                <input type="checkbox" checked={includedInMockExam} onChange={e => setIncludedInMockExam(e.target.checked)} />
+                {t("subjects.editor.includedInMockExamLabel")}
+            </label>
         </fieldset>
         {error && <p role="alert">{error}</p>}
         <div className="question-bank-actions">
@@ -155,6 +160,7 @@ export default function Subjects() {
                     <span className="admin-card-count">{t("subjects.questionsCount", {count: subject.questionCount})}</span>
                 </div>
                 <p>{subject.description}</p>
+                {!subject.includedInMockExam && <p>{t("subjects.notInMockExam")}</p>}
                 <div className="question-bank-actions">
                     <button type="button" className="btn btn-secondary" disabled={busy} aria-label={t("subjects.editAria", {name: subject.name})} onClick={event => {
                         returnFocus.current = event.currentTarget; setSuccess(""); setEditor(subject);

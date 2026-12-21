@@ -230,8 +230,9 @@ const Exam = () => {
             }
             catch (err: unknown) {
                 console.error("Failed to load exam questions.", err);
+                // The status decides the text, not the backend's (English) message.
                 if (err instanceof ApiError && err.status === 409) {
-                    setError(err.message || t("exam.startNotEnough"));
+                    setError(t("exam.startNotEnough"));
                 } else {
                     setError(t("exam.startError"));
                 }

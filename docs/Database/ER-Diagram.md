@@ -28,6 +28,7 @@ erDiagram
         bigint id PK 
         varchar name UK 
         varchar description
+        boolean included_in_mock_exam "part of the mock exam, default true"
     }
 
     QUESTION {

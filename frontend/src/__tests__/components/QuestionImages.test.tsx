@@ -98,7 +98,7 @@ describe("Question images", () => {
 
     it("shows the image above the question heading in the admin question bank", async () => {
         vi.mocked(apiClient)
-            .mockResolvedValueOnce([{id: 1, name: "Wildlife", description: "", questionCount: 1}])
+            .mockResolvedValueOnce([{id: 1, name: "Wildlife", description: "", questionCount: 1, includedInMockExam: true}])
             .mockResolvedValueOnce([question]);
         render(<RouterProvider router={createMemoryRouter(
             [{path: "/admin/questions", element: <QuestionBank />}], {initialEntries: ["/admin/questions"]})} />);
@@ -110,7 +110,7 @@ describe("Question images", () => {
 
     it("shows the preview in the shared frame in the admin form", () => {
         render(<QuestionForm question={question} subjectId={1}
-            subjects={[{id: 1, name: "Wildlife", description: "", questionCount: 1}]}
+            subjects={[{id: 1, name: "Wildlife", description: "", questionCount: 1, includedInMockExam: true}]}
             onSaved={() => {}} onCancel={() => {}} />);
         expect(screen.getByRole("img").parentElement).toHaveClass("question-image-frame");
     });

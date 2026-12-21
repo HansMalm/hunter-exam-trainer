@@ -727,12 +727,13 @@ class ExamServiceTests {
     }
 
     @Test
-    void startExamNeverPicksQuestionsFromTheIntroduktionSubject() {
-        // The bank has 7 "Introduktion" questions and 93 from another subject.
-        // If the filter doesn't work, those 7 could show up in the 70 chosen.
-        Subject intro = new Subject();
-        intro.setId(99L);
-        intro.setName("Introduktion");
+    void startExamNeverPicksQuestionsFromASubjectLeftOutOfTheMockExam() {
+        // The bank has 7 questions from a left-out subject and 93 from another.
+        // The setting decides, not the subject's name.
+        Subject leftOut = new Subject();
+        leftOut.setId(99L);
+        leftOut.setName("Kursstart");
+        leftOut.setIncludedInMockExam(false);
 
         Subject ekologi = new Subject();
         ekologi.setId(7L);
@@ -741,7 +742,7 @@ class ExamServiceTests {
         List<Question> bank = new ArrayList<>();
         for (long id = 1; id <= 7; id++) {
             Question q = question(id);
-            q.setSubject(intro);
+            q.setSubject(leftOut);
             bank.add(q);
         }
         for (long id = 8; id <= 100; id++) {
@@ -756,27 +757,28 @@ class ExamServiceTests {
 
         assertEquals(70, response.getQuestions().size(),
             "the exam still has 70 questions after filtering");
-        // Every chosen question must be from "Ekologi", never "Introduktion".
+        // Every chosen question must be from "Ekologi", never the left-out subject.
         response.getQuestions().forEach(q -> assertNotEquals(99L,
             // Find the question in the bank to check its subject id.
             bank.stream()
                 .filter(original -> original.getId().equals(q.getId()))
                 .findFirst().orElseThrow().getSubject().getId(),
-            "question " + q.getId() + " is from the Introduktion subject"));
+            "question " + q.getId() + " is from the left-out subject"));
     }
 
     @Test
-    void startExamFailsClearlyWhenTooFewNonIntroduktionQuestionsRemain() {
-        // 50 "Introduktion" + 50 "Ekologi" = 100 total, but only 50 non-Intro.
+    void startExamFailsClearlyWhenTooFewQuestionsRemainAfterLeavingSubjectsOut() {
+        // 50 from a left-out subject + 50 "Ekologi" = 100 total.
         // After filtering, only 50 questions remain — not enough for a 70-question exam.
-        Subject intro = new Subject();
-        intro.setId(99L);
-        intro.setName("Introduktion");
+        Subject leftOut = new Subject();
+        leftOut.setId(99L);
+        leftOut.setName("Kursstart");
+        leftOut.setIncludedInMockExam(false);
 
         List<Question> bank = new ArrayList<>();
         for (long id = 1; id <= 50; id++) {
             Question q = question(id);
-            q.setSubject(intro);
+            q.setSubject(leftOut);
             bank.add(q);
         }
         for (long id = 51; id <= 100; id++) {
@@ -787,7 +789,7 @@ class ExamServiceTests {
         when(questionRepository.findAll()).thenReturn(bank);
 
         assertThrows(ConflictException.class, () -> examService.startExam(EMAIL),
-            "should be 409: only 50 non-Introduktion questions remain");
+            "should be 409: only 50 questions remain after leaving a subject out");
 
         verifyNoInteractions(attemptRepository, attemptQuestionRepository);
     }

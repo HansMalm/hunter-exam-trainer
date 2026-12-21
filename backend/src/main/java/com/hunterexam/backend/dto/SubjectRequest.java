@@ -17,10 +17,13 @@ public class SubjectRequest {
     @Size(max = 255, message = "Name must be at most 255 characters")
     private String name;
 
-    // Ensures subject description is not null or blank
-    @NotBlank(message = "Description is required")
+    // Optional: may be left out or empty
     @Size(max = 255, message = "Description must be at most 255 characters")
     private String description;
+
+    // Whether the subject's questions can be picked for a mock exam.
+    // Left out of the JSON, it stays true.
+    private boolean includedInMockExam = true;
 
     // Custom constructor for convenient initialization
     public SubjectRequest(String name, String description) {

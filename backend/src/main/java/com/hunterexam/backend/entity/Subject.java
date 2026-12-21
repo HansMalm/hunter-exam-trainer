@@ -29,4 +29,14 @@ public class Subject {
 
     @Column(nullable = false)
     private String description;
+
+    /**
+     * Whether this subject's questions can be picked for a mock exam.
+     * Practice rounds use every subject, whatever this says.
+     * <p>
+     * The column default fills in existing rows when the column is added,
+     * so every subject starts as part of the mock exam.
+     */
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private boolean includedInMockExam = true;
 }

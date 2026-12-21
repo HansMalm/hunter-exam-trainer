@@ -897,7 +897,7 @@ The app is set up for a test period. Before real users rely on it, the owner sho
   the real exam changes, set `EXAM_TOTAL_QUESTIONS`, `EXAM_PASS_CORRECT_ANSWERS` and
   `EXAM_TIME_LIMIT_MINUTES` on the backend's host and restart it; no code change is needed.
   Exams already taken keep the result and deadline they had. The question bank needs at
-  least as many questions (outside "Introduktion") as one exam uses.
+  least as many questions (in subjects that are part of the mock exam) as one exam uses.
 - **Email addresses are not confirmed.** Registration accepts any well-formed address, so a
   typo or someone else's address works, and password reset then goes to that address.
 

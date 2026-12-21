@@ -147,10 +147,15 @@ clearing the explanation or image URL when omitted. Students receive
 `POST /api/admin/subjects` and `PUT /api/admin/subjects/{id}` accept:
 
 ```json
-{ "name": "Wildlife", "description": "Animals" }
+{ "name": "Wildlife", "description": "Animals", "includedInMockExam": true }
 ```
 
-Both fields are required and limited to 255 characters. `POST` answers `201`,
+`name` is required. `description` is optional (left out or empty, it is saved
+as `""`). Both are limited to 255 characters. `includedInMockExam` says whether
+the subject's questions can be picked for a mock exam; left out, it is `true`.
+`PUT` replaces all three fields. The subject responses (also from
+`GET /api/subjects`) carry `id`, `name`, `description`, `questionCount` and
+`includedInMockExam`. `POST` answers `201`,
 `PUT` answers `200`, `DELETE /api/admin/subjects/{id}` answers `204`. A duplicate
 name or a subject still in use returns `409`, an unknown id `404`.
 
@@ -183,9 +188,10 @@ mock exam can be open at a time; its answers given within the time limit count
 in statistics as usual (see "Counted answers" below). Practice rounds are never
 touched by this.
 
-Questions from the "Introduktion" subject are excluded: they introduce the
-course and are not part of the real theory exam. Practice rounds
-(subject and random) offer "Introduktion" questions.
+Questions from subjects whose `includedInMockExam` is `false` are left out
+(an admin sets this per subject, for example for a subject that introduces the
+course and isn't part of the real theory exam). Practice rounds (subject and
+random) offer questions from every subject.
 
 ```json
 {

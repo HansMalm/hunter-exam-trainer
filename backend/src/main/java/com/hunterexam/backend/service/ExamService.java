@@ -69,17 +69,6 @@ public class ExamService {
      * given up to that deadline ever count.
      */
     private static final long SUBMIT_GRACE_MINUTES = MockExamTiming.GRACE_MINUTES;
-    /**
-     * "Introduktion" questions are not part of the real theory exam (they
-     * introduce the course, and one has a joke option), so they are left
-     * out of the mock exam. Practice rounds keep them, unchanged.
-     * <p>
-     * Matched by name, case-insensitively — an admin renaming the subject
-     * would currently break this; the follow-up is an "includedInMockExam"
-     * flag on {@link Subject}. Until then, keep the name stable.
-     */
-    private static final String EXCLUDED_FROM_MOCK_EXAM = "Introduktion";
-
     private final QuestionRepository questionRepository;
     private final UserRepository userRepository;
     private final AttemptRepository attemptRepository;
@@ -236,13 +225,13 @@ public class ExamService {
     }
 
     /**
-     * True for subjects whose questions never appear in a mock exam.
-     * Matches case-insensitively so "INTRODUKTION" and "introduktion" are
-     * still excluded. Null-safe (a question with no subject is kept).
+     * True for subjects an admin has left out of the mock exam. Decided
+     * by the subject's own setting, so renaming a subject doesn't change
+     * it. Null-safe (a question with no subject
+     * is kept). Practice rounds use every subject.
      */
     private static boolean isExcludedFromMockExam(Subject subject) {
-        return subject != null
-            && EXCLUDED_FROM_MOCK_EXAM.equalsIgnoreCase(subject.getName());
+        return subject != null && !subject.isIncludedInMockExam();
     }
 
     /**
