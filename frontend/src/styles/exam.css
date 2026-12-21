@@ -234,6 +234,23 @@
     }
 }
 
+/* Closes the overview on a phone. A 44px square to tap, with the × itself in
+   line with the numbers below and the space above. */
+.exam-overview-close {
+    display: none;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -0.75rem;
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--color-accent);
+    cursor: pointer;
+}
+
 /* Desktop: sidebar always visible; hide toggle button */
 .exam-overview-toggle {
     display: none;
@@ -259,6 +276,12 @@
         white-space: nowrap;
     }
 
+    /* "Lämnar in…" is longer than Lämna in: less padding keeps the button
+       about the same size and inside the bar while the exam is handed in */
+    .exam-navigation .btn-primary:disabled {
+        padding-inline: 0.25rem;
+    }
+
     .exam-with-overview {
         grid-template-columns: 1fr;
     }
@@ -266,6 +289,8 @@
     .exam-overview-sidebar {
         position: fixed;
         inset: 0 auto 0 0;
+        max-height: 100%;        /* as tall as its content; scrolls inside if that's more than the screen */
+        box-sizing: border-box;  /* 90% with the padding: a strip of the page stays visible to tap */
         width: 90vw;
         max-width: 400px;
         background: var(--color-surface);
@@ -276,9 +301,14 @@
         overflow-y: auto;
     }
 
+    .exam-overview-close {
+        display: inline-flex;
+    }
+
     .exam-overview-sidebar.is-open {
         transform: translateX(0);
         border-right: 1px solid var(--color-border);
+        border-bottom: 1px solid var(--color-border);
         box-shadow: var(--shadow-dialog);
     }
 
@@ -315,9 +345,17 @@
    Overview Grid
    ========================= */
 
+.exam-overview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
 .exam-overview-title {
     font-size: 0.9rem;
-    margin: 0 0 0.75rem;
+    margin: 0;
     color: var(--color-text-muted);
     font-weight: 600;
 }
@@ -446,5 +484,21 @@
        turns into the wider Lämna in on the last question */
     .exam-overview-toggle {
         flex: 0 0 2.75rem;
+    }
+}
+
+/* The narrowest phones (below 360px): smaller text and gaps, so all three
+   buttons stay inside the bar, also Lämna in on the last question. The two text
+   buttons share the bar equally, so no odd gaps are left between them. */
+@media (max-width: 359px) {
+    .exam-navigation {
+        gap: 0.35rem;
+    }
+
+    .exam-navigation .btn {
+        flex: 1 1 0;
+        padding-inline: 0.4rem;
+        font-size: 0.8rem;
+        letter-spacing: 0;
     }
 }

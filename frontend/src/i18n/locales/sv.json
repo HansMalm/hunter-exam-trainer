@@ -522,7 +522,8 @@
       "stateUnsaved": "osparad",
       "stateUnanswered": "obesvarad",
       "stateBlocked": "kunde inte sparas",
-      "stateBookmarked": "bokmärkt"
+      "stateBookmarked": "bokmärkt",
+      "close": "Stäng översikten"
     },
     "bookmark": {
       "ariaLabelAdd": "Bokmärk denna fråga",

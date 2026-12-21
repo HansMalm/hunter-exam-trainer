@@ -522,7 +522,8 @@
       "stateUnsaved": "unsaved",
       "stateBlocked": "could not be saved",
       "stateUnanswered": "unanswered",
-      "stateBookmarked": "bookmarked"
+      "stateBookmarked": "bookmarked",
+      "close": "Close the overview"
     },
     "bookmark": {
       "ariaLabelAdd": "Bookmark this question",
