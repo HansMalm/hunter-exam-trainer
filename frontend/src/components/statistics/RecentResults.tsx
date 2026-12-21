@@ -1,4 +1,5 @@
 import {useTranslation} from "react-i18next";
+import PassMark from "./PassMark.tsx";
 import "../../styles/statistics.css"
 import type { RecentActivity } from "../../types/dashboardInfo.ts";
 import { dateLocale, shortDate } from "../../utils/chartDates.ts";
@@ -7,7 +8,7 @@ interface RecentResultsProps {
     activity: RecentActivity;
 }
 
-/** One mock exam in the latest results: date, correct answers, score. */
+/** One mock exam in the latest results: date, correct answers, pass/fail. */
 const RecentResults = (
     { activity }: RecentResultsProps) => {
     const { t, i18n } = useTranslation();
@@ -23,9 +24,7 @@ const RecentResults = (
                     total: activity.totalQuestions,
                 })}
             </span>
-            <span className="recent-result-score">
-                {activity.score}%
-            </span>
+            <PassMark passed={activity.passed} />
         </div>
     );
 };

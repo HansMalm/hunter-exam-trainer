@@ -118,17 +118,14 @@
     "detailsError": "Kunde inte ladda översikten. Försök igen.",
     "noDetails": "Översikten är inte tillgänglig.",
     "cardMockExams": "Övningsprov",
-    "mockExamCount": "Antal",
-    "mockExamAverage": "Snitt",
-    "mockExamBest": "Bäst",
+    "mockExamCount": "Antal: {{count}}",
+    "mockExamBest": "Bäst resultat",
     "mockExamLatest": "Senaste resultat",
-    "cardKnowledge": "Kunskap",
-    "masteredQuestions": "Behärskade frågor",
+    "cardKnowledge": "Behärskad kunskap",
     "noMockExams": "Inga övningsprov ännu."
   },
   "statistics": {
     "title": "Statistik",
-    "subtitle": "Dina framsteg.",
     "progressOverTimeTitle": "Din utveckling",
     "progressOverTimeDescription": "Andel av hela frågebanken som du behärskat vid dagens slut. Punkterna visar när du övat – tryck i diagrammet för detaljer.",
     "weeksRangeAria": "Tidsintervall för framsteg över tid",
@@ -147,7 +144,7 @@
     "noRecentResults": "Inga senaste resultat ännu.",
     "correctOfTotal": "{{correct}} av {{total}} rätt",
     "strongestSubject": "Starkaste ämne",
-    "needsImprovement": "Behöver förbättras",
+    "weakestSubject": "Svagaste ämne",
     "errorRecent": "Kunde inte ladda senaste resultat. Försök igen.",
     "errorSubject": "Kunde inte ladda ämnesprestationer. Försök igen.",
     "errorProgress": "Kunde inte ladda framsteg över tid. Försök igen."
@@ -382,7 +379,7 @@
     }
   },
   "questionBank": {
-    "title": "Admin - Frågebank",
+    "title": "Frågebank",
     "subtitle": "Bläddra bland befintliga frågor per ämne. Sök inom det valda ämnet.",
     "loadingQuestions": "Laddar frågor...",
     "loadingSubjects": "Laddar ämnen...",
@@ -525,7 +522,8 @@
       "stateUnsaved": "osparad",
       "stateUnanswered": "obesvarad",
       "stateBlocked": "kunde inte sparas",
-      "stateBookmarked": "bokmärkt"
+      "stateBookmarked": "bokmärkt",
+      "close": "Stäng översikten"
     },
     "bookmark": {
       "ariaLabelAdd": "Bokmärk denna fråga",

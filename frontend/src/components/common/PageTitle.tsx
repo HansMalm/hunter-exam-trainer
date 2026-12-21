@@ -5,7 +5,7 @@ interface PageTitleProps {
 }
 const PageTitle = ({ title, subtitle }: PageTitleProps) => {
     return (
-        <div>
+        <div className="page-title">
             <h1>{title}</h1>
 
             {subtitle && (

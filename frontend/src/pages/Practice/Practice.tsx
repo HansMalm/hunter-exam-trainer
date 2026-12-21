@@ -6,7 +6,7 @@ const Practice = () => {
     const { t } = useTranslation();
 
     return (
-        <div>
+        <div className="practice-modes">
             <PageTitle
                 title={t("practice.title")}
                 subtitle={t("practice.modesSubtitle")}

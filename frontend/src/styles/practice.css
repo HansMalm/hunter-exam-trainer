@@ -1,6 +1,12 @@
+/* The page with the mode cards: room for three cards of about 300px */
+.practice-modes {
+    --page-width: 964px;
+}
+
+/* Three equal cards side by side (one per row on phones, below) */
 .practice-cards {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px;
 }
 
@@ -12,8 +18,7 @@
                                 color-mix(in srgb, var(--mode-color) 60%, var(--color-lacquer-dark)));
     border: 1px solid var(--color-border);
     border-radius: 12px;
-    padding: 1.75rem;
-    width: 250px;
+    padding: 1.75rem 1.25rem;
 
     display: flex;
     flex-direction: column;
@@ -44,7 +49,7 @@
 .practice-title h3 {
     font-size: 18px;
     font-weight: 700;
-    margin-bottom: 6px;
+    margin: 0 0 6px;   /* the icon above has its own space below */
 }
 
 .practice-title p {
@@ -68,6 +73,7 @@
     align-items: center;
     gap: 8px;
     font-size: 14px;
+    text-align: left;   /* a line that wraps stays by its check mark */
 }
 
 .check-icon {
@@ -88,8 +94,6 @@ Subject Cards
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 1.5rem;
-    margin-top: 2rem;
-    max-width: var(--content-max-width);
 }
 
 .subject-card {
@@ -160,8 +164,13 @@ Practice Subject-Wise Questions
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    max-width: var(--content-max-width);
 }
+/* The column's gap adds to the title's own space below, so together they are
+   the same as on the other pages (--space-4) */
+.practice-questions > .page-title {
+    margin-bottom: var(--space-3);
+}
+
 /* The question view only: at least one screen tall, so the bottom bar sits
  at the bottom of the screen even for short questions. The result view has
  no bar, so it doesn't get this. */
@@ -194,6 +203,7 @@ Practice Subject-Wise Questions
 .practice-question-card h2 {
     margin: 0 0 1.5rem;
     font-size: 1.25rem;
+    line-height: 1.6;   /* running text, not a short heading */
     /* Long question text reads better in the body font than in Cinzel capitals */
     font-family: var(--font-body);
     font-size-adjust: var(--font-body-adjust);
@@ -287,10 +297,12 @@ Practice Subject-Wise Questions
 
 @media (max-width: 768px) {
 
-    /* Phones: the mode cards fill the width instead of a fixed 250px */
+    .practice-cards {
+        grid-template-columns: 1fr;
+    }
+
     .practice-card {
-        width: 100%;
-        box-sizing: border-box;
+        padding-inline: 1.75rem;
     }
 
     .subject-cards {
@@ -300,5 +312,16 @@ Practice Subject-Wise Questions
     .subject-card-footer {
         align-items: flex-start;
         gap: 1rem;
+    }
+}
+
+/* The narrowest phones (below 360px): the two buttons share the bar equally,
+   with smaller text, like the mock exam's (exam.css) */
+@media (max-width: 359px) {
+    .practice-navigation .btn {
+        flex: 1 1 0;
+        padding-inline: 0.4rem;
+        font-size: 0.8rem;
+        letter-spacing: 0;
     }
 }

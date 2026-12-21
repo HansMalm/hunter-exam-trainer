@@ -1,5 +1,6 @@
 package com.hunterexam.backend.service;
 
+import com.hunterexam.backend.domain.ExamRules;
 import com.hunterexam.backend.dto.DashboardResponse;
 import com.hunterexam.backend.dto.RecentActivityResponse;
 import com.hunterexam.backend.entity.User;
@@ -19,6 +20,7 @@ import java.util.Optional;
 import java.util.stream.LongStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
@@ -41,7 +43,8 @@ class DashboardServiceTests {
 
     @BeforeEach
     void setUp() {
-        dashboardService = new DashboardService(userRepository, attemptQuestionRepository);
+        dashboardService = new DashboardService(userRepository, attemptQuestionRepository,
+                new ExamRules(70, 60, 60));
         user = new User();
         user.setId(1L);
         user.setEmail(EMAIL);
@@ -49,7 +52,7 @@ class DashboardServiceTests {
 
     /** A scored 70-question mock exam, {@code daysAgo} days old. */
     private MockExamScore exam(long attemptId, long correct, int daysAgo) {
-        return new MockExamScore(attemptId, user.getId(), now.minusDays(daysAgo), 70L, correct);
+        return new MockExamScore(attemptId, user.getId(), now.minusDays(daysAgo), null, 70L, correct);
     }
 
     @Test
@@ -64,8 +67,9 @@ class DashboardServiceTests {
 
         // Assert
         assertEquals(2, cards.getMockExams());
-        assertEquals(80, cards.getAverageScore());
-        assertEquals(90, cards.getBestScore());
+        assertEquals(63, cards.getBestCorrectAnswers());
+        assertEquals(70, cards.getBestTotalQuestions());
+        assertTrue(cards.isBestPassed());   // 63 of 70 is above the pass mark
     }
 
     @Test
@@ -75,8 +79,9 @@ class DashboardServiceTests {
         DashboardResponse cards = dashboardService.getDashboard(EMAIL);
 
         assertEquals(0, cards.getMockExams());
-        assertEquals(0, cards.getAverageScore());
-        assertEquals(0, cards.getBestScore());
+        assertEquals(0, cards.getBestCorrectAnswers());
+        assertEquals(0, cards.getBestTotalQuestions());
+        assertFalse(cards.isBestPassed());
     }
 
     @Test
@@ -100,6 +105,39 @@ class DashboardServiceTests {
         assertEquals(70, recent.getFirst().getTotalQuestions());
         assertEquals(86, recent.getFirst().getScore());   // 60 / 70 = 85.7 %
         assertEquals(now.minusDays(1), recent.getFirst().getCompletedAt());
+    }
+
+    @Test
+    void recentActivityMarksPassedAndFailedExams() {
+        // Arrange: newest exam has 60 of 70 (the pass mark), the one before 59 of 70
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
+        when(attemptQuestionRepository.findScoredMockExams(List.of(user)))
+                .thenReturn(List.of(exam(2, 60, 1), exam(1, 59, 2)));
+
+        // Act
+        List<RecentActivityResponse> recent = dashboardService.getRecentActivity(EMAIL);
+
+        // Assert
+        assertTrue(recent.get(0).isPassed());
+        assertFalse(recent.get(1).isPassed());
+    }
+
+    @Test
+    void savedResultStaysWhenThePassMarkChanges() {
+        // Arrange: 60 of 70 was saved as passed; the pass mark is now 65
+        dashboardService = new DashboardService(userRepository, attemptQuestionRepository,
+                new ExamRules(70, 65, 60));
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
+        when(attemptQuestionRepository.findScoredMockExams(List.of(user))).thenReturn(List.of(
+                new MockExamScore(2L, user.getId(), now.minusDays(1), true, 70L, 60L),
+                new MockExamScore(1L, user.getId(), now.minusDays(2), null, 70L, 60L)));
+
+        // Act
+        List<RecentActivityResponse> recent = dashboardService.getRecentActivity(EMAIL);
+
+        // Assert: the saved result stays; an exam without one uses today's rules
+        assertTrue(recent.get(0).isPassed());
+        assertFalse(recent.get(1).isPassed());
     }
 
     @Test

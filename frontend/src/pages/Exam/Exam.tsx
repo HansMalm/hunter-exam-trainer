@@ -18,6 +18,8 @@ import { useTranslation } from "react-i18next";
 interface ExamStartResponse {
     attemptId: string;
     questions: ExamQuestion[];
+    // The exam's time limit, from the server's exam rules.
+    timeLimitMinutes: number;
 }
 
 // How long a hand-in waits for unsaved answers to be saved.
@@ -37,6 +39,7 @@ const Exam = () => {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+    // Replaced by the server's time limit when the exam has started.
     const [timeLeft, setTimeLeft] = useState(60 * 60);
     const { t } = useTranslation();
 
@@ -221,6 +224,7 @@ const Exam = () => {
                 const data = await startRequest.current;
                 setAttemptId(data.attemptId);
                 setQuestions(data.questions);
+                setTimeLeft(data.timeLimitMinutes * 60);
                 // The exam is running: leaving the page now asks first.
                 examActiveRef.current = true;
             }
@@ -443,6 +447,7 @@ const Exam = () => {
                         bookmarks={bookmarks}
                         currentIndex={currentQuestionIndex}
                         onJumpToQuestion={handleJumpToQuestion}
+                        onClose={() => setOverviewOpen(false)}
                     />
                 </aside>
             </div>

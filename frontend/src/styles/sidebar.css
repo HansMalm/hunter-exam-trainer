@@ -60,10 +60,11 @@
 }
 
 /* =========================
-   Mobile: Burger Menu
+   Phones and portrait tablets: Burger Menu
+   (the menu's breakpoint, see variables.css)
    ========================= */
 
-@media (max-width: 768px) {
+@media (max-width: 1023px) {
 
     .sidebar {
         position: fixed;
@@ -121,7 +122,7 @@
 
 /* Computer: the links stay in view while the page scrolls; the sidebar's
    dark column itself still runs the full height */
-@media (min-width: 769px) {
+@media (min-width: 1024px) {
     .sidebar-nav {
         position: sticky;
         top: 0;

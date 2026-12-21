@@ -1,4 +1,5 @@
 import "../../styles/exam.css";
+import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ExamQuestion } from "../../types/examQuestion";
 import type { AnswerSyncStatus } from "../../hooks/useExamAnswerSync";
@@ -10,6 +11,9 @@ interface ExamOverviewProps {
     bookmarks: Set<number>;
     currentIndex: number;
     onJumpToQuestion: (index: number) => void;
+    // Phones only, where the overview lies over the question; on a computer it
+    // is always shown and the close button is hidden (exam.css).
+    onClose: () => void;
 }
 
 const ExamOverview = ({
@@ -19,6 +23,7 @@ const ExamOverview = ({
                           bookmarks,
                           currentIndex,
                           onJumpToQuestion,
+                          onClose,
                       }: ExamOverviewProps) => {
 
     const { t } = useTranslation();
@@ -30,9 +35,20 @@ const ExamOverview = ({
             className="exam-overview"
             aria-label={t("exam.overview.title", { answered: answeredCount, total: questions.length })}
         >
-            <h2 className="exam-overview-title">
-                {t("exam.overview.title", { answered: answeredCount, total: questions.length })}
-            </h2>
+            <div className="exam-overview-header">
+                <h2 className="exam-overview-title">
+                    {t("exam.overview.title", { answered: answeredCount, total: questions.length })}
+                </h2>
+                <button
+                    type="button"
+                    className="exam-overview-close"
+                    onClick={onClose}
+                    aria-label={t("exam.overview.close")}
+                    title={t("exam.overview.close")}
+                >
+                    <X size={20} />
+                </button>
+            </div>
 
             <ol className="exam-overview-grid">
                 {questions.map((question, index) => {

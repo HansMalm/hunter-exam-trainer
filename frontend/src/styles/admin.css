@@ -44,6 +44,10 @@
     margin: 0;
 }
 
+.question-bank-list .card ol {
+    margin-block: 0;       /* the card's gap separates the answers */
+}
+
 .question-bank-list .card .question-bank-actions {
     margin: 0.5rem 0 0;
 }
@@ -104,8 +108,14 @@
 
 .question-editor fieldset {
     min-width: 0;
+    margin: 0;             /* the browser's own 2 px would shift the fields sideways */
     border: 0;
     padding: 0;
+}
+
+/* The form's heading has its own space below */
+.question-editor > fieldset > .question-bank-field:first-child {
+    margin-top: 0;
 }
 
 /* "Ta bort bild": keep its own width instead of stretching across the field */
@@ -160,7 +170,7 @@
     border: 1px solid var(--color-border);
     border-radius: 12px;
     padding: 1rem 1.5rem;
-    margin-bottom: 1rem;
+    margin-bottom: var(--space-3);
 }
 
 .learner-group h2 {
@@ -199,7 +209,7 @@
 
 /* Learner detail: promote / demote a participant's role */
 .role-change {
-    margin-top: 2rem;
+    margin-top: var(--space-5);
     padding: 1.5rem;
     border: 1px solid var(--color-border);
     border-radius: 12px;
@@ -260,10 +270,25 @@
     border: none;
 }
 
-/* Every admin page (the element after the tabs) stops at the readable width,
-   so all its cards and status messages line up on every admin page */
+/* Every admin page (the element after the tabs) has the same width, so all
+   its cards and status messages line up, and sits at the left under the tabs
+   instead of centred like the other pages (layout.css) */
 .main-content[data-section="admin"] > :not(.admin-tabs) {
     max-width: var(--content-max-width);
+    margin-inline: 0;
+}
+
+/* A participant's page starts with the link back to the list; below the title,
+   the first card has only the title's own space above it */
+.main-content[data-section="admin"] .statistics > p:first-child,
+.main-content[data-section="admin"] .page-title + .dashboard-section,
+.main-content[data-section="admin"] .statistics-card > p:first-child {
+    margin-top: 0;
+}
+
+/* A card with a single line of text: the same space above and below it */
+.main-content[data-section="admin"] .statistics-card > p:only-child {
+    margin-bottom: 0;
 }
 
 /* The learner's e-mail under the name: brass, so it doesn't fade into the page */
@@ -274,29 +299,74 @@
 
 /* Tabs between the admin pages, above every admin page: a strip joined to
    the header and the sidebar, in their dark lacquer with the same thin brass
-   line under it. Pinned at the top while the page scrolls (the app header
-   scrolls away). The negative margins undo .main-content's padding
-   (layout.css: 2rem, 1rem on a phone); the padding keeps the tabs in line
-   with the page's content. */
+   lines. The lines are drawn inside the strip, behind the tabs, and the strip
+   lies 1px over the header's (and the sidebar's) line, so there is one line
+   everywhere and the current tab's own edge covers it. Pinned at the top
+   while the page scrolls (the app header scrolls away). The negative margins
+   undo .main-content's padding (layout.css: 2rem, 1rem on a phone), so the
+   first tab starts at the edge. */
 .admin-tabs {
     position: sticky;
-    top: var(--sticky-top);    /* under the header on a phone */
+    top: var(--sticky-top);    /* under the pinned header, where there is one */
     z-index: 5;
-    display: flex;
-    margin: -2rem -2rem 1.5rem;
-    padding: 0 2rem;
-    overflow-x: auto;          /* scrolls sideways if it ever doesn't fit */
+    margin: calc(-2rem - 1px) -2rem var(--space-4);
     background: var(--color-lacquer-dark);
-    border-bottom: 1px solid var(--color-border);
+    box-shadow: inset 0 1px 0 var(--color-border), inset 0 -1px 0 var(--color-border);
+}
+
+/* Beside the sidebar: over its line too */
+@media (min-width: 1024px) {
+    .admin-tabs {
+        margin-left: calc(-2rem - 1px);
+        box-shadow: inset 0 1px 0 var(--color-border), inset 0 -1px 0 var(--color-border),
+                    inset 1px 0 0 var(--color-border);
+    }
+}
+
+/* The row itself: scrolls sideways when the tabs don't fit. The arrows below
+   show that instead of a scrollbar. */
+.admin-tabs-strip {
+    position: relative;        /* AdminTabs.tsx measures the tabs from here */
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-padding-inline: 2rem;   /* a tab reached with the keyboard stops beside the arrow */
+}
+
+/* A thin arrow on a short fade, on each side that has more tabs. Only a hint:
+   taps and clicks go through to the tab under it. */
+.admin-tabs-more {
+    position: absolute;
+    top: 1px;                  /* between the strip's lines */
+    bottom: 1px;
+    display: flex;
+    align-items: center;
+    width: 2.5rem;
+    color: var(--color-accent);
+    pointer-events: none;
+}
+
+.admin-tabs-more--before {
+    left: 0;
+    justify-content: flex-start;
+    background: linear-gradient(to left, transparent, var(--color-lacquer-dark) 60%);
+}
+
+.admin-tabs-more--after {
+    right: 0;
+    justify-content: flex-end;
+    background: linear-gradient(to right, transparent, var(--color-lacquer-dark) 60%);
 }
 
 .admin-tab {
     position: relative;
+    flex-shrink: 0;            /* scroll rather than squeeze the tabs */
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
     min-height: 52px;          /* tap target: at least 44 px */
-    padding: 0 0.9rem;
+    padding: 0 1.25rem;        /* clearly more than the gap inside a tab, so each
+                                  icon and count reads as part of its own tab */
     white-space: nowrap;
     color: var(--color-text);
     text-decoration: none;
@@ -311,10 +381,12 @@
     outline-offset: -2px;
 }
 
-/* The current page, in the admin colour with a brass line under it */
+/* The current page, in the admin colour with a thin brass edge all around.
+   Drawn as a shadow, so the edge takes no room and the tabs don't shift when
+   the page changes. */
 .admin-tab.active {
     background: var(--color-section-admin);
-    box-shadow: inset 0 -3px 0 var(--color-accent);
+    box-shadow: inset 0 0 0 1px var(--color-accent);
 }
 
 /* Unhandled feedback on the Feedback tab: brass, like the counts on admin cards */
@@ -329,17 +401,17 @@
     text-align: center;
 }
 
-/* Phone: four equal tabs across the whole width, icon above the label, like
-   an app's tab bar; the count sits beside the icon */
+/* Phone: the tabs share the whole width, icon above the label, like an app's
+   tab bar; the count sits beside the icon. Four fit down to 352px (88px each);
+   on narrower phones, or with more tabs, the row scrolls instead of getting
+   crowded. */
 @media (max-width: 768px) {
     .admin-tabs {
-        margin: -1rem -1rem 1rem;
-        padding: 0;
+        margin: calc(-1rem - 1px) -1rem var(--space-3);
     }
 
     .admin-tab {
-        flex: 1 1 0;
-        min-width: 0;
+        flex: 1 0 5rem;            /* 5.5rem with the padding */
         flex-direction: column;
         justify-content: center;
         gap: 0.15rem;
@@ -351,6 +423,10 @@
         position: absolute;
         top: 0.3rem;
         left: calc(50% + 0.6rem);
+        /* Small enough to stay inside its tab down to 320px */
+        box-sizing: border-box;
+        min-width: 1.2rem;
+        padding: 0 0.3rem;
         font-size: 0.7rem;
     }
 }

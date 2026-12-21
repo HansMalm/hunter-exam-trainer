@@ -33,11 +33,11 @@ public class ExamController {
     /**
      * Starts a new mock exam.
      * <p>
-     * The service selects 70 questions and returns them without
+     * The service selects the exam's questions and returns them without
      * exposing the correct answers to the client.
      *
      * @param authentication authentication info from Spring Security
-     * @return the exam's attempt id and its 70 questions
+     * @return the exam's attempt id and its questions
      */
     @PostMapping("/start")
     public ExamStartResponse startExam(Authentication authentication) {

@@ -1,10 +1,10 @@
 import Card from "../common/Card.tsx";
 import "../../styles/summary-cards.css";
-import {useEffect, useState} from "react";
+import {type ReactNode, useEffect, useState} from "react";
 import {useTranslation} from "react-i18next";
+import PassMark from "../statistics/PassMark.tsx";
 import apiClient from "../../api/apiClient.ts";
 import type {DashboardInfo, RecentActivity} from "../../types/dashboardInfo.ts";
-import {dateLocale, shortDate} from "../../utils/chartDates.ts";
 import type {SubjectPerformance} from "../../types/subjectPerformance.ts";
 import {summarizeSubjects} from "../../utils/subjectSummary.ts";
 
@@ -22,8 +22,24 @@ const masteredPercentage = (subjects: SubjectPerformance[]): number | null => {
     return total === 0 ? null : Math.round((mastered / total) * 100);
 };
 
+interface RowProps {
+    label: string;
+    /** The value; a row without one is a label only. */
+    children?: ReactNode;
+}
+
+/** One row of a card: a label, and its value on the line under it. */
+const Row = ({label, children}: RowProps) => (
+    <div className="card-row">
+        <span>{label}</span>
+        {children !== undefined && <span>{children}</span>}
+    </div>
+);
+
 const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
-    const {t, i18n} = useTranslation();
+    const {t} = useTranslation();
+    const correctOfTotal = (correct: number, total: number) =>
+        t("statistics.correctOfTotal", {correct, total});
     const [data, setData] = useState<DashboardInfo | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
@@ -65,60 +81,44 @@ const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
 
     return (
         <div className="summary-cards">
-            <Card title={t("summary.cardKnowledge")}>
-                <div className="card-row">
-                    <span>{t("summary.masteredQuestions")}</span>
-                    <span>{percentage === null ? "–" : `${percentage}%`}</span>
-                </div>
+            <Card
+                title={t("summary.cardKnowledge")}
+                // Like Övningsprov: no number until there is something to count.
+                value={summary === null || percentage === null ? undefined : `${percentage}%`}
+            >
                 {summary === null ? (
                     <p className="card-empty">{t("statistics.noSubjectPerformance")}</p>
                 ) : (
                     <>
-                        <div className="card-row">
-                            <span>{t("statistics.strongestSubject")}</span>
-                            <span>{summary.strongest.subjectName}</span>
-                        </div>
+                        <Row label={t("statistics.strongestSubject")}>
+                            {summary.strongest.subjectName}
+                        </Row>
                         {summary.weakest && (
-                            <div className="card-row">
-                                <span>{t("statistics.needsImprovement")}</span>
-                                <span>{summary.weakest.subjectName}</span>
-                            </div>
+                            <Row label={t("statistics.weakestSubject")}>
+                                {summary.weakest.subjectName}
+                            </Row>
                         )}
                     </>
                 )}
             </Card>
-            <Card title={t("summary.cardMockExams")}>
+            <Card
+                title={t("summary.cardMockExams")}
+                value={data.mockExams === 0 ? undefined : t("summary.mockExamCount", {count: data.mockExams})}
+            >
                 {data.mockExams === 0 ? (
                     <p className="card-empty">{t("summary.noMockExams")}</p>
                 ) : (
                     <>
-                        <div className="card-row">
-                            <span>{t("summary.mockExamCount")}</span>
-                            <span>{data.mockExams}</span>
-                        </div>
-                        <div className="card-row">
-                            <span>{t("summary.mockExamAverage")}</span>
-                            <span>{data.averageScore}%</span>
-                        </div>
-                        <div className="card-row">
-                            <span>{t("summary.mockExamBest")}</span>
-                            <span>{data.bestScore}%</span>
-                        </div>
+                        <Row label={t("summary.mockExamBest")}>
+                            {correctOfTotal(data.bestCorrectAnswers, data.bestTotalQuestions)}
+                            <PassMark passed={data.bestPassed} />
+                        </Row>
                         {latestExam && (
                             <>
-                                <div className="card-row">
-                                    <span>{t("summary.mockExamLatest")}</span>
-                                    <span>{latestExam.score}%</span>
-                                </div>
-                                <p className="card-row-detail detail-text">
-                                    <span className="card-row-date">
-                                        {shortDate(latestExam.completedAt, dateLocale(i18n.language), false)}
-                                    </span>
-                                    {t("statistics.correctOfTotal", {
-                                        correct: latestExam.correctAnswers,
-                                        total: latestExam.totalQuestions,
-                                    })}
-                                </p>
+                                <Row label={t("summary.mockExamLatest")}>
+                                    {correctOfTotal(latestExam.correctAnswers, latestExam.totalQuestions)}
+                                    <PassMark passed={latestExam.passed} />
+                                </Row>
                             </>
                         )}
                     </>

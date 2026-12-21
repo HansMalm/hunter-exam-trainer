@@ -49,10 +49,10 @@
 }
 
 /* =========================
-   Mobile
+   Phones and portrait tablets (burger menu)
    ========================= */
 
-@media (max-width: 768px) {
+@media (max-width: 1023px) {
 
     /* Pinned at the top, so the menu button is always in reach */
     .header {

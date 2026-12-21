@@ -1,6 +1,6 @@
 package com.hunterexam.backend.service;
 
-import com.hunterexam.backend.domain.ExamScoring;
+import com.hunterexam.backend.domain.ExamRules;
 import com.hunterexam.backend.dto.ExamSubmitResponse;
 import com.hunterexam.backend.dto.ExamStartResponse;
 import com.hunterexam.backend.dto.ExamSubmitRequest;
@@ -67,6 +67,7 @@ class ExamServiceTests {
     @Mock AttemptRepository attemptRepository;
     @Mock AttemptQuestionRepository attemptQuestionRepository;
 
+    private final ExamRules examRules = new ExamRules(70, 60, 60);
     private ExamService examService;
     private User user;
     private Subject subject;
@@ -74,7 +75,7 @@ class ExamServiceTests {
     @BeforeEach
     void setUp() {
         examService = new ExamService(questionRepository,
-            userRepository, attemptRepository, attemptQuestionRepository);
+            userRepository, attemptRepository, attemptQuestionRepository, examRules);
         user = new User();
         user.setEmail(EMAIL);
         ReflectionTestUtils.setField(user, "id", 1L);
@@ -153,9 +154,15 @@ class ExamServiceTests {
         return givenAttempt(type, LocalDateTime.now());
     }
 
-    /** Overload: the attempt started at the given time. */
+    /**
+     * Overload: the attempt started at the given time. A mock exam gets the
+     * deadline that starting it saves (60-minute limit + 2 minutes grace).
+     */
     private Attempt givenAttempt(AttemptType type, LocalDateTime startedAt) {
         Attempt attempt = new Attempt(user, type, startedAt);
+        if (type == AttemptType.MOCK_EXAM) {
+            attempt.setAnswerDeadline(startedAt.plusMinutes(62));
+        }
         ReflectionTestUtils.setField(attempt, "id", ATTEMPT_ID);
         when(attemptRepository.findById(ATTEMPT_ID)).thenReturn(Optional.of(attempt));
         return attempt;
@@ -405,6 +412,10 @@ class ExamServiceTests {
         assertSame(user, attempt.getValue().getUser());
         assertEquals(AttemptType.MOCK_EXAM, attempt.getValue().getType());
         assertFalse(attempt.getValue().isFinished());
+        // The deadline is saved: start + 60-minute limit + 2 minutes grace
+        assertEquals(attempt.getValue().getStartedAt().plusMinutes(62),
+                attempt.getValue().getAnswerDeadline());
+        assertEquals(60, response.getTimeLimitMinutes());
 
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<AttemptQuestion>> rows = ArgumentCaptor.forClass(List.class);
@@ -490,6 +501,32 @@ class ExamServiceTests {
         ExamSubmitResponse result = examService.submitExam(submission(), EMAIL);
 
         assertEquals(1, result.getCorrectAnswers());
+    }
+
+    @Test
+    void submitUsesTheDeadlineSavedAtTheStart() {
+        // Started 80 minutes ago under a 90-minute limit: its saved deadline
+        // is still ahead, whatever the limit is today.
+        Attempt exam = givenOpenExamWith(
+            List.of(question(1)),
+            Map.of(1L, "B"),
+            LocalDateTime.now().minusMinutes(80)
+        );
+        exam.setAnswerDeadline(exam.getStartedAt().plusMinutes(92));
+
+        ExamSubmitResponse result = examService.submitExam(submission(), EMAIL);
+
+        assertEquals(1, result.getCorrectAnswers());
+    }
+
+    @Test
+    void submitOfAnExamWithoutASavedDeadlineUsesTheOldWindow() {
+        // An exam started before deadlines were saved: 63 minutes is past 60 + 2
+        Attempt exam = givenAttempt(AttemptType.MOCK_EXAM, LocalDateTime.now().minusMinutes(63));
+        exam.setAnswerDeadline(null);
+
+        assertThrows(ExamTimeLimitExceededException.class,
+            () -> examService.submitExam(submission(), EMAIL));
     }
 
     @Test
@@ -657,7 +694,7 @@ class ExamServiceTests {
     void submitResponseIncludesPassedFlag() {
         // The mock has 4 questions, so this exam can't reach 70 passed must
         // be false even with all answers correct. Proves the flag is computed
-        // through ExamScoring.isPassed and that it's on the DTO.
+        // through ExamRules.isPassed and that it's on the DTO.
         givenOpenExamWith(
             List.of(question(1), question(2), question(3), question(4)),
             Map.of(1L, "B", 2L, "B", 3L, "B", 4L, "B")
@@ -669,7 +706,7 @@ class ExamServiceTests {
             "a 4-question exam can never reach the 60-of-70 pass mark");
         // Belt and braces: the flag matches the shared rule for these numbers.
         assertEquals(
-            ExamScoring.isPassed(result.getCorrectAnswers(), result.getTotalQuestions()),
+            examRules.isPassed(result.getCorrectAnswers(), result.getTotalQuestions()),
             result.isPassed()
         );
     }
@@ -679,13 +716,14 @@ class ExamServiceTests {
         List<Question> questions = questionBank(70);
         Map<Long, String> answers = new java.util.HashMap<>();
         for (long id = 1; id <= 60; id++) answers.put(id, "B"); // 60 correct
-        givenOpenExamWith(questions, answers);
+        Attempt exam = givenOpenExamWith(questions, answers);
 
         ExamSubmitResponse result = examService.submitExam(submission(), EMAIL);
 
         assertEquals(60, result.getCorrectAnswers());
         assertEquals(70, result.getTotalQuestions());
         assertTrue(result.isPassed());
+        assertEquals(Boolean.TRUE, exam.getPassed(), "the result is saved with the exam");
     }
 
     @Test
@@ -768,7 +806,7 @@ class ExamServiceTests {
         // Arrange: the repository finds two exams past their deadline
         Attempt first = expiredExam(1L);
         Attempt second = expiredExam(2L);
-        when(attemptRepository.findByFinishedAtIsNullAndTypeAndStartedAtBefore(eq(AttemptType.MOCK_EXAM), any()))
+        when(attemptRepository.findOpenMockExamsPastDeadline(any()))
                 .thenReturn(List.of(first, second));
 
         // Act
@@ -784,19 +822,18 @@ class ExamServiceTests {
     }
 
     @Test
-    void endExpiredExamsLooksForExamsStartedBeforeTheAnswerWindow() {
-        when(attemptRepository.findByFinishedAtIsNullAndTypeAndStartedAtBefore(any(), any()))
+    void endExpiredExamsLooksForExamsPastTheirDeadlineNow() {
+        when(attemptRepository.findOpenMockExamsPastDeadline(any()))
                 .thenReturn(List.of());
         LocalDateTime before = LocalDateTime.now();
 
         examService.endExpiredExams();
 
-        // The cutoff is "now minus 62 minutes" (60 minutes + 2 minutes grace).
-        ArgumentCaptor<LocalDateTime> cutoff = ArgumentCaptor.forClass(LocalDateTime.class);
-        verify(attemptRepository).findByFinishedAtIsNullAndTypeAndStartedAtBefore(eq(AttemptType.MOCK_EXAM), cutoff.capture());
-        LocalDateTime expected = before.minusMinutes(62);
-        assertTrue(!cutoff.getValue().isBefore(expected) && cutoff.getValue().isBefore(expected.plusSeconds(5)),
-                "cutoff should be 62 minutes before now, was " + cutoff.getValue());
+        // Each exam's own deadline is compared with the current time.
+        ArgumentCaptor<LocalDateTime> now = ArgumentCaptor.forClass(LocalDateTime.class);
+        verify(attemptRepository).findOpenMockExamsPastDeadline(now.capture());
+        assertTrue(!now.getValue().isBefore(before) && now.getValue().isBefore(before.plusSeconds(5)),
+                "should compare with the current time, was " + now.getValue());
     }
 
     @Test
@@ -804,7 +841,7 @@ class ExamServiceTests {
         // Arrange: the student ended exam 2 just before the cleanup's update
         Attempt first = expiredExam(1L);
         Attempt second = expiredExam(2L);
-        when(attemptRepository.findByFinishedAtIsNullAndTypeAndStartedAtBefore(any(), any()))
+        when(attemptRepository.findOpenMockExamsPastDeadline(any()))
                 .thenReturn(List.of(first, second));
         when(attemptRepository.finishIfOpen(eq(2L), any())).thenReturn(0);
 

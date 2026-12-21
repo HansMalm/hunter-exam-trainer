@@ -50,6 +50,8 @@ erDiagram
         datetime started_at
         datetime finished_at "null while running"
         boolean scored "mock exam submitted in time"
+        boolean passed "mock exam's pass/fail, saved when scored"
+        datetime answer_deadline "mock exam: start + time limit + grace"
     }
 
     ATTEMPT_QUESTIONS {
