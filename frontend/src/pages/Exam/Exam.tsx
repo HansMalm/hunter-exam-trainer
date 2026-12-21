@@ -4,6 +4,7 @@ import QuestionPanel from "../../components/exam/QuestionPanel";
 import ExamNavigation from "../../components/exam/ExamNavigation";
 import ExamOverview from "../../components/exam/ExamOverview";
 import LeaveExamDialog from "../../components/exam/LeaveExamDialog";
+import ExamEnded, { type ExamEndReason } from "../../components/exam/ExamEnded";
 import { useExamBookmarks } from "../../hooks/useExamBookmarks";
 import { useQuestionScroll } from "../../hooks/useQuestionScroll";
 import { useExamAnswerSync, type WaitForAllSavedResult } from "../../hooks/useExamAnswerSync";
@@ -12,7 +13,7 @@ import type { ExamResult } from "../../types/examResult.ts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useBlocker, useNavigate } from "react-router-dom";
 import apiClient, { ApiError } from "../../api/apiClient.ts";
-import { errorStatus } from "../../services/apiErrors.ts";
+import { backendCode, errorStatus } from "../../services/apiErrors.ts";
 import { useTranslation } from "react-i18next";
 
 interface ExamStartResponse {
@@ -29,6 +30,13 @@ const SUBMIT_WAIT_MS = 2_000;
 // answer still unsaved counts as unanswered. Shorter than the server's
 // 2-minute grace after the time limit, so the hand-in still arrives in time.
 const AUTO_SUBMIT_WAIT_MS = 90_000;
+
+// The server's codes for an exam that is over, so handing in again can't work.
+const END_REASONS: Record<string, ExamEndReason> = {
+    EXAM_TIME_EXPIRED: "late",
+    EXAM_ALREADY_SUBMITTED: "submitted",
+    EXAM_ALREADY_ENDED: "noResult",
+};
 
 const Exam = () => {
 
@@ -47,6 +55,9 @@ const Exam = () => {
     // Shown on the page when submitting fails, so the student can read it
     // and try again.
     const [submitError, setSubmitError] = useState<string | null>(null);
+    // Set when the server says the exam is over: the page then shows why,
+    // instead of the questions.
+    const [endReason, setEndReason] = useState<ExamEndReason | null>(null);
     // Shown when a submit is blocked because answers could not be saved in time.
     const [answerSaveError, setAnswerSaveError] = useState<string | null>(null);
 
@@ -200,6 +211,14 @@ const Exam = () => {
                 return;
             }
 
+            const reason = END_REASONS[backendCode(err) ?? ""];
+            if (reason) {
+                // Nothing left to lose: no leave prompts from here on.
+                examActiveRef.current = false;
+                setEndReason(reason);
+                return;
+            }
+
             setSubmitError(t(outcome === "timeout" ? "exam.submitFailedUnsaved" : "exam.submitFailed"));
         }
         finally {
@@ -266,9 +285,9 @@ const Exam = () => {
         return () => window.removeEventListener("beforeunload", handleBeforeUnload);
     }, []);
 
-    // Timer
+    // Timer. Stops when the exam is over, so it can't reach 0 and hand in again.
     useEffect(() => {
-        if (timeLeft <= 0) {
+        if (timeLeft <= 0 || endReason) {
             return;
         }
 
@@ -277,7 +296,7 @@ const Exam = () => {
         }, 1000);
 
         return () => clearInterval(timer);
-    }, [timeLeft]);
+    }, [timeLeft, endReason]);
 
     // Hand in once when time runs out. A ref, not the effect's own run, keeps
     // it to one hand-in: the effect runs again whenever submitExam changes.
@@ -365,6 +384,10 @@ const Exam = () => {
                 <p role="alert">{error}</p>
             </div>
         );
+    }
+
+    if (endReason) {
+        return <ExamEnded reason={endReason} />;
     }
 
     if (questions.length === 0) {
