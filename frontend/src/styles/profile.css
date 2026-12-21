@@ -2,10 +2,9 @@
     display: flex;
     flex-direction: column;
     gap: 2rem;
-    /* As wide as the widest card needs, no wider than a readable line; every
+    /* As wide as the widest card needs (layout.css sets the maximum); every
        card stretches to that same width, so they line up */
     width: fit-content;
-    max-width: var(--content-max-width);
 }
 
 /* The page's gap (.profile) separates the sections; the heading's own top

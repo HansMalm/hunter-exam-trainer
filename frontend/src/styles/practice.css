@@ -1,6 +1,12 @@
+/* The page with the mode cards: room for three cards of about 300px */
+.practice-modes {
+    --page-width: 964px;
+}
+
+/* Three equal cards side by side (one per row on phones, below) */
 .practice-cards {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px;
 }
 
@@ -12,8 +18,7 @@
                                 color-mix(in srgb, var(--mode-color) 60%, var(--color-lacquer-dark)));
     border: 1px solid var(--color-border);
     border-radius: 12px;
-    padding: 1.75rem;
-    width: 250px;
+    padding: 1.75rem 1.25rem;
 
     display: flex;
     flex-direction: column;
@@ -68,6 +73,7 @@
     align-items: center;
     gap: 8px;
     font-size: 14px;
+    text-align: left;   /* a line that wraps stays by its check mark */
 }
 
 .check-icon {
@@ -89,7 +95,6 @@ Subject Cards
     grid-template-columns: repeat(2, 1fr);
     gap: 1.5rem;
     margin-top: 2rem;
-    max-width: var(--content-max-width);
 }
 
 .subject-card {
@@ -160,7 +165,6 @@ Practice Subject-Wise Questions
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    max-width: var(--content-max-width);
 }
 /* The question view only: at least one screen tall, so the bottom bar sits
  at the bottom of the screen even for short questions. The result view has
@@ -287,10 +291,12 @@ Practice Subject-Wise Questions
 
 @media (max-width: 768px) {
 
-    /* Phones: the mode cards fill the width instead of a fixed 250px */
+    .practice-cards {
+        grid-template-columns: 1fr;
+    }
+
     .practice-card {
-        width: 100%;
-        box-sizing: border-box;
+        padding-inline: 1.75rem;
     }
 
     .subject-cards {

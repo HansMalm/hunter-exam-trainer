@@ -47,6 +47,14 @@
     /* no background: the lacquer gradient on <body> shows through */
 }
 
+/* Every page is one column, centred in the area beside the sidebar. A page
+   that needs another width than the default sets --page-width on its own
+   outermost element, e.g. .dashboard. The admin tabs keep the full width. */
+.main-content > :not(.admin-tabs) {
+    max-width: var(--page-width, var(--content-max-width));
+    margin-inline: auto;
+}
+
 /* Burger menu: no sidebar beside the page */
 @media (max-width: 1023px) {
     .layout-body {

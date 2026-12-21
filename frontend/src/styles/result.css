@@ -1,8 +1,11 @@
+.result {
+    --page-width: 500px;
+}
+
 .result-summary {
     display: flex;
     flex-direction: column;
     gap: 24px;
-    max-width: 500px;
 }
 
 .result-score {
@@ -92,7 +95,6 @@
     list-style: none;
     padding: 0;
     margin: 0 0 1.5rem;
-    max-width: 500px;
     display: flex;
     flex-direction: column;
     gap: 12px;

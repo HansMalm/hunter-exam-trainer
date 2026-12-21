@@ -260,10 +260,12 @@
     border: none;
 }
 
-/* Every admin page (the element after the tabs) stops at the readable width,
-   so all its cards and status messages line up on every admin page */
+/* Every admin page (the element after the tabs) has the same width, so all
+   its cards and status messages line up, and sits at the left under the tabs
+   instead of centred like the other pages (layout.css) */
 .main-content[data-section="admin"] > :not(.admin-tabs) {
     max-width: var(--content-max-width);
+    margin-inline: 0;
 }
 
 /* The learner's e-mail under the name: brass, so it doesn't fade into the page */

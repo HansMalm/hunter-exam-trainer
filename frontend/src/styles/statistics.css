@@ -4,6 +4,7 @@
     /* Outer width of the chart card (content + padding + border); the
        cards, the chart header and the subject grid line up with it. */
     --chart-card-width: calc(64rem + 2rem + 2px);
+    --page-width: var(--chart-card-width);
 }
 
 .dashboard-section:not(:first-child) {

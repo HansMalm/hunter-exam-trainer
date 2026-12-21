@@ -3,7 +3,7 @@
 .dashboard {
     display: flex;
     flex-direction: column;
-    max-width: 480px;
+    --page-width: 480px;
 }
 
 
