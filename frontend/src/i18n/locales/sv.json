@@ -546,6 +546,12 @@
       "confirmAnyway": "Avsluta ändå",
       "failed": "Det gick inte att avsluta provet på servern. Du kan stanna kvar, eller avsluta ändå."
     },
+    "ended": {
+      "title": "Provet är avslutat",
+      "late": "Tiden för provet har gått ut. Provet är avslutat utan resultat, men svaren du gav i tid räknas i din statistik.",
+      "alreadyEnded": "Provet är redan avslutat, till exempel för att tiden gick ut eller för att du startade ett nytt övningsprov i en annan flik. Om provet hann lämnas in finns resultatet under Statistik.",
+      "mockExamButton": "Gå till Övningsprov"
+    },
     "instructions": {
       "title": "Instruktioner",
       "questions": "Provet innehåller 70 flervalsfrågor.",
