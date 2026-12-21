@@ -93,6 +93,20 @@ class AdminSubjectControllerTests extends ControllerTestBase {
     }
 
     @Test
+    void adminCanSaveASubjectWithoutADescription() throws Exception {
+        var admin = jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"));
+        when(service.updateSubject(eq(7L), any())).thenReturn(new SubjectResponse(7L, "Ekologi", "", 0, false));
+
+        mvc.perform(put("/api/admin/subjects/7").with(admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Ekologi\",\"description\":\"\",\"includedInMockExam\":false}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.includedInMockExam").value(false));
+
+        verify(service).updateSubject(eq(7L), any());
+    }
+
+    @Test
     void tooLongNameIsRejectedBeforeCallingService() throws Exception {
         var admin = jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"));
         String body = "{\"name\":\"" + "a".repeat(256) + "\",\"description\":\"Test description\"}";

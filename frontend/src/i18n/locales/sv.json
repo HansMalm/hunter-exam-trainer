@@ -472,11 +472,10 @@
       "editTitle": "Redigera ämne: {{name}}",
       "createTitle": "Skapa ämne",
       "nameLabel": "Namn (obligatoriskt)",
-      "descriptionLabel": "Beskrivning (obligatoriskt)",
+      "descriptionLabel": "Beskrivning",
       "includedInMockExamLabel": "Ingår i övningsprovet",
       "errors": {
         "missingName": "Ange ett ämnesnamn.",
-        "missingDescription": "Ange en ämnesbeskrivning.",
         "tooLong": "Namn och beskrivning får högst vara 255 tecken var."
       }
     },

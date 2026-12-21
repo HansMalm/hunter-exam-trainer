@@ -17,8 +17,7 @@ public class SubjectRequest {
     @Size(max = 255, message = "Name must be at most 255 characters")
     private String name;
 
-    // Ensures subject description is not null or blank
-    @NotBlank(message = "Description is required")
+    // Optional: may be left out or empty
     @Size(max = 255, message = "Description must be at most 255 characters")
     private String description;
 

@@ -472,11 +472,10 @@
       "editTitle": "Edit subject: {{name}}",
       "createTitle": "Create subject",
       "nameLabel": "Name (required)",
-      "descriptionLabel": "Description (required)",
+      "descriptionLabel": "Description",
       "includedInMockExamLabel": "Part of the mock exam",
       "errors": {
         "missingName": "Enter a subject name.",
-        "missingDescription": "Enter a subject description.",
         "tooLong": "Name and description must each be at most 255 characters."
       }
     },

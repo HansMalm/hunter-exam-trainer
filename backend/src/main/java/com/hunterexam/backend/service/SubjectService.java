@@ -9,6 +9,7 @@ import com.hunterexam.backend.repository.SubjectRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Handles retrieval of hunter-exam subjects.
@@ -64,7 +65,7 @@ public class SubjectService  {
     public SubjectResponse createSubject(SubjectRequest request) {
         Subject subject = new Subject();
         subject.setName(request.getName());
-        subject.setDescription(request.getDescription());
+        subject.setDescription(descriptionOrEmpty(request));
         subject.setIncludedInMockExam(request.isIncludedInMockExam());
 
         // Save entity to database
@@ -79,7 +80,7 @@ public class SubjectService  {
 
         //Update entity fields from request
         subject.setName(request.getName());
-        subject.setDescription(request.getDescription());
+        subject.setDescription(descriptionOrEmpty(request));
         subject.setIncludedInMockExam(request.isIncludedInMockExam());
 
         // Save updated entity to database
@@ -95,6 +96,11 @@ public class SubjectService  {
 
         // Delete entity from database
         subjectRepository.deleteById(id);
+    }
+
+    // The description is optional, but the column is not nullable: a missing one is stored as "".
+    private static String descriptionOrEmpty(SubjectRequest request) {
+        return Objects.requireNonNullElse(request.getDescription(), "");
     }
 
     // Helper method to map a Subject entity to SubjectResponse DTO

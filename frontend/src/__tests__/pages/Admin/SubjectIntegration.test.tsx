@@ -39,8 +39,8 @@ describe("Subject synchronization on navigation", () => {
         else {
             await userEvent.clear(screen.getByLabelText("Namn (obligatoriskt)"));
             await userEvent.type(screen.getByLabelText("Namn (obligatoriskt)"), "New subject");
-            await userEvent.clear(screen.getByLabelText("Beskrivning (obligatoriskt)"));
-            await userEvent.type(screen.getByLabelText("Beskrivning (obligatoriskt)"), "New description");
+            await userEvent.clear(screen.getByLabelText("Beskrivning"));
+            await userEvent.type(screen.getByLabelText("Beskrivning"), "New description");
             await userEvent.click(screen.getByRole("button", {name: "Spara ämne"}));
         }
         await screen.findByText(new RegExp(`Ämne .* ${mode === "create" ? "skapades" : mode === "edit" ? "uppdaterades" : "har tagits bort"}\\.`));
