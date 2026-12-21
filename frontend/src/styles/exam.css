@@ -181,6 +181,26 @@
 }
 
 /* =========================
+   Exam Ended
+   ========================= */
+
+.exam-ended {
+    background: var(--color-surface);
+    padding: 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    box-shadow: var(--shadow-card);
+}
+
+.exam-ended-actions {
+    display: flex;
+    flex-wrap: wrap;   /* under each other when a phone is too narrow */
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+/* =========================
    Overview Sidebar
    ========================= */
 

@@ -11,6 +11,7 @@ import com.hunterexam.backend.entity.Question;
 import com.hunterexam.backend.entity.Subject;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.ConflictException;
+import com.hunterexam.backend.exception.ExamAlreadyEndedException;
 import com.hunterexam.backend.exception.ExamTimeLimitExceededException;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.repository.AttemptQuestionRepository;
@@ -467,12 +468,26 @@ class ExamServiceTests {
     void examThatIsAlreadySubmittedCannotBeSubmittedAgain() {
         Attempt exam = givenAttempt(AttemptType.MOCK_EXAM);
         exam.setFinishedAt(LocalDateTime.now());
+        exam.setScored(true);
 
-        // 409 Conflict.
-        assertThrows(ConflictException.class,
+        // 409 Conflict, with the code for "there is a result".
+        ExamAlreadyEndedException failure = assertThrows(ExamAlreadyEndedException.class,
             () -> examService.submitExam(submission(), EMAIL));
 
+        assertEquals(ExamAlreadyEndedException.CODE_SUBMITTED, failure.getCode());
         verifyNoInteractions(attemptQuestionRepository);
+    }
+
+    @Test
+    void examThatEndedWithoutAResultCannotBeSubmitted() {
+        // E.g. closed because the student started a new exam in another tab.
+        Attempt exam = givenAttempt(AttemptType.MOCK_EXAM);
+        exam.setFinishedAt(LocalDateTime.now());
+
+        ExamAlreadyEndedException failure = assertThrows(ExamAlreadyEndedException.class,
+            () -> examService.submitExam(submission(), EMAIL));
+
+        assertEquals(ExamAlreadyEndedException.CODE_ENDED, failure.getCode());
     }
 
     @Test

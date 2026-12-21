@@ -14,6 +14,7 @@ endpoints are added to this table, not duplicated elsewhere.
   - [`POST /api/exam/{attemptId}/answer`](#post-apiexamattemptidanswer)
   - [`POST /api/exam/submit`](#post-apiexamsubmit)
   - [`POST /api/exam/{attemptId}/abandon`](#post-apiexamattemptidabandon)
+  - [Errors when the exam is over](#errors-when-the-exam-is-over)
 - [Admin learners: request and response](#admin-learners-request-and-response)
 - [Result sharing: what course leaders see](#result-sharing-what-course-leaders-see)
   - [`GET /api/users/me/result-sharing`](#get-apiusersmeresult-sharing)
@@ -216,7 +217,8 @@ random) offer questions from every subject.
 - `answer` must be `A`, `B`, `C` or `D` (`400` otherwise).
 - Response: `204 No Content`. Nothing is said about correct or not before submit.
 - `404` if the exam doesn't exist (a practice round's id also gives `404`),
-  `403` if it belongs to another user, `409` if it is already submitted,
+  `403` if it belongs to another user, `409` if the exam is
+  already over (see [Errors when the exam is over](#errors-when-the-exam-is-over)),
   `400` if the question isn't part of the exam.
 
 ### `POST /api/exam/submit`
@@ -232,8 +234,9 @@ random) offer questions from every subject.
   in statistics (see "Counted answers" below).
 - `400` if the exam's answer deadline (time limit + 2 minutes grace) has passed: the
   exam is closed, but not scored. Its answers given within the time limit still
-  count in statistics as usual (see "Counted answers" below). `409` if already
-  submitted, `403` if it belongs to another user, `404` if it doesn't exist.
+  count in statistics as usual (see "Counted answers" below). `409` if the
+  exam is already over. Both carry a `code`, see
+  [Errors when the exam is over](#errors-when-the-exam-is-over). `403` if it belongs to another user, `404` if it doesn't exist.
 - `passed` is `true` only when the exam has the configured number of questions
   and at least the configured number are correct (see `ExamRules` in the
   backend). It is saved with the exam. The frontend shows "Godkänt" /
@@ -256,9 +259,26 @@ ended afterwards. Used when the student confirms leaving a running exam through
 the menu or the browser's back button.
 
 - Response: `204 No Content`.
-- `409` if the exam is already submitted or abandoned (treat as "already
-  ended"), `403` if it belongs to another user, `404` if it doesn't exist —
+- `409` if the exam is already over (see
+  [Errors when the exam is over](#errors-when-the-exam-is-over)), `403` if it belongs to another user, `404` if it doesn't exist —
   a practice round's id also gives `404`.
+
+### Errors when the exam is over
+
+Error bodies have the shape `{ "code": "...", "message": "..." }`. Clients
+should check `code`, not `message`.
+
+| `code`                   | Status | Meaning |
+|--------------------------|--------|---------|
+| `EXAM_TIME_EXPIRED`      | 400    | Submit only: the answer deadline has passed. This request ended the exam, without a result. |
+| `EXAM_ALREADY_SUBMITTED` | 409    | The exam was submitted earlier and has a result. |
+| `EXAM_ALREADY_ENDED`     | 409    | The exam ended earlier without a result: abandoned, out of time, or closed because the student started a new one. |
+
+Exams past their deadline are also closed by the server every few minutes, so
+a late submit can get `EXAM_ALREADY_ENDED` instead of `EXAM_TIME_EXPIRED`.
+
+On submit, the frontend shows a text of its own for each code, and the exam
+page shows the exam as ended.
 
 ## Admin learners: request and response
 

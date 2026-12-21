@@ -546,6 +546,13 @@
       "confirmAnyway": "End anyway",
       "failed": "Could not end the exam on the server. You can stay, or end anyway."
     },
+    "ended": {
+      "title": "The exam has ended",
+      "late": "The time for the exam has run out. The exam has ended without a result, but the answers you gave in time count in your statistics.",
+      "submitted": "The exam has already been handed in. The result is under Statistics.",
+      "noResult": "The exam has already ended without a result, for example because the time ran out or because you started a new mock exam in another tab. The answers you gave in time count in your statistics.",
+      "mockExamButton": "Go to Mock Exam"
+    },
     "instructions": {
       "title": "Instructions",
       "questions": "The exam contains 70 multiple-choice questions.",
