@@ -314,3 +314,14 @@ Practice Subject-Wise Questions
         gap: 1rem;
     }
 }
+
+/* The narrowest phones (below 360px): the two buttons share the bar equally,
+   with smaller text, like the mock exam's (exam.css) */
+@media (max-width: 359px) {
+    .practice-navigation .btn {
+        flex: 1 1 0;
+        padding-inline: 0.4rem;
+        font-size: 0.8rem;
+        letter-spacing: 0;
+    }
+}
