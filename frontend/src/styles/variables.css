@@ -80,6 +80,16 @@
     /* Text field sunk into the lid: dark inner shadow, faint brass line below */
     --shadow-field: inset 0 2px 6px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(243, 220, 149, 0.18);
 
+    /* ---- Spacing ---- */
+    /* The gaps between things on a page come from this scale, so the same kind
+       of gap is the same size on every page. */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;    /* a title and its subtitle */
+    --space-3: 1rem;
+    --space-4: 1.5rem;    /* the page title and the page's content */
+    --space-5: 2rem;      /* between the sections of a page */
+    --space-6: 3rem;
+
     /* ---- Layout ---- */
     /* Widest a page gets, unless it sets its own --page-width (layout.css):
        a readable line length */

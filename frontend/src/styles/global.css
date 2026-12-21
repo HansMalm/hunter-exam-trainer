@@ -23,6 +23,20 @@ h1, h2, h3, h4 {
     color: var(--color-heading);
 }
 
+/* The title at the top of a page, with its subtitle (PageTitle.tsx) */
+.page-title {
+    margin-bottom: var(--space-4);
+}
+
+.page-title h1 {
+    margin: 0;
+    line-height: 1.2;
+}
+
+.page-title p {
+    margin: var(--space-2) 0 0;
+}
+
 a {
     color: var(--color-link);
 }

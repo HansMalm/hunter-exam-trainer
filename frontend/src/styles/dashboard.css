@@ -10,7 +10,7 @@
 /* The greeting is Hem's heading, as in the mockup: large, in the body font,
    cream instead of brass, so it reads as a friendly line and not a page name */
 .dashboard-greeting {
-    margin: 0 0 1.25rem;
+    margin: 0 0 var(--space-4);   /* as under the other pages' titles */
     font-family: var(--font-body);
     font-size: 2rem;
     font-weight: 500;

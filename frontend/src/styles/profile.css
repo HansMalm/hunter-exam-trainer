@@ -1,14 +1,17 @@
 .profile {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
     /* As wide as the widest card needs (layout.css sets the maximum); every
        card stretches to that same width, so they line up */
     width: fit-content;
 }
 
-/* The page's gap (.profile) separates the sections; the heading's own top
-   margin would double it. */
+/* The first section follows the page title, which has its own space below */
+.profile > section + section,
+.profile > .legal-links {
+    margin-top: var(--space-5);
+}
+
+/* The space above a section separates it from the one before; the heading's
+   own top margin would add to it. */
 .profile-section h2 {
     margin-top: 0;
     margin-bottom: 1rem;
@@ -125,8 +128,6 @@ Result sharing
 
 /* Delete account: wine background with a light red edge, like other errors */
 .danger-zone {
-    max-width: var(--content-max-width);
-    margin-top: 3rem;
     padding: 1.5rem;
     border: 1px solid var(--color-danger);
     border-radius: 12px;

@@ -1,10 +1,12 @@
 .mockExam {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
     /* As wide as the widest part needs, like Profil (layout.css sets the
        maximum); the instructions card stretches to that same width */
     width: fit-content;
+}
+
+/* The first section follows the page title, which has its own space below */
+.mockExam > section + section {
+    margin-top: var(--space-5);
 }
 
 /* Common Section */
@@ -23,8 +25,7 @@
 
 /* Exam Overview */
 
-/* The page's gap (.mockExam) already separates it from the subtitle; the
-   heading's own top margin would double it. */
+/* The page title's margin already separates it from the subtitle */
 .mockExam-header h2 {
     margin-top: 0;
 }

@@ -94,7 +94,6 @@ Subject Cards
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 1.5rem;
-    margin-top: 2rem;
 }
 
 .subject-card {
@@ -166,6 +165,12 @@ Practice Subject-Wise Questions
     flex-direction: column;
     gap: 0.5rem;
 }
+/* The column's gap adds to the title's own space below, so together they are
+   the same as on the other pages (--space-4) */
+.practice-questions > .page-title {
+    margin-bottom: var(--space-3);
+}
+
 /* The question view only: at least one screen tall, so the bottom bar sits
  at the bottom of the screen even for short questions. The result view has
  no bar, so it doesn't get this. */
