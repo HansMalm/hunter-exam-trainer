@@ -48,6 +48,19 @@
     overflow-wrap: anywhere;
 }
 
+/* Phones: the label above its value, so a long name or email address gets the
+   whole width of the card */
+@media (max-width: 480px) {
+    .profile-row {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .profile-row span {
+        flex-basis: auto;      /* the 140px is a width beside the value, not a height above it */
+    }
+}
+
 /*
 Change Password
  */
@@ -84,10 +97,6 @@ Change Password
     flex-wrap: wrap;
     gap: 10px;
     margin-top: 8px;
-}
-
-.change-password-actions .btn {
-    white-space: nowrap;
 }
 
 /* Phones: the buttons fill the row */
