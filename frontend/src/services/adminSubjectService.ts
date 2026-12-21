@@ -6,6 +6,7 @@ import type {Subject} from "../types/subject";
 export interface SubjectRequest {
     name: string;
     description: string;
+    includedInMockExam: boolean;
 }
 
 export const listSubjects = (): Promise<Subject[]> => apiClient("/api/subjects");

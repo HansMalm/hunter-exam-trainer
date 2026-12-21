@@ -4,4 +4,5 @@ export interface Subject {
     name: string;
     description: string;
     questionCount: number;
+    includedInMockExam: boolean;
 }

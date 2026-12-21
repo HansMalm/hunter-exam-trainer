@@ -454,6 +454,7 @@
     "createSubject": "Skapa ämne",
     "noSubjects": "Inga ämnen tillgängliga. Skapa ett ämne för att komma igång.",
     "questionsCount": "{{count}} frågor",
+    "notInMockExam": "Ingår inte i övningsprovet",
     "edit": "Redigera",
     "delete": "Ta bort",
     "deleteTitle": "Ta bort ämne \"{{name}}\"?",
@@ -472,6 +473,7 @@
       "createTitle": "Skapa ämne",
       "nameLabel": "Namn (obligatoriskt)",
       "descriptionLabel": "Beskrivning (obligatoriskt)",
+      "includedInMockExamLabel": "Ingår i övningsprovet",
       "errors": {
         "missingName": "Ange ett ämnesnamn.",
         "missingDescription": "Ange en ämnesbeskrivning.",

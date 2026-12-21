@@ -1,7 +1,7 @@
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {createSubject, deleteSubject, listSubjects, subjectError, updateSubject} from "../../services/adminSubjectService";
 
-const request = {name: "Wildlife", description: "Animals"};
+const request = {name: "Wildlife", description: "Animals", includedInMockExam: true};
 const subject = {...request, id: 7, questionCount: 0};
 afterEach(() => { vi.unstubAllGlobals(); localStorage.clear(); });
 

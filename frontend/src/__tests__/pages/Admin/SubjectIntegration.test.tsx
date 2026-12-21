@@ -16,8 +16,8 @@ afterEach(() => localStorage.clear());
 
 describe("Subject synchronization on navigation", () => {
     it.each(["create", "edit", "delete"] as const)("refreshes question selectors and practice cards after %s", async mode => {
-        let subjects: Subject[] = [{id: 1, name: "Safety", description: "Safe hunting", questionCount: 0},
-            {id: 2, name: "Wildlife", description: "Animals", questionCount: 0}];
+        let subjects: Subject[] = [{id: 1, name: "Safety", description: "Safe hunting", questionCount: 0, includedInMockExam: true},
+            {id: 2, name: "Wildlife", description: "Animals", questionCount: 0, includedInMockExam: true}];
         vi.mocked(apiClient).mockImplementation(async (endpoint, options) => {
             if (endpoint === "/api/users/me") return {id: 1, fullName: "Admin", role: UserRole.ADMIN};
             if (options?.method === "POST" || options?.method === "PUT" || options?.method === "DELETE") {

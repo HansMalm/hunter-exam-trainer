@@ -454,6 +454,7 @@
     "createSubject": "Create subject",
     "noSubjects": "No subjects available. Create a subject to get started.",
     "questionsCount": "{{count}} questions",
+    "notInMockExam": "Not part of the mock exam",
     "edit": "Edit",
     "delete": "Delete",
     "deleteTitle": "Delete subject \"{{name}}\"?",
@@ -472,6 +473,7 @@
       "createTitle": "Create subject",
       "nameLabel": "Name (required)",
       "descriptionLabel": "Description (required)",
+      "includedInMockExamLabel": "Part of the mock exam",
       "errors": {
         "missingName": "Enter a subject name.",
         "missingDescription": "Enter a subject description.",

@@ -61,7 +61,7 @@ describe("Subject management", () => {
         await open("create"); fill(" Wildlife ", " Wildlife description ");
         vi.mocked(apiClient).mockResolvedValueOnce({...subject, id: 2, name: "Wildlife", description: "Wildlife description"});
         await userEvent.click(screen.getByRole("button", {name: "Spara ämne"}));
-        expect(apiClient).toHaveBeenCalledWith("/api/admin/subjects", {method: "POST", body: JSON.stringify({name: "Wildlife", description: "Wildlife description"})});
+        expect(apiClient).toHaveBeenCalledWith("/api/admin/subjects", {method: "POST", body: JSON.stringify({name: "Wildlife", description: "Wildlife description", includedInMockExam: true})});
         expect(await screen.findByRole("heading", {name: "Wildlife"})).toBeInTheDocument();
         expect(screen.getByRole("status")).toHaveTextContent('Ämne "Wildlife" skapades.');
         expect(screen.getByRole("button", {name: "Skapa ämne"})).toHaveFocus();
@@ -73,7 +73,7 @@ describe("Subject management", () => {
         fill("Renamed", "New description");
         vi.mocked(apiClient).mockResolvedValueOnce({...subject, name: "Renamed", description: "New description"});
         await userEvent.click(screen.getByRole("button", {name: "Spara ämne"}));
-        expect(apiClient).toHaveBeenCalledWith("/api/admin/subjects/1", {method: "PUT", body: JSON.stringify({name: "Renamed", description: "New description"})});
+        expect(apiClient).toHaveBeenCalledWith("/api/admin/subjects/1", {method: "PUT", body: JSON.stringify({name: "Renamed", description: "New description", includedInMockExam: true})});
         expect(await screen.findByRole("heading", {name: "Renamed"})).toBeInTheDocument();
         expect(screen.getByText("New description")).toBeInTheDocument();
         expect(screen.queryByRole("heading", {name: "Safety"})).not.toBeInTheDocument();
