@@ -500,11 +500,12 @@ describe("Exam page", () => {
 
     it("shows a clear message when there are too few questions (409 conflict)", async () => {
         vi.mocked(apiClient).mockRejectedValue(
-            new ApiError("Det finns inte tillräckligt många frågor för att starta provet.", 409)
+            // The backend's real error body, as apiClient passes it on.
+            new ApiError('{"message":"Not enough questions available to start the exam."}', 409)
         );
         renderExam();
 
-        expect(await screen.findByText("Det finns inte tillräckligt många frågor för att starta provet.")).toBeInTheDocument();
+        expect(await screen.findByText("Det finns inte tillräckligt många frågor för att starta provet. Kontakta en administratör.")).toBeInTheDocument();
     });
 
     it("can submit from the first question, not only the last", async () => {

@@ -496,7 +496,7 @@
     "noQuestionsAvailable": "No exam questions available.",
     "answeredProgress": "Answered {{answered}} / {{total}}",
     "startError": "Failed to load exam questions. Please try again.",
-    "startNotEnough": "Not enough questions available to start the exam.",
+    "startNotEnough": "There are not enough questions to start the exam. Please contact an administrator.",
     "unsavedAnswer": "The answer is selected but has not been saved yet.",
     "timeUpSaving": "Time is up. The exam will be handed in as soon as your answers are saved.",
     "blockedAnswer": "This answer could not be saved and will be counted as unanswered.",

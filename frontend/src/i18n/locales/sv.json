@@ -496,7 +496,7 @@
     "noQuestionsAvailable": "Inga provfrågor tillgängliga.",
     "answeredProgress": "Besvarade {{answered}} / {{total}}",
     "startError": "Kunde inte ladda provfrågor. Försök igen.",
-    "startNotEnough": "Det finns inte tillräckligt många frågor för att starta provet.",
+    "startNotEnough": "Det finns inte tillräckligt många frågor för att starta provet. Kontakta en administratör.",
     "unsavedAnswer": "Svaret är valt men har ännu inte sparats.",
     "timeUpSaving": "Tiden är slut. Provet lämnas in så snart dina svar har sparats.",
     "blockedAnswer": "Det här svaret kunde inte sparas och räknas som obesvarat.",
