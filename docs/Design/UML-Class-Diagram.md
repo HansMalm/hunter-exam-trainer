@@ -22,6 +22,7 @@ class Subject {
     +Long id 
     +String name 
     +String description 
+    +boolean includedInMockExam
 }
 
 class Question {
