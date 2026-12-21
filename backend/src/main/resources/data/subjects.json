@@ -1,7 +1,8 @@
 [
   {
     "name": "Introduktion",
-    "description": ""
+    "description": "",
+    "includedInMockExam": false
   },
   {
     "name": "Jaktetik",
