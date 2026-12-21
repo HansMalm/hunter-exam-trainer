@@ -3,10 +3,10 @@ import PageTitle from "../../components/common/PageTitle";
 import SummaryCards from "../../components/summary/SummaryCards";
 import ProgressBar from "../../components/statistics/ProgressBar";
 import RecentResults from "../../components/statistics/RecentResults";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { RecentActivity } from "../../types/dashboardInfo.ts";
-import apiClient from "../../api/apiClient.ts";
+import { useApiData } from "../../hooks/useApiData.ts";
 import type { SubjectPerformance } from "../../types/subjectPerformance.ts";
 import ProgressOverTimeChart from "../../components/statistics/ProgressOverTimeChart";
 import type { ProgressPoint } from "../../types/progressOverTime.ts";
@@ -14,92 +14,19 @@ import type { ProgressPoint } from "../../types/progressOverTime.ts";
 const Statistics = () => {
     const { t } = useTranslation();
 
-    const [recentActivities, setRecentActivities] = useState<RecentActivity[]>([]);
-    const [isLoadingRecent, setIsLoadingRecent] = useState(true);
-    const [recentError, setRecentError] = useState("");
-
-    const [subjectPerformance, setSubjectPerformance] = useState<SubjectPerformance[]>([]);
-    const [isLoadingProgress, setIsLoadingProgress] = useState(true);
-    const [progressError, setProgressError] = useState("");
-
-    const [progressOverTime, setProgressOverTime] = useState<ProgressPoint[]>([]);
-    const [isLoadingProgressOverTime, setIsLoadingProgressOverTime] = useState(true);
-    const [progressOverTimeError, setProgressOverTimeError] = useState("");
     const [weeksRange, setWeeksRange] = useState(4);
 
-    useEffect(() => {
-        const fetchRecentResults = async () => {
-            try {
-                setIsLoadingRecent(true);
-                setRecentError("");
-
-                const data: RecentActivity[] = await apiClient("/api/dashboard/recent");
-
-                setRecentActivities(data);
-
-            } catch (error) {
-                console.error("Failed to load recent results:", error);
-                setRecentError(t("statistics.errorRecent"));
-
-            } finally {
-                setIsLoadingRecent(false);
-            }
-        };
-
-        void fetchRecentResults();
-    }, [t]);
-
-    useEffect(() => {
-        const fetchSubjectPerformance = async () => {
-            try {
-                setIsLoadingProgress(true);
-                setProgressError("");
-
-                const data: SubjectPerformance[] =
-                    await apiClient("/api/statistics/subjects");
-
-                setSubjectPerformance(data);
-
-            } catch (error) {
-                console.error("Failed to load subject performance:", error);
-                setProgressError(t("statistics.errorSubject"));
-
-            } finally {
-                setIsLoadingProgress(false);
-            }
-        };
-
-        void fetchSubjectPerformance();
-    }, [t]);
-
-    useEffect(() => {
-        const fetchProgressOverTime = async () => {
-            try {
-                setIsLoadingProgressOverTime(true);
-                setProgressOverTimeError("");
-
-                const data: ProgressPoint[] = await apiClient(
-                    `/api/statistics/progress?weeks=${weeksRange}`
-                );
-
-                setProgressOverTime(data);
-            } catch (error) {
-                console.error("Failed to load progress over time:", error);
-                setProgressOverTimeError(t("statistics.errorProgress"));
-            } finally {
-                setIsLoadingProgressOverTime(false);
-            }
-        };
-
-        void fetchProgressOverTime();
-    }, [weeksRange, t]);
+    const {data: recentActivities, isLoading: isLoadingRecent, error: recentError} =
+        useApiData<RecentActivity[]>("/api/dashboard/recent", t("statistics.errorRecent"), []);
+    const {data: subjectPerformance, isLoading: isLoadingProgress, error: progressError} =
+        useApiData<SubjectPerformance[]>("/api/statistics/subjects", t("statistics.errorSubject"), []);
+    const {data: progressOverTime, isLoading: isLoadingProgressOverTime, error: progressOverTimeError} =
+        useApiData<ProgressPoint[]>(
+            `/api/statistics/progress?weeks=${weeksRange}`, t("statistics.errorProgress"), []);
 
     return (
         <div className="statistics">
-            <PageTitle
-                title={t("statistics.title")}
-                subtitle={t("statistics.subtitle")}
-            />
+            <PageTitle title={t("statistics.title")} />
             <SummaryCards
                 subjects={isLoadingProgress || progressError ? null : subjectPerformance}
                 latestExam={recentActivities[0] ?? null}

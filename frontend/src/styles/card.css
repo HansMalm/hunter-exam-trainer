@@ -21,6 +21,15 @@
     text-align: left;
 }
 
+/* A card's key number on the title line, at the right edge
+   (only cards that pass a value have one). */
+.card-title:has(.card-title-value) {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
 .card-content {
     font-size: 1.8rem;
     font-weight: 700;

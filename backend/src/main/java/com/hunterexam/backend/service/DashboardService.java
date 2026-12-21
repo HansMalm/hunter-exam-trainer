@@ -1,5 +1,6 @@
 package com.hunterexam.backend.service;
 
+import com.hunterexam.backend.domain.ExamRules;
 import com.hunterexam.backend.dto.DashboardResponse;
 import com.hunterexam.backend.dto.RecentActivityResponse;
 import com.hunterexam.backend.entity.User;
@@ -9,13 +10,15 @@ import com.hunterexam.backend.repository.UserRepository;
 import com.hunterexam.backend.repository.projection.MockExamScore;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 
 /**
  * Fetch dashboard details.
  * <p>
- * The mock exam cards (number of exams, average and best score) and the
+ * The mock exam cards (number of exams and best score) and the
  * recent mock exams. Both come from scored mock exams only (open and late
  * exams never produce a score).
  */
@@ -24,13 +27,16 @@ public class DashboardService {
 
     private final UserRepository userRepository;
     private final AttemptQuestionRepository attemptQuestionRepository;
+    private final ExamRules examRules;
 
     public DashboardService(
             UserRepository userRepository,
-            AttemptQuestionRepository attemptQuestionRepository
+            AttemptQuestionRepository attemptQuestionRepository,
+            ExamRules examRules
     ) {
         this.userRepository = userRepository;
         this.attemptQuestionRepository = attemptQuestionRepository;
+        this.examRules = examRules;
     }
 
     /**
@@ -45,27 +51,24 @@ public class DashboardService {
 
         List<MockExamScore> exams = attemptQuestionRepository.findScoredMockExams(List.of(user));
 
-        long averageScore = Math.round(
-                exams.stream()
-                        .mapToLong(MockExamScore::score)
-                        .average()
-                        .orElse(0)
-        );
-
-        long bestScore = exams.stream()
-                .mapToLong(MockExamScore::score)
-                .max()
-                .orElse(0);
+        // The best exam is the one with the highest score (percentage), so an
+        // exam with a different question count compares fairly. On a tie, the
+        // newest (the list is newest first, and max keeps the first).
+        Optional<MockExamScore> best = exams.stream()
+                .max(Comparator.comparingLong(MockExamScore::score));
 
         return new DashboardResponse(
                 exams.size(),
-                averageScore,
-                bestScore
+                best.map(MockExamScore::correct).orElse(0L),
+                best.map(MockExamScore::total).orElse(0L),
+                best.map(exam -> exam.isPassed(examRules)).orElse(false)
         );
     }
 
     /**
      * The user's 5 most recent scored mock exams. The id is the exam's attempt id.
+     * Pass/fail is the result saved when the exam was scored (see
+     * {@link MockExamScore#isPassed}).
      *
      * @param email user's email id
      * @return the list of recent activity response
@@ -82,6 +85,7 @@ public class DashboardService {
                         exam.correct(),
                         exam.total(),
                         exam.score(),
+                        exam.isPassed(examRules),
                         exam.finishedAt()
                 ))
                 .toList();

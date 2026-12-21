@@ -31,10 +31,10 @@ const questions: ExamQuestion[] = [
 ];
 
 // The fake backend: answers differently depending on which endpoint is called.
-function mockBackend() {
+function mockBackend(timeLimitMinutes = 60) {
     vi.mocked(apiClient).mockImplementation(async (endpoint: string) => {
         if (endpoint === "/api/exam/start") {
-            return { attemptId: "attempt-1", questions };
+            return { attemptId: "attempt-1", questions, timeLimitMinutes };
         }
         if (endpoint.match(/^\/api\/exam\/[^/]+\/answer$/)) {
             return null;  // 204
@@ -423,6 +423,14 @@ describe("Exam page", () => {
         expect(screen.getByText(/59:59/i)).toBeInTheDocument();
     });
 
+    it("counts down from the time limit the server sends", async () => {
+        mockBackend(90);
+        renderExam();
+
+        await screen.findByText("First question?");
+        expect(screen.getByText(/90:00/i)).toBeInTheDocument();
+    });
+
     it("automatically submits the exam when time runs out", async () => {
         vi.useFakeTimers({ shouldAdvanceTime: true });
 
@@ -695,7 +703,7 @@ describe("Exam page", () => {
         // The abandon request never finishes, so the dialog stays open.
         vi.mocked(apiClient).mockImplementation(async (endpoint: string) => {
             if (endpoint === "/api/exam/start") {
-                return { attemptId: "attempt-1", questions };
+                return { attemptId: "attempt-1", questions, timeLimitMinutes: 60 };
             }
             if (endpoint === "/api/exam/attempt-1/abandon") {
                 return new Promise(() => { /* pending forever */ });

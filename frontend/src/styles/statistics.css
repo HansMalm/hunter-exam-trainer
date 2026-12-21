@@ -106,21 +106,47 @@
     border-bottom: none;
 }
 
-.recent-result-score {
-    font-weight: 700;
-    font-size: 1rem;
-    color: var(--color-accent);
-}
-
 .recent-result-date {
     flex: 1;
+}
+
+/* Pass/fail of a mock exam: a check or a cross in a circle, in the same
+   green and wine as the result page. The shape reads without colour too. */
+.pass-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    color: var(--color-text);
+    vertical-align: middle;
+}
+
+.pass-mark--passed {
+    background: var(--color-success-bg);
+    border: 1px solid var(--color-success);
+}
+
+.pass-mark--failed {
+    background: var(--color-danger-bg);
+    border: 1px solid var(--color-danger);
 }
 .section-header {
     max-width: var(--chart-card-width); /* week picker above the chart's right edge */
     display: flex;
+    flex-wrap: wrap; /* on a narrow screen the picker goes under the title */
     justify-content: space-between;
     align-items: center;
+    gap: 0.5rem;
     margin-bottom: 1rem;
+}
+
+/* The title keeps one line, so the whole picker moves down instead of
+   the title breaking ("Din / utveckling"). */
+.section-header h2 {
+    white-space: nowrap;
 }
 
 .weeks-select {

@@ -710,7 +710,7 @@ looked up there. The frontend shows the code in its translated error text.
 - Home page with recommendations on what to practise next
 - Practice by subject or mixed practice, with the answer checked as soon as an option is picked
 - Bookmarking questions and reporting a problem with a question
-- 70-question mock exam with a 60-minute timer, overview of all questions, automatic submission when time runs out, and pass/fail result
+- Mock exam following the real exam's rules (by default 70 questions with a 60-minute timer, set on the server), overview of all questions, automatic submission when time runs out, and pass/fail result
 - Mock exam answers kept safe if the connection drops
 - Statistics per subject, progress over time and mastery of each question
 - Choosing whether to share results with course leaders
@@ -808,6 +808,7 @@ Choose an EU region (e.g. Frankfurt) for the backend and database.
 | `ADMIN_PASSWORD`           | Password of that first admin account; change it in Profil after the first login. Has no effect once an admin exists |
 | `APP_CORS_ALLOWED_ORIGINS` | Comma-separated; must include `<frontend URL>`                                                                              |
 | `FRONTEND_URL`             | `<frontend URL>`: used in password reset links and after Google login (locally `http://localhost:5173`)                     |
+| `EXAM_TOTAL_QUESTIONS`, `EXAM_PASS_CORRECT_ANSWERS`, `EXAM_TIME_LIMIT_MINUTES` | Optional: the mock exam rules (defaults 70, 60 and 60). See "Before a Real Launch" |
 
 **On Vercel (frontend):**
 
@@ -891,6 +892,12 @@ The app is set up for a test period. Before real users rely on it, the owner sho
   "Servern startar. Det kan ta upp till tre minuter…" (`serverStatus.starting` in
   `sv.json` / `en.json`). On a host that is always on, change the text to something like
   "Servern svarar långsamt just nu…" and lower both limits to about 30–60 seconds.
+- **The mock exam rules are settings.** The number of questions, the correct answers
+  needed to pass and the time limit follow today's real exam (70, 60 and 60 minutes). If
+  the real exam changes, set `EXAM_TOTAL_QUESTIONS`, `EXAM_PASS_CORRECT_ANSWERS` and
+  `EXAM_TIME_LIMIT_MINUTES` on the backend's host and restart it; no code change is needed.
+  Exams already taken keep the result and deadline they had. The question bank needs at
+  least as many questions (outside "Introduktion") as one exam uses.
 - **Email addresses are not confirmed.** Registration accepts any well-formed address, so a
   typo or someone else's address works, and password reset then goes to that address.
 

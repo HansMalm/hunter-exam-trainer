@@ -1,5 +1,7 @@
 package com.hunterexam.backend.repository.projection;
 
+import com.hunterexam.backend.domain.ExamRules;
+
 import java.time.LocalDateTime;
 
 /**
@@ -17,6 +19,8 @@ import java.time.LocalDateTime;
  * @param attemptId  the exam's attempt
  * @param userId     the student
  * @param finishedAt when it was submitted
+ * @param passed     pass/fail saved when it was scored; null for exams
+ *                   scored before the result was saved
  * @param total      questions in the exam
  * @param correct    correct answers (unanswered count as not correct)
  */
@@ -24,9 +28,18 @@ public record MockExamScore(
         Long attemptId,
         Long userId,
         LocalDateTime finishedAt,
+        Boolean passed,
         Long total,
         Long correct
 ) {
+    /**
+     * Whether the exam was passed: the result saved when it was scored, or,
+     * for an exam scored before results were saved, the current rules.
+     */
+    public boolean isPassed(ExamRules rules) {
+        return passed != null ? passed : rules.isPassed(correct, total);
+    }
+
     /** Rounded percentage, like the result page after submit. */
     public long score() {
         return total == 0 ? 0 : Math.round(correct * 100.0 / total);
