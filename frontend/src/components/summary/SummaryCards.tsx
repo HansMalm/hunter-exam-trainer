@@ -83,7 +83,8 @@ const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
         <div className="summary-cards">
             <Card
                 title={t("summary.cardKnowledge")}
-                value={percentage === null ? undefined : `${percentage}%`}
+                // Like Övningsprov: no number until there is something to count.
+                value={summary === null || percentage === null ? undefined : `${percentage}%`}
             >
                 {summary === null ? (
                     <p className="card-empty">{t("statistics.noSubjectPerformance")}</p>
