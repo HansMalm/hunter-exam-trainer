@@ -447,6 +447,7 @@ const Exam = () => {
                         bookmarks={bookmarks}
                         currentIndex={currentQuestionIndex}
                         onJumpToQuestion={handleJumpToQuestion}
+                        onClose={() => setOverviewOpen(false)}
                     />
                 </aside>
             </div>

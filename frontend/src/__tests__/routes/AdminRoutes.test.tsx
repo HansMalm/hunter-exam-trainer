@@ -65,7 +65,7 @@ describe("Admin navigation and routing", () => {
         render(<AppRoutes />);
         expect(screen.getByText(/laddar|loading/i)).toBeInTheDocument();
         expect(screen.queryByRole("link", {name: /^Admin$/i})).not.toBeInTheDocument();
-        expect(await screen.findByRole("heading", {name: /Admin|Frågebank/i})).toBeInTheDocument();
+        expect(await screen.findByRole("heading", {name: "Frågebank"})).toBeInTheDocument();
         expect(screen.getByRole("link", {name: /^Admin$/i})).toHaveAttribute("href", "/admin/learners");
         expect(vi.mocked(apiClient).mock.calls.filter(([endpoint]) => endpoint === "/api/users/me")).toHaveLength(1);
     });

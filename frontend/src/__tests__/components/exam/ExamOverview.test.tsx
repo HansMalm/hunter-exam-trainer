@@ -20,6 +20,7 @@ describe("ExamOverview", () => {
                 bookmarks={new Set()}
                 currentIndex={0}
                 onJumpToQuestion={() => {}}
+                onClose={() => {}}
             />
         );
 
@@ -36,6 +37,7 @@ describe("ExamOverview", () => {
                 bookmarks={new Set()}
                 currentIndex={2}
                 onJumpToQuestion={() => {}}
+                onClose={() => {}}
             />
         );
 
@@ -51,6 +53,7 @@ describe("ExamOverview", () => {
                 bookmarks={new Set()}
                 currentIndex={0}
                 onJumpToQuestion={() => {}}
+                onClose={() => {}}
             />
         );
 
@@ -67,6 +70,7 @@ describe("ExamOverview", () => {
                 bookmarks={new Set([2, 4])}
                 currentIndex={0}
                 onJumpToQuestion={() => {}}
+                onClose={() => {}}
             />
         );
 
@@ -83,10 +87,28 @@ describe("ExamOverview", () => {
                 bookmarks={new Set()}
                 currentIndex={0}
                 onJumpToQuestion={onJump}
+                onClose={() => {}}
             />
         );
 
         await userEvent.click(screen.getByRole("button", { name: /Fråga 3,/ }));
         expect(onJump).toHaveBeenCalledWith(2);
+    });
+
+    it("calls onClose when the close button is clicked", async () => {
+        const onClose = vi.fn();
+        render(
+            <ExamOverview
+                questions={questions}
+                answers={{}}
+                bookmarks={new Set()}
+                currentIndex={0}
+                onJumpToQuestion={() => {}}
+                onClose={onClose}
+            />
+        );
+
+        await userEvent.click(screen.getByRole("button", { name: "Stäng översikten" }));
+        expect(onClose).toHaveBeenCalledOnce();
     });
 });

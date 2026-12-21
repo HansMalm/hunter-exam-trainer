@@ -1,14 +1,17 @@
 .mockExam {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
+    /* As wide as the widest part needs, like Profil (layout.css sets the
+       maximum); the instructions card stretches to that same width */
+    width: fit-content;
+}
+
+/* The first section follows the page title, which has its own space below */
+.mockExam > section + section {
+    margin-top: var(--space-5);
 }
 
 /* Common Section */
 
 .mockExam-section {
-    width: fit-content;    /* as wide as its longest line, no wider */
-    max-width: var(--content-max-width);
     background: var(--color-surface);
     padding: 1.15rem;
     border: 1px solid var(--color-border);
@@ -16,17 +19,7 @@
     box-shadow: var(--shadow-card);
 }
 
-.mockExam-section h2 {
-    margin-bottom: 1rem;
-}
-
 /* Exam Overview */
-
-/* The page's gap (.mockExam) already separates it from the subtitle; the
-   heading's own top margin would double it. */
-.mockExam-header h2 {
-    margin-top: 0;
-}
 
 .exam-details {
     display: flex;
@@ -55,6 +48,7 @@
    minimum width put each on its own line, with a lot of empty space). */
 @media (max-width: 768px) {
     .exam-details {
+        justify-content: space-between;   /* across the whole width */
         gap: 0.75rem 1.5rem;
     }
 

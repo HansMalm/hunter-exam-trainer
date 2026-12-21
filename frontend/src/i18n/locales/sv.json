@@ -379,7 +379,7 @@
     }
   },
   "questionBank": {
-    "title": "Admin - Frågebank",
+    "title": "Frågebank",
     "subtitle": "Bläddra bland befintliga frågor per ämne. Sök inom det valda ämnet.",
     "loadingQuestions": "Laddar frågor...",
     "loadingSubjects": "Laddar ämnen...",
@@ -522,7 +522,8 @@
       "stateUnsaved": "osparad",
       "stateUnanswered": "obesvarad",
       "stateBlocked": "kunde inte sparas",
-      "stateBookmarked": "bokmärkt"
+      "stateBookmarked": "bokmärkt",
+      "close": "Stäng översikten"
     },
     "bookmark": {
       "ariaLabelAdd": "Bokmärk denna fråga",

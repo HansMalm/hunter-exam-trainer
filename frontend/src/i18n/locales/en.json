@@ -379,7 +379,7 @@
     }
   },
   "questionBank": {
-    "title": "Admin Question Bank",
+    "title": "Question Bank",
     "subtitle": "Browse existing questions by subject. Search within the selected subject.",
     "loadingQuestions": "Loading questions...",
     "loadingSubjects": "Loading subjects...",
@@ -522,7 +522,8 @@
       "stateUnsaved": "unsaved",
       "stateBlocked": "could not be saved",
       "stateUnanswered": "unanswered",
-      "stateBookmarked": "bookmarked"
+      "stateBookmarked": "bookmarked",
+      "close": "Close the overview"
     },
     "bookmark": {
       "ariaLabelAdd": "Bookmark this question",
