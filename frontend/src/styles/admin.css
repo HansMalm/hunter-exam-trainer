@@ -309,9 +309,7 @@
     position: sticky;
     top: var(--sticky-top);    /* under the pinned header, where there is one */
     z-index: 5;
-    display: flex;
     margin: calc(-2rem - 1px) -2rem var(--space-4);
-    overflow-x: auto;          /* scrolls sideways if it ever doesn't fit */
     background: var(--color-lacquer-dark);
     box-shadow: inset 0 1px 0 var(--color-border), inset 0 -1px 0 var(--color-border);
 }
@@ -325,8 +323,44 @@
     }
 }
 
+/* The row itself: scrolls sideways when the tabs don't fit. The arrows below
+   show that instead of a scrollbar. */
+.admin-tabs-strip {
+    position: relative;        /* AdminTabs.tsx measures the tabs from here */
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-padding-inline: 2rem;   /* a tab reached with the keyboard stops beside the arrow */
+}
+
+/* A thin arrow on a short fade, on each side that has more tabs. Only a hint:
+   taps and clicks go through to the tab under it. */
+.admin-tabs-more {
+    position: absolute;
+    top: 1px;                  /* between the strip's lines */
+    bottom: 1px;
+    display: flex;
+    align-items: center;
+    width: 2.5rem;
+    color: var(--color-accent);
+    pointer-events: none;
+}
+
+.admin-tabs-more--before {
+    left: 0;
+    justify-content: flex-start;
+    background: linear-gradient(to left, transparent, var(--color-lacquer-dark) 60%);
+}
+
+.admin-tabs-more--after {
+    right: 0;
+    justify-content: flex-end;
+    background: linear-gradient(to right, transparent, var(--color-lacquer-dark) 60%);
+}
+
 .admin-tab {
     position: relative;
+    flex-shrink: 0;            /* scroll rather than squeeze the tabs */
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
@@ -367,16 +401,17 @@
     text-align: center;
 }
 
-/* Phone: four equal tabs across the whole width, icon above the label, like
-   an app's tab bar; the count sits beside the icon */
+/* Phone: the tabs share the whole width, icon above the label, like an app's
+   tab bar; the count sits beside the icon. Four fit down to 352px (88px each);
+   on narrower phones, or with more tabs, the row scrolls instead of getting
+   crowded. */
 @media (max-width: 768px) {
     .admin-tabs {
         margin: calc(-1rem - 1px) -1rem var(--space-3);
     }
 
     .admin-tab {
-        flex: 1 1 0;
-        min-width: 0;
+        flex: 1 0 5rem;            /* 5.5rem with the padding */
         flex-direction: column;
         justify-content: center;
         gap: 0.15rem;
