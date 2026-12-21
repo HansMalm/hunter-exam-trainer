@@ -225,9 +225,9 @@ public class ExamService {
     }
 
     /**
-     * True for subjects an admin has left out of the mock exam (such as
-     * "Introduktion"). Decided by the subject's own setting, so renaming
-     * a subject doesn't change it. Null-safe (a question with no subject
+     * True for subjects an admin has left out of the mock exam. Decided
+     * by the subject's own setting, so renaming a subject doesn't change
+     * it. Null-safe (a question with no subject
      * is kept). Practice rounds use every subject.
      */
     private static boolean isExcludedFromMockExam(Subject subject) {

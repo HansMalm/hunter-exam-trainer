@@ -729,8 +729,7 @@ class ExamServiceTests {
     @Test
     void startExamNeverPicksQuestionsFromASubjectLeftOutOfTheMockExam() {
         // The bank has 7 questions from a left-out subject and 93 from another.
-        // The left-out subject has a new name (as if an admin renamed
-        // "Introduktion"): the setting decides, not the name.
+        // The setting decides, not the subject's name.
         Subject leftOut = new Subject();
         leftOut.setId(99L);
         leftOut.setName("Kursstart");
@@ -773,7 +772,7 @@ class ExamServiceTests {
         // After filtering, only 50 questions remain — not enough for a 70-question exam.
         Subject leftOut = new Subject();
         leftOut.setId(99L);
-        leftOut.setName("Introduktion");
+        leftOut.setName("Kursstart");
         leftOut.setIncludedInMockExam(false);
 
         List<Question> bank = new ArrayList<>();
